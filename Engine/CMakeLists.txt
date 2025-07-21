@@ -1,0 +1,195 @@
+﻿add_library (Engine
+ # Core
+ "Include/Core/gceServices.h"
+ "Include/Core/gceLoggerService.h"
+ "Include/Core/gceWindowService.h"
+ "Include/Core/gceInputService.h"
+ "Include/Core/gceException.h"
+ "Include/Core/gceCpuBufferView.h"
+ "Include/Core/gceResourceManagerService.h"
+ "Include/Core/gceCpuImage.h"
+ "Include/Core/gceStopwatch.h"
+ "Include/Core/gceStatisticsService.h"
+ "Include/Core/gceISystem.h"
+ "Include/Core/gceCameraService.h"
+ "Include/Core/gceTextFile.h"
+ "Include/Core/gceBinaryFile.h"
+ "Include/Core/gceCpuMesh.h"
+ "Include/Core/gceCoreUtilities.h"
+ "Include/Core/gceApplication.h"
+ "Include/Core/gceEntryPoint.h"
+ "Include/Core/gceMaterial.h"
+ "Include/Core/gceMaterialKeys.h"
+
+ "Source/Core/gceServices.cpp" 
+ "Source/Core/gceLoggerService.cpp"
+ "Source/Core/gceWindowService.cpp"
+ "Source/Core/gceInputService.cpp"
+ "Source/Core/gceException.cpp"
+ "Source/Core/gceResourceManagerService.cpp"
+ "Source/Core/gceCpuImage.cpp"
+ "Source/Core/gceStopwatch.cpp"
+ "Source/Core/gceStatisticsService.cpp"
+ "Source/Core/gceCameraService.cpp"
+ "Source/Core/gceTextFile.cpp"
+ "Source/Core/gceBinaryFile.cpp"
+ "Source/Core/gceCpuMesh.cpp"
+ "Source/Core/gceApplication.cpp"
+ "Source/Core/gceMaterial.cpp"
+
+ # Graphics
+ "Include/Graphics/gceGraphicsService.h"
+ "Include/Graphics/gceGpuImage.h"
+ "Include/Graphics/gceGraphicsPipelineBuilder.h"
+ "Include/Graphics/gceGpuBuffer.h"
+ "Include/Graphics/gceBindlessHandle.h"
+ "Include/Graphics/gceDescriptorIndexManager.h"
+ "Include/Graphics/gceNGpuBuffer.h"
+ "Include/Graphics/gceNGpuImage.h"
+ "Include/Graphics/gceGpuMesh.h"
+ "Include/Graphics/gceGpuDeletionQueue.h"
+ "Include/Graphics/gceDebugDrawService.h"
+ "Include/Graphics/gceShaderService.h"
+ "Include/Graphics/gceShaderStage.h"
+ "Include/Graphics/gceShaderLanguage.h"
+ "Include/Graphics/gceShaderCompileOptions.h"
+
+ "Source/Graphics/gceGraphicsService.cpp"
+ "Source/Graphics/gceGpuImage.cpp"
+ "Source/Graphics/gceGraphicsPipelineBuilder.cpp"
+ "Source/Graphics/gceGpuBuffer.cpp"
+ "Source/Graphics/gceDescriptorIndexManager.cpp"
+ "Source/Graphics/gceNGpuBuffer.cpp"
+ "Source/Graphics/gceNGpuImage.cpp"
+ "Source/Graphics/gceGpuMesh.cpp"
+ "Source/Graphics/gceGpuDeletionQueue.cpp"
+ "Source/Graphics/gceDebugDrawService.cpp"
+ "Source/Graphics/gceShaderService.cpp"
+
+ # GUI
+ "Include/GUI/gceGUIService.h"
+ "Include/GUI/gceGUIUtilities.h"
+
+ "Source/GUI/gceGUIService.cpp"
+ "Source/GUI/gceGUIUtilities.cpp"
+
+ # Renderer
+ "Include/Rendering/gceIRenderer.h"
+ "Include/Rendering/gceNullRenderer.h"
+ "Include/Rendering/gceDefaultRenderer.h"
+ "Include/Rendering/gceShadingModel.h"
+ "Include/Rendering/Pipeline/gceUnlitTexturedPipeline.h"
+ "Include/Rendering/Pipeline/gceUnlitColoredPipeline.h"
+
+ "Source/Rendering/gceNullRenderer.cpp"
+ "Source/Rendering/gceDefaultRenderer.cpp"
+ "Source/Rendering/Pipeline/gceUnlitTexturedPipeline.cpp"
+ "Source/Rendering/Pipeline/gceUnlitColoredPipeline.cpp"
+
+ # Scene
+ "Include/Scene/gceScene.h"
+ "Include/Scene/gceSceneService.h"
+ "Include/Scene/gceSceneUtilities.h"
+ "Include/Scene/gceAssetImporterService.h"
+ "Include/Scene/Component/gceIdentifierComponent.h"
+ "Include/Scene/Component/gceTransformComponent.h"
+ "Include/Scene/Component/gceEditorSelectedEntityTag.h"
+ "Include/Scene/Component/gceMeshComponent.h"
+ "Include/Scene/Component/gceHierarchyComponent.h"
+ "Include/Scene/Component/gceLocalTransformDirtyTag.h"
+ "Include/Scene/Component/gceGlobalTransformDirtyTag.h"
+ "Include/Scene/Component/gceMaterialComponent.h"
+ "Include/Scene/Component/gceRendererComponent.h"
+
+ "Source/Scene/gceScene.cpp"
+ "Source/Scene/gceSceneService.cpp"
+ "Source/Scene/gceAssetImporterService.cpp"
+
+ # System
+ "Include/System/Common/gceTransform.h"
+ "Include/System/Common/gceDefaultResource.h"
+ "Include/System/Editor/gceHierarchyPanel.h"
+ "Include/System/Editor/gceDemoWindow.h"
+ "Include/System/Editor/gceComponentInspectorPanel.h"
+ "Include/System/Editor/gceEditorCamera.h"
+ "Include/System/Editor/gceStatisticsPanel.h"
+ "Include/System/Editor/gceEditorGizmo.h"
+
+ "Source/System/Common/gceTransform.cpp"
+ "Source/System/Common/gceDefaultResource.cpp"
+ "Source/System/Editor/gceHierarchyPanel.cpp"
+ "Source/System/Editor/gceDemoWindow.cpp"
+ "Source/System/Editor/gceComponentInspectorPanel.cpp"
+ "Source/System/Editor/gceEditorCamera.cpp"
+ "Source/System/Editor/gceStatisticsPanel.cpp"
+ "Source/System/Editor/gceEditorGizmo.cpp"
+
+)
+
+# C++ standard
+target_compile_features(Engine PUBLIC cxx_std_20)
+
+# Warning levels
+if(MSVC)
+  target_compile_options(Engine PUBLIC /W4 /WX)
+else()
+  target_compile_options(Engine PUBLIC -Wall -Wextra -Wpedantic)
+endif()
+
+# Include directories
+target_include_directories (Engine PUBLIC ${CMAKE_SOURCE_DIR}/Engine/Include)
+
+# Build type detection
+target_compile_definitions(Engine PUBLIC 
+
+GCE_BUILD_TYPE_DEBUG=0
+GCE_BUILD_TYPE_RELEASE=0
+GCE_BUILD_TYPE_UNKNOWN=0
+
+)
+
+if (CMAKE_BUILD_TYPE STREQUAL "Debug")
+	target_compile_definitions (Engine PUBLIC GCE_BUILD_TYPE_DEBUG=1)
+elseif (CMAKE_BUILD_TYPE STREQUAL "Release")
+	target_compile_definitions (Engine PUBLIC GCE_BUILD_TYPE_RELEASE=1)
+else ()
+	target_compile_definitions (Engine PUBLIC GCE_BUILD_TYPE_UNKNOWN=1)
+	message (FATAL_ERROR "GCE: Build type unknown.")
+endif ()
+
+# Third party options
+target_compile_definitions(Engine PUBLIC GLM_FORCE_RADIANS GLM_DEPTH_ZERO_TO_ONE)
+
+# Third party
+add_subdirectory("ThirdParty/spdlog")
+target_link_libraries(Engine PUBLIC spdlog::spdlog)
+
+add_subdirectory("ThirdParty/glfw")
+target_link_libraries(Engine PUBLIC glfw)
+
+add_subdirectory("ThirdParty/glm")
+target_link_libraries(Engine PUBLIC glm::glm)
+
+add_subdirectory("ThirdParty/volk")
+target_link_libraries(Engine PUBLIC volk::volk)
+
+add_subdirectory("ThirdParty/vma")
+target_link_libraries(Engine PUBLIC vma-static-wrapper)
+
+add_subdirectory("ThirdParty/glslang")
+target_link_libraries(Engine PUBLIC glslang::glslang glslang::SPIRV)
+
+add_subdirectory("ThirdParty/stb")
+target_link_libraries(Engine PUBLIC stb-static-wrapper)
+
+add_subdirectory("ThirdParty/imgui")
+target_link_libraries(Engine PUBLIC imgui-static-wrapper)
+
+add_subdirectory("ThirdParty/entt")
+target_link_libraries(Engine PUBLIC EnTT::EnTT)
+
+add_subdirectory("ThirdParty/im3d")
+target_link_libraries(Engine PUBLIC im3d-static-wrapper)
+
+add_subdirectory("ThirdParty/assimp")
+target_link_libraries(Engine PUBLIC assimp::assimp)

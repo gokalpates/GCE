@@ -1,0 +1,262 @@
+#include "Scene/gceAssetImporterService.h"
+
+#include "Core/gceException.h"
+#include "Core/gceCoreUtilities.h"
+#include "Core/gceMaterialKeys.h"
+#include "Scene/Component/gceTransformComponent.h"
+#include "Scene/Component/gceMeshComponent.h"
+#include "Scene/Component/gceMaterialComponent.h"
+#include "Scene/Component/gceRendererComponent.h"
+
+namespace gce
+{
+    AssetImporterService::AssetImporterService(LoggerService& loggerService,
+                                               ResourceManagerService& resourceManagerService,
+                                               SceneService& sceneService,
+                                               GraphicsService& graphicsService)
+        : m_LoggerService(loggerService),
+          m_ResourceManagerService(resourceManagerService),
+          m_SceneService(sceneService),
+          m_GraphicsService(graphicsService)
+    {
+    }
+
+    entt::entity AssetImporterService::LoadModelFromFile(const std::filesystem::path& relativePath)
+    {
+        constexpr uint32_t loadingFlags = aiProcess_JoinIdenticalVertices | aiProcess_Triangulate | aiProcess_GenSmoothNormals |
+                                          aiProcess_ImproveCacheLocality;
+
+        Assimp::Importer importer;
+        const aiScene* scene = importer.ReadFile(m_ResourceManagerService.GetFullPath(relativePath).string(), loadingFlags);
+        if ((scene == nullptr) || (scene->mRootNode == nullptr) || (scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE))
+        {
+            m_LoggerService.Error("Model file {} could not be loaded. Error was: {}.", relativePath.string(),
+                                  importer.GetErrorString());
+            GCE_THROW_EXCEPTION;
+        }
+
+        LoadMeshes(relativePath, scene);
+        LoadMaterials(relativePath, scene);
+        LoadTextures();
+
+        auto& activeScene = m_SceneService.GetActiveScene();
+        auto& registry = activeScene.GetRegistry();
+
+        return ProcessNode(relativePath, activeScene, registry, scene, scene->mRootNode, entt::null);
+    }
+
+    void AssetImporterService::LoadMeshes(const std::filesystem::path& relativePath, const aiScene* scene)
+    {
+        constexpr uint32_t vertexStrideInBytes = 32u;
+        constexpr uint32_t floatSizeInBytes = 4u;
+        constexpr uint32_t indexCountPerFace = 3u;
+
+        for (uint32_t i = 0; i < scene->mNumMeshes; i++)
+        {
+            const aiMesh* aiMesh = scene->mMeshes[i];
+
+            auto meshResourceName = GenerateResourceNameForMesh(relativePath, aiMesh, i);
+
+            CpuMesh cpuMesh;
+            cpuMesh.SetVertexStrideInBytes(vertexStrideInBytes);
+
+            std::vector<float> vertices;
+            std::vector<uint32_t> indices;
+
+            vertices.reserve(aiMesh->mNumVertices * (vertexStrideInBytes / floatSizeInBytes));
+            indices.reserve(aiMesh->mNumFaces * indexCountPerFace);
+
+            for (uint32_t j = 0; j < aiMesh->mNumVertices; j++)
+            {
+                const auto& position = aiMesh->mVertices[j];
+
+                vertices.push_back(position.x);
+                vertices.push_back(position.y);
+                vertices.push_back(position.z);
+
+                if (aiMesh->HasNormals())
+                {
+                    const auto& normal = aiMesh->mNormals[j];
+
+                    vertices.push_back(normal.x);
+                    vertices.push_back(normal.y);
+                    vertices.push_back(normal.z);
+                }
+                else
+                {
+                    vertices.push_back(0.f);
+                    vertices.push_back(0.f);
+                    vertices.push_back(0.f);
+                }
+
+                if (aiMesh->HasTextureCoords(0u))
+                {
+                    const auto& textureCoordinates = aiMesh->mTextureCoords[0][j];
+
+                    vertices.push_back(textureCoordinates.x);
+                    vertices.push_back(textureCoordinates.y);
+                }
+                else
+                {
+                    vertices.push_back(0.f);
+                    vertices.push_back(0.f);
+                }
+            }
+
+            for (uint32_t j = 0; j < aiMesh->mNumFaces; j++)
+            {
+                const auto& face = aiMesh->mFaces[j];
+
+                indices.push_back(face.mIndices[0u]);
+                indices.push_back(face.mIndices[1u]);
+                indices.push_back(face.mIndices[2u]);
+            }
+
+            cpuMesh.SetVertices(vertices);
+            cpuMesh.SetIndices(indices);
+
+            m_ResourceManagerService.CreateGpuMesh(meshResourceName, cpuMesh);
+        }
+    }
+
+    std::string AssetImporterService::GenerateResourceNameForMesh(const std::filesystem::path& relativePath,
+                                                                  const aiMesh* mesh,
+                                                                  uint32_t meshIndex)
+    {
+        return relativePath.string() + "::" + mesh->mName.C_Str() + "_" + std::to_string(meshIndex);
+    }
+
+    void AssetImporterService::LoadMaterials(const std::filesystem::path& relativePath, const aiScene* scene)
+    {
+        m_TexturePaths.clear();
+
+        m_ShadingModels.clear();
+        m_ShadingModels.resize(scene->mNumMaterials, ShadingModel::None);
+
+        for (uint32_t i = 0; i < scene->mNumMaterials; i++)
+        {
+            const aiMaterial* aiMaterial = scene->mMaterials[i];
+            if (aiMaterial->GetName().length <= 0u)
+            {
+                continue;
+            }
+
+            Material material;
+
+            aiString path;
+            if (aiMaterial->GetTexture(aiTextureType_BASE_COLOR, 0, &path) == aiReturn_SUCCESS ||
+                aiMaterial->GetTexture(aiTextureType_DIFFUSE, 0, &path) == aiReturn_SUCCESS)
+            {
+                auto texturePath = relativePath.parent_path() / path.C_Str();
+                m_TexturePaths.emplace(texturePath);
+
+                material.SetTexture(MaterialKeys::BaseColorMap, texturePath.string());
+            }
+
+            aiColor4D baseColor;
+            if (aiMaterial->Get(AI_MATKEY_BASE_COLOR, baseColor) == aiReturn_SUCCESS ||
+                aiMaterial->Get(AI_MATKEY_COLOR_DIFFUSE, baseColor) == aiReturn_SUCCESS)
+            {
+                material.SetProperty(MaterialKeys::BaseColorValue, core::utils::ToGlmVec4(baseColor));
+            }
+
+            if (!material.Empty())
+            {
+                m_ShadingModels[i] = InferShadingModelForMaterial(material);
+
+                auto materialResourceName = GenerateResourceNameForMaterial(relativePath, aiMaterial, i);
+                m_ResourceManagerService.CreateMaterial(materialResourceName, material);
+            }
+        }
+    }
+
+    std::string AssetImporterService::GenerateResourceNameForMaterial(const std::filesystem::path& relativePath,
+                                                                      const aiMaterial* material,
+                                                                      uint32_t materialIndex)
+    {
+        return relativePath.string() + "::" + material->GetName().C_Str() + "_" + std::to_string(materialIndex);
+    }
+
+    ShadingModel AssetImporterService::InferShadingModelForMaterial(const Material& material)
+    {
+        if (material.Has(MaterialKeys::BaseColorMap))
+        {
+            return ShadingModel::UnlitTextured;
+        }
+        else if (material.Has(MaterialKeys::BaseColorValue))
+        {
+            return ShadingModel::UnlitColored;
+        }
+        return ShadingModel::None;
+    }
+
+    void AssetImporterService::LoadTextures()
+    {
+        for (auto& texturePath : m_TexturePaths)
+        {
+            CpuImage cpuImage;
+            cpuImage.LoadFromDisk(m_ResourceManagerService.GetFullPath(texturePath), true, 4);
+
+            auto& gpuImage = m_ResourceManagerService.CreateGpuImage(texturePath.string(), cpuImage, true);
+            m_GraphicsService.UpdateImageBindlessDescriptorSet(gpuImage);
+        }
+    }
+
+    entt::entity AssetImporterService::ProcessNode(const std::filesystem::path& relativePath,
+                                                   Scene& activeScene,
+                                                   entt::registry& registry,
+                                                   const aiScene* scene,
+                                                   const aiNode* node,
+                                                   entt::entity parent)
+    {
+        entt::entity entity = activeScene.CreateEntity(node->mName.C_Str());
+
+        aiVector3D position(0.f);
+        aiVector3D rotation(0.f);
+        aiVector3D scale(1.f);
+        node->mTransformation.Decompose(scale, rotation, position);
+
+        auto& transformComponent = registry.get<TransformComponent>(entity);
+        transformComponent.m_LocalPosition = core::utils::ToGlmVec3(position);
+        transformComponent.m_LocalRotation = glm::degrees(core::utils::ToGlmVec3(rotation));
+        transformComponent.m_LocalScale = core::utils::ToGlmVec3(scale);
+
+        activeScene.SetParentEntity(entity, parent);
+
+        if (node->mNumMeshes > 0u)
+        {
+            registry.emplace<MeshComponent>(entity, node->mNumMeshes);
+            registry.emplace<MaterialComponent>(entity, node->mNumMeshes);
+            registry.emplace<RendererComponent>(entity, node->mNumMeshes);
+        }
+
+        for (uint32_t i = 0; i < node->mNumMeshes; i++)
+        {
+            const aiMesh* mesh = scene->mMeshes[node->mMeshes[i]];
+            auto& meshComponent = registry.get<MeshComponent>(entity);
+            meshComponent.m_Names[i] = GenerateResourceNameForMesh(relativePath, mesh, node->mMeshes[i]);
+
+            const aiMaterial* material = scene->mMaterials[mesh->mMaterialIndex];
+            auto& materialComponent = registry.get<MaterialComponent>(entity);
+            auto& rendererComponent = registry.get<RendererComponent>(entity);
+
+            if (material->GetName().length <= 0u)
+            {
+                materialComponent.m_Names[i] = "Engine_DefaultMaterial";
+                rendererComponent.m_ShadingModels[i] = ShadingModel::UnlitTextured;
+            }
+            else
+            {
+                materialComponent.m_Names[i] = GenerateResourceNameForMaterial(relativePath, material, mesh->mMaterialIndex);
+                rendererComponent.m_ShadingModels[i] = m_ShadingModels[mesh->mMaterialIndex];
+            }
+        }
+
+        for (uint32_t i = 0; i < node->mNumChildren; i++)
+        {
+            ProcessNode(relativePath, activeScene, registry, scene, node->mChildren[i], entity);
+        }
+
+        return entity;
+    }
+}  // namespace gce

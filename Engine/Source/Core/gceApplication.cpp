@@ -1,0 +1,90 @@
+#include "Core/gceApplication.h"
+
+#include "Rendering/gceNullRenderer.h"
+#include "System/Editor/gceDemoWindow.h"
+#include "System/Editor/gceHierarchyPanel.h"
+#include "System/Editor/gceComponentInspectorPanel.h"
+#include "System/Editor/gceEditorCamera.h"
+#include "System/Editor/gceStatisticsPanel.h"
+#include "System/Editor/gceEditorGizmo.h"
+#include "System/Common/gceTransform.h"
+#include "System/Common/gceDefaultResource.h"
+
+namespace gce
+{
+    Application::Application(Services& services)
+        : m_Services(services),
+          m_WindowService(services.GetWindowService()),
+          m_ShaderService(services.GetShaderService()),
+          m_ResourceManagerService(services.GetResourceManagerService()),
+          m_StatisticsService(services.GetStatisticsService()),
+          m_InputService(services.GetInputService()),
+          m_GUIService(services.GetGUIService()),
+          m_DebugDrawService(services.GetDebugDrawService()),
+          m_Renderer(std::make_unique<NullRenderer>())
+    {
+        AddSystem(std::make_unique<DefaultResource>(services));
+        AddSystem(std::make_unique<EditorCamera>(services));
+        AddSystem(std::make_unique<HierarchyPanel>(services));
+        AddSystem(std::make_unique<ComponentInspectorPanel>(services));
+        AddSystem(std::make_unique<EditorGizmo>(services));
+        AddSystem(std::make_unique<StatisticsPanel>(services));
+        AddSystem(std::make_unique<Transform>(services));
+    }
+
+    void Application::AddSystem(std::unique_ptr<ISystem> system)
+    {
+        m_Systems.emplace_back(std::move(system));
+    }
+
+    void Application::SetRenderer(std::unique_ptr<IRenderer> renderer)
+    {
+        m_Renderer = std::move(renderer);
+    }
+
+    void Application::SetBaseResourcePath(const std::filesystem::path& path)
+    {
+        m_ResourceManagerService.SetBaseResourcePath(path);
+    }
+
+    void Application::Run()
+    {
+        m_Renderer->Initialize();
+        m_ShaderService.EndCompilingSession();
+
+        for (auto& system : m_Systems)
+        {
+            system->Initialize();
+        }
+
+        while (!m_WindowService.WindowShouldClose())
+        {
+            m_StatisticsService.BeginFrame();
+
+            m_InputService.PollEvents();
+            m_GUIService.BeginFrame();
+            m_DebugDrawService.BeginFrame();
+
+            for (auto& system : m_Systems)
+            {
+                system->Update();
+            }
+
+            m_DebugDrawService.EndFrame();
+            m_GUIService.EndFrame();
+
+            m_Renderer->Render();
+
+            m_StatisticsService.EndFrame();
+        }
+
+        for (auto it = m_Systems.rbegin(); it != m_Systems.rend(); ++it)
+        {
+            it->get()->Shutdown();
+        }
+
+        m_Systems.clear();
+
+        m_Renderer->Shutdown();
+    }
+}  // namespace gce

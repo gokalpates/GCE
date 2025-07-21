@@ -1,0 +1,34 @@
+[submodule "Engine/ThirdParty/vma"]
+	path = Engine/ThirdParty/vma
+	url = https://github.com/gokalpates/vma-cmake.git
+[submodule "Engine/ThirdParty/assimp"]
+	path = Engine/ThirdParty/assimp
+	url = https://github.com/assimp/assimp.git
+[submodule "Engine/ThirdParty/entt"]
+	path = Engine/ThirdParty/entt
+	url = https://github.com/skypjack/entt.git
+[submodule "Engine/ThirdParty/glfw"]
+	path = Engine/ThirdParty/glfw
+	url = https://github.com/glfw/glfw.git
+[submodule "Engine/ThirdParty/glm"]
+	path = Engine/ThirdParty/glm
+	url = https://github.com/g-truc/glm.git
+[submodule "Engine/ThirdParty/glslang"]
+	path = Engine/ThirdParty/glslang
+	url = https://github.com/KhronosGroup/glslang.git
+[submodule "Engine/ThirdParty/im3d"]
+	path = Engine/ThirdParty/im3d
+	url = https://github.com/gokalpates/im3d-cmake.git
+[submodule "Engine/ThirdParty/imgui"]
+	path = Engine/ThirdParty/imgui
+	url = https://github.com/gokalpates/imgui-cmake.git
+	branch = docking
+[submodule "Engine/ThirdParty/spdlog"]
+	path = Engine/ThirdParty/spdlog
+	url = https://github.com/gabime/spdlog.git
+[submodule "Engine/ThirdParty/stb"]
+	path = Engine/ThirdParty/stb
+	url = https://github.com/gokalpates/stb-cmake.git
+[submodule "Engine/ThirdParty/volk"]
+	path = Engine/ThirdParty/volk
+	url = https://github.com/zeux/volk.git

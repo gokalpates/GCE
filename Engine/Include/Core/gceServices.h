@@ -1,0 +1,53 @@
+#pragma once
+
+#include "Core/gceLoggerService.h"
+#include "Core/gceWindowService.h"
+#include "Core/gceInputService.h"
+#include "Graphics/gceGraphicsService.h"
+#include "Graphics/gceShaderService.h"
+#include "Core/gceResourceManagerService.h"
+#include "GUI/gceGUIService.h"
+#include "Core/gceStatisticsService.h"
+#include "Scene/gceSceneService.h"
+#include "Core/gceCameraService.h"
+#include "Graphics/gceDebugDrawService.h"
+#include "Scene/gceAssetImporterService.h"
+
+namespace gce
+{
+    class Services
+    {
+        public:
+            Services();
+
+            void Initialize();
+            void Shutdown();
+
+            LoggerService& GetLoggerService();
+            WindowService& GetWindowService();
+            InputService& GetInputService();
+            GraphicsService& GetGraphicsService();
+            ShaderService& GetShaderService();
+            ResourceManagerService& GetResourceManagerService();
+            GUIService& GetGUIService();
+            StatisticsService& GetStatisticsService();
+            SceneService& GetSceneService();
+            CameraService& GetCameraService();
+            DebugDrawService& GetDebugDrawService();
+            AssetImporterService& GetAssetImporterService();
+
+        private:
+            LoggerService m_LoggerService;
+            WindowService m_WindowService;
+            InputService m_InputService;
+            GraphicsService m_GraphicsService;
+            ShaderService m_ShaderService;
+            ResourceManagerService m_ResourceManagerService;
+            GUIService m_GUIService;
+            StatisticsService m_StatisticsService;
+            SceneService m_SceneService;
+            CameraService m_CameraService;
+            DebugDrawService m_DebugDrawService;
+            AssetImporterService m_AssetImporterService;
+    };
+}  // namespace gce
