@@ -131,7 +131,7 @@ target_compile_features(Engine PUBLIC cxx_std_20)
 
 # Warning levels
 if(MSVC)
-  target_compile_options(Engine PUBLIC /W4 /WX)
+  target_compile_options(Engine PUBLIC /W3 /WX)
 else()
   target_compile_options(Engine PUBLIC -Wall -Wextra -Wpedantic)
 endif()
