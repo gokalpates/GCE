@@ -137,7 +137,7 @@ else()
 endif()
 
 # Include directories
-target_include_directories (Engine PUBLIC ${CMAKE_SOURCE_DIR}/Engine/Include)
+target_include_directories (Engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Include)
 
 # Build type detection
 target_compile_definitions(Engine PUBLIC 
