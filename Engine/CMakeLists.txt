@@ -20,6 +20,7 @@
  "Include/Core/gceEntryPoint.h"
  "Include/Core/gceMaterial.h"
  "Include/Core/gceMaterialKeys.h"
+ "Include/Core/gceFileDialogService.h"
 
  "Source/Core/gceServices.cpp" 
  "Source/Core/gceLoggerService.cpp"
@@ -36,6 +37,7 @@
  "Source/Core/gceCpuMesh.cpp"
  "Source/Core/gceApplication.cpp"
  "Source/Core/gceMaterial.cpp"
+ "Source/Core/gceFileDialogService.cpp"
 
  # Graphics
  "Include/Graphics/gceGraphicsService.h"
