@@ -26,8 +26,8 @@ namespace gce
 
     void ResourceManagerService::SetBaseResourcePath(const std::filesystem::path& baseResourcePath)
     {
-        m_LoggerService.Info("The resource manager uses custom base resource path: {}", baseResourcePath.string());
-        m_BaseResourcePath = baseResourcePath;
+        m_BaseResourcePath = std::filesystem::canonical(baseResourcePath);
+        m_LoggerService.Info("The resource manager uses custom base resource path: {}", m_BaseResourcePath.string());
     }
 
     std::filesystem::path ResourceManagerService::GetBaseResourcePath() const

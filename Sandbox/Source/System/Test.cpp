@@ -12,7 +12,8 @@ namespace sandbox
           m_SceneService(services.GetSceneService()),
           m_GraphicsService(services.GetGraphicsService()),
           m_InputService(services.GetInputService()),
-          m_AssetImporterService(services.GetAssetImporterService())
+          m_AssetImporterService(services.GetAssetImporterService()),
+          m_FileDialogService(services.GetFileDialogService())
     {
     }
 
@@ -23,6 +24,12 @@ namespace sandbox
     void Test::Initialize()
     {
         CreateEntities();
+
+        auto result = m_FileDialogService.OpenFile("Select file", m_ResourceManagerService.GetBaseResourcePath().string());
+        if (result)
+        {
+            m_FileDialogService.Notify("Model selected", result.value());
+        }
     }
 
     void Test::Update()
