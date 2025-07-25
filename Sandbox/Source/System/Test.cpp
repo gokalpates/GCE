@@ -25,10 +25,17 @@ namespace sandbox
     {
         CreateEntities();
 
-        auto result = m_FileDialogService.OpenFile("Select file", m_ResourceManagerService.GetBaseResourcePath().string());
-        if (result)
+        auto openFileResult =
+            m_FileDialogService.OpenFile("Select file", m_ResourceManagerService.GetBaseResourcePath().string());
+        if (openFileResult)
         {
-            m_FileDialogService.Notify("Model selected", result.value());
+            m_FileDialogService.Notify("Model selected", openFileResult.value());
+        }
+
+        auto saveFileResult = m_FileDialogService.SaveFile("Save file", std::string());
+        if (saveFileResult)
+        {
+            m_FileDialogService.Notify("File saved", " File saved");
         }
     }
 

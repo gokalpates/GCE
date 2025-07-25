@@ -14,5 +14,9 @@ namespace gce
             std::optional<std::string> OpenFile(const std::string& title,
                                                 const std::string& initialPath,
                                                 const std::vector<std::string>& filters = {"All Files", "*"});
+            std::optional<std::string> SaveFile(const std::string& title,
+                                                const std::string& initialPath,
+                                                const std::vector<std::string>& filters = {"All Files", "*"});
+            std::optional<std::string> SelectFolder(const std::string& title, const std::string& initialPath);
     };
 }  // namespace gce
