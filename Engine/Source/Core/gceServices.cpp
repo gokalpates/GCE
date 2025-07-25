@@ -99,4 +99,9 @@ namespace gce
         return m_AssetImporterService;
     }
 
+    FileDialogService& Services::GetFileDialogService()
+    {
+        return m_FileDialogService;
+    }
+
 }  // namespace gce

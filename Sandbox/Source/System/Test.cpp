@@ -12,7 +12,8 @@ namespace sandbox
           m_SceneService(services.GetSceneService()),
           m_GraphicsService(services.GetGraphicsService()),
           m_InputService(services.GetInputService()),
-          m_AssetImporterService(services.GetAssetImporterService())
+          m_AssetImporterService(services.GetAssetImporterService()),
+          m_FileDialogService(services.GetFileDialogService())
     {
     }
 
@@ -23,6 +24,19 @@ namespace sandbox
     void Test::Initialize()
     {
         CreateEntities();
+
+        auto openFileResult =
+            m_FileDialogService.OpenFile("Select file", m_ResourceManagerService.GetBaseResourcePath().string());
+        if (openFileResult)
+        {
+            m_FileDialogService.Notify("Model selected", openFileResult.value());
+        }
+
+        auto saveFileResult = m_FileDialogService.SaveFile("Save file", std::string());
+        if (saveFileResult)
+        {
+            m_FileDialogService.Notify("File saved", " File saved");
+        }
     }
 
     void Test::Update()

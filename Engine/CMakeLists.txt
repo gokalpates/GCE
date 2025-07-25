@@ -20,6 +20,7 @@
  "Include/Core/gceEntryPoint.h"
  "Include/Core/gceMaterial.h"
  "Include/Core/gceMaterialKeys.h"
+ "Include/Core/gceFileDialogService.h"
 
  "Source/Core/gceServices.cpp" 
  "Source/Core/gceLoggerService.cpp"
@@ -36,6 +37,7 @@
  "Source/Core/gceCpuMesh.cpp"
  "Source/Core/gceApplication.cpp"
  "Source/Core/gceMaterial.cpp"
+ "Source/Core/gceFileDialogService.cpp"
 
  # Graphics
  "Include/Graphics/gceGraphicsService.h"
@@ -193,3 +195,6 @@ target_link_libraries(Engine PUBLIC im3d-static-wrapper)
 
 add_subdirectory("ThirdParty/assimp")
 target_link_libraries(Engine PUBLIC assimp::assimp)
+
+add_subdirectory("ThirdParty/portable-file-dialog")
+target_link_libraries(Engine PUBLIC portable_file_dialogs)
