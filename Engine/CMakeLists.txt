@@ -93,6 +93,7 @@
  "Include/Scene/gceSceneService.h"
  "Include/Scene/gceSceneUtilities.h"
  "Include/Scene/gceAssetImporterService.h"
+ "Include/Scene/gceSceneSerializer.h"
  "Include/Scene/Component/gceIdentifierComponent.h"
  "Include/Scene/Component/gceTransformComponent.h"
  "Include/Scene/Component/gceEditorSelectedEntityTag.h"
@@ -106,6 +107,7 @@
  "Source/Scene/gceScene.cpp"
  "Source/Scene/gceSceneService.cpp"
  "Source/Scene/gceAssetImporterService.cpp"
+ "Source/Scene/gceSceneSerializer.cpp"
 
  # System
  "Include/System/Common/gceTransform.h"
