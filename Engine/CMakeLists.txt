@@ -198,3 +198,6 @@ target_link_libraries(Engine PUBLIC assimp::assimp)
 
 add_subdirectory("ThirdParty/portable-file-dialog")
 target_link_libraries(Engine PUBLIC portable_file_dialogs)
+
+add_subdirectory("ThirdParty/nlohmann")
+target_link_libraries(Engine PUBLIC nlohmann_json)
