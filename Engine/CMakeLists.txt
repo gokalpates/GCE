@@ -94,6 +94,7 @@
  "Include/Scene/gceSceneUtilities.h"
  "Include/Scene/gceAssetImporterService.h"
  "Include/Scene/gceSceneSerializer.h"
+ "Include/Scene/gceComponentSerializer.h"
  "Include/Scene/Component/gceIdentifierComponent.h"
  "Include/Scene/Component/gceTransformComponent.h"
  "Include/Scene/Component/gceEditorSelectedEntityTag.h"
@@ -127,7 +128,6 @@
  "Source/System/Editor/gceEditorCamera.cpp"
  "Source/System/Editor/gceStatisticsPanel.cpp"
  "Source/System/Editor/gceEditorGizmo.cpp"
-
 )
 
 # C++ standard
