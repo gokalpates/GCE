@@ -24,5 +24,6 @@ namespace sandbox
             gce::InputService& m_InputService;
             gce::AssetImporterService& m_AssetImporterService;
             gce::FileDialogService& m_FileDialogService;
+            gce::LoggerService& m_LoggerService;
     };
 }  // namespace sandbox
