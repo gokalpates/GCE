@@ -33,6 +33,11 @@ namespace gce
         return m_Registry;
     }
 
+    const entt::registry& Scene::GetRegistry() const
+    {
+        return m_Registry;
+    }
+
     const std::span<const entt::entity> Scene::GetFirstDegreeChildren(entt::entity entity) const
     {
         auto it = m_ParentToChildMap.find(entity);

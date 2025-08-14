@@ -15,6 +15,7 @@ namespace gce
             void SetName(const std::string& name);
             const std::string& GetName() const;
             entt::registry& GetRegistry();
+            const entt::registry& GetRegistry() const;
 
             const std::span<const entt::entity> GetFirstDegreeChildren(entt::entity entity) const; 
             void DFSTraverse(entt::entity entity, const std::function<void(entt::entity)>& functor);
