@@ -1,6 +1,7 @@
 #include "Scene/gceSceneSerializer.h"
 
 #include "Scene/Component/gceIdentifierComponent.h"
+#include "Scene/Component/gceHierarchyComponent.h"
 
 namespace gce
 {
@@ -55,7 +56,22 @@ namespace gce
             [](const entt::registry& registry, entt::entity entity, nlohmann::json& json)
             {
                 const auto& identifierComponent = registry.get<IdentifierComponent>(entity);
+                json["ID"] = static_cast<uint32_t>(entity);
                 json["Name"] = identifierComponent.m_Name;
+            },
+            [](entt::registry& registry, entt::entity entity, const nlohmann::json& json) {
+
+            }};
+
+        m_ComponentSerializers["HierarchyComponent"] = {
+            [](const entt::registry& registry, entt::entity entity) -> bool
+            { return registry.any_of<HierarchyComponent>(entity); },
+
+            [](const entt::registry& registry, entt::entity entity, nlohmann::json& json)
+            {
+                const auto& hierarchyComponent = registry.get<HierarchyComponent>(entity);
+                json["Parent"] = static_cast<uint32_t>(hierarchyComponent.m_Parent);
+                json["DepthLevel"] = hierarchyComponent.m_DepthLevel;
             },
             [](entt::registry& registry, entt::entity entity, const nlohmann::json& json) {
 
