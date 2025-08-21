@@ -29,10 +29,10 @@ namespace gce
 
             for (const auto& componentSerializer : m_ComponentSerializers)
             {
-                if (componentSerializer.second.m_HasComponent(registry, entity))
+                if (componentSerializer.second.m_CanSerialize(registry, entity))
                 {
                     nlohmann::json componentJson;
-                    componentSerializer.second.m_SerializeComponent(registry, entity, componentJson);
+                    componentSerializer.second.m_Serialize(registry, entity, componentJson);
                     entityJson[componentSerializer.first] = componentJson;
                 }
             }
@@ -59,7 +59,12 @@ namespace gce
                 json["ID"] = static_cast<uint32_t>(entity);
                 json["Name"] = identifierComponent.m_Name;
             },
-            [](entt::registry& registry, entt::entity entity, const nlohmann::json& json) {
+
+            [](const nlohmann::json& json) -> bool
+            { return false; },
+
+            [](entt::registry& registry, entt::entity entity, const nlohmann::json& json)
+            {
 
             }};
 
@@ -73,7 +78,12 @@ namespace gce
                 json["Parent"] = static_cast<uint32_t>(hierarchyComponent.m_Parent);
                 json["DepthLevel"] = hierarchyComponent.m_DepthLevel;
             },
-            [](entt::registry& registry, entt::entity entity, const nlohmann::json& json) {
+
+            [](const nlohmann::json& json) -> bool
+            { return false; },
+
+            [](entt::registry& registry, entt::entity entity, const nlohmann::json& json)
+            {
 
             }};
     }

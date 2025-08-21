@@ -9,8 +9,10 @@ namespace gce
 {
     struct ComponentSerializer
     {
-            std::function<bool(const entt::registry&, entt::entity)> m_HasComponent;
-            std::function<void(const entt::registry&, entt::entity, nlohmann::json&)> m_SerializeComponent;
-            std::function<void(entt::registry&, entt::entity, const nlohmann::json&)> m_DeserializeComponent;
+            std::function<bool(const entt::registry&, entt::entity)> m_CanSerialize;
+            std::function<void(const entt::registry&, entt::entity, nlohmann::json&)> m_Serialize;
+
+            std::function<bool(const nlohmann::json&)> m_CanDeserialize;
+            std::function<void(entt::registry&, entt::entity, const nlohmann::json&)> m_Deserialize;
     };
 }  // namespace gce
