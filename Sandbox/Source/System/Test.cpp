@@ -14,7 +14,7 @@ namespace sandbox
           m_GraphicsService(services.GetGraphicsService()),
           m_InputService(services.GetInputService()),
           m_AssetImporterService(services.GetAssetImporterService()),
-          m_FileDialogService(services.GetFileDialogService()),
+          m_DialogService(services.GetDialogService()),
           m_LoggerService(services.GetLoggerService())
     {
     }
