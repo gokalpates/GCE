@@ -2,6 +2,7 @@
 
 #include "Scene/Component/gceIdentifierComponent.h"
 #include "Scene/Component/gceHierarchyComponent.h"
+#include "Scene/Component/gceTransformComponent.h"
 
 namespace gce
 {
@@ -50,8 +51,7 @@ namespace gce
     void SceneSerializer::RegisterEngineComponentSerializers()
     {
         m_ComponentSerializers["IdentifierComponent"] = {
-            [](const entt::registry& registry, entt::entity entity) -> bool
-            { return registry.any_of<IdentifierComponent>(entity); },
+            [](const entt::registry& registry, entt::entity entity) -> bool { return true; },
 
             [](const entt::registry& registry, entt::entity entity, nlohmann::json& json)
             {
@@ -60,17 +60,14 @@ namespace gce
                 json["Name"] = identifierComponent.m_Name;
             },
 
-            [](const nlohmann::json& json) -> bool
-            { return false; },
+            [](const nlohmann::json& json) -> bool { return false; },
 
-            [](entt::registry& registry, entt::entity entity, const nlohmann::json& json)
-            {
+            [](entt::registry& registry, entt::entity entity, const nlohmann::json& json) {
 
             }};
 
         m_ComponentSerializers["HierarchyComponent"] = {
-            [](const entt::registry& registry, entt::entity entity) -> bool
-            { return registry.any_of<HierarchyComponent>(entity); },
+            [](const entt::registry& registry, entt::entity entity) -> bool { return true; },
 
             [](const entt::registry& registry, entt::entity entity, nlohmann::json& json)
             {
@@ -79,11 +76,31 @@ namespace gce
                 json["DepthLevel"] = hierarchyComponent.m_DepthLevel;
             },
 
-            [](const nlohmann::json& json) -> bool
-            { return false; },
+            [](const nlohmann::json& json) -> bool { return false; },
 
-            [](entt::registry& registry, entt::entity entity, const nlohmann::json& json)
+            [](entt::registry& registry, entt::entity entity, const nlohmann::json& json) {
+
+            }};
+
+        m_ComponentSerializers["TransformComponent"] = {
+            [](const entt::registry& registry, entt::entity entity) -> bool { return true; },
+
+            [](const entt::registry& registry, entt::entity entity, nlohmann::json& json)
             {
+                const auto& transformComponent = registry.get<TransformComponent>(entity);
+
+                json["LocalPosition"] = {transformComponent.m_LocalPosition.x, transformComponent.m_LocalPosition.y,
+                                         transformComponent.m_LocalPosition.z};
+
+                json["LocalRotation"] = {transformComponent.m_LocalRotation.x, transformComponent.m_LocalRotation.y,
+                                         transformComponent.m_LocalRotation.z};
+
+                json["LocalScale"] = {transformComponent.m_LocalScale.x, transformComponent.m_LocalScale.y,
+                                      transformComponent.m_LocalScale.z};
+            },
+            [](const nlohmann::json& json) -> bool { return false; },
+
+            [](entt::registry& registry, entt::entity entity, const nlohmann::json& json) {
 
             }};
     }
