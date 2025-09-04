@@ -98,6 +98,7 @@ namespace gce
                 json["LocalScale"] = {transformComponent.m_LocalScale.x, transformComponent.m_LocalScale.y,
                                       transformComponent.m_LocalScale.z};
             },
+
             [](const nlohmann::json& json) -> bool { return false; },
 
             [](entt::registry& registry, entt::entity entity, const nlohmann::json& json) {
