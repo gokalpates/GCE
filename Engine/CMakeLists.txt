@@ -119,6 +119,7 @@
  "Include/System/Editor/gceEditorCamera.h"
  "Include/System/Editor/gceStatisticsPanel.h"
  "Include/System/Editor/gceEditorGizmo.h"
+ "Include/System/Editor/gceMainMenuBar.h"
 
  "Source/System/Common/gceTransform.cpp"
  "Source/System/Common/gceDefaultResource.cpp"
@@ -128,7 +129,8 @@
  "Source/System/Editor/gceEditorCamera.cpp"
  "Source/System/Editor/gceStatisticsPanel.cpp"
  "Source/System/Editor/gceEditorGizmo.cpp"
-)
+ "Source/System/Editor/gceMainMenuBar.cpp"
+ )
 
 # C++ standard
 target_compile_features(Engine PUBLIC cxx_std_20)
