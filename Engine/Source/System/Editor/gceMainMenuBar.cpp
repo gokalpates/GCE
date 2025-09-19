@@ -52,6 +52,11 @@ namespace gce
                 ImGui::EndMenu();
             }
 
+            if (ImGui::BeginMenu("View"))
+            {
+                ImGui::EndMenu();
+            }
+
             auto baseResourcePath = m_ResourceManagerService.GetBaseResourcePath().string();
             auto textSize = ImGui::CalcTextSize(baseResourcePath.c_str()).x + 10.f;
 
