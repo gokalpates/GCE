@@ -31,6 +31,7 @@ namespace gce
         AddSystem(std::make_unique<ComponentInspectorPanel>(services));
         AddSystem(std::make_unique<EditorGizmo>(services));
         AddSystem(std::make_unique<StatisticsPanel>(services));
+        AddSystem(std::make_unique<DemoWindow>());
         AddSystem(std::make_unique<Transform>(services));
     }
 

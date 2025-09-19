@@ -8,7 +8,7 @@ namespace gce
     class MainMenuBar : public ISystem
     {
         public:
-            MainMenuBar(gce::Services& services);
+            MainMenuBar(Services& services);
             ~MainMenuBar() override;
 
             void Initialize() override;
@@ -16,5 +16,10 @@ namespace gce
             void Shutdown() override;
 
         private:
+            void ImportModel();
+
+            DialogService& m_DialogService;
+            ResourceManagerService& m_ResourceManagerService;
+            AssetImporterService& m_AssetImporterService;
     };
 }  // namespace gce
