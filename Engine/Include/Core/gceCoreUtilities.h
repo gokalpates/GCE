@@ -1,5 +1,7 @@
 #pragma once
 
+#include <filesystem>
+
 #include <glm/glm.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <im3d.h>
@@ -35,6 +37,17 @@ namespace gce
             {
                 return glm::vec4(input.r, input.g, input.b, input.a);
             }
+
+            inline bool IsSubPath(const std::filesystem::path& basePath, const std::filesystem::path& subPath)
+            {
+                auto normalizedBase = std::filesystem::weakly_canonical(basePath);
+                auto normalizedSub = std::filesystem::weakly_canonical(subPath);
+
+                auto mismatchPair =
+                    std::mismatch(normalizedBase.begin(), normalizedBase.end(), normalizedSub.begin(), normalizedSub.end());
+
+                return mismatchPair.first == normalizedBase.end();
+            }
         }  // namespace utils
-    }      // namespace core
+    }  // namespace core
 }  // namespace gce
