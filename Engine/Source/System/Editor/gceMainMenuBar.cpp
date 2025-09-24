@@ -71,13 +71,13 @@ namespace gce
     {
         auto baseResourcePath = m_ResourceManagerService.GetBaseResourcePath().string();
 
-        auto loadingOperation = m_DialogService.OpenFile("Import model", baseResourcePath);
-        if (!loadingOperation)
+        auto openFile = m_DialogService.OpenFile("Import model", baseResourcePath);
+        if (!openFile)
         {
             return;
         }
 
-        auto loadingPath = loadingOperation.value();
+        auto loadingPath = openFile.value();
         if (!core::utils::IsSubPath(baseResourcePath, loadingPath))
         {
             m_DialogService.Message("GCE", "Given path is not under base resource path.");
