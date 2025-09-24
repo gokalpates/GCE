@@ -1,6 +1,5 @@
 #include "Scene/gceAssetImporterService.h"
 
-#include "Core/gceException.h"
 #include "Core/gceCoreUtilities.h"
 #include "Core/gceMaterialKeys.h"
 #include "Scene/Component/gceTransformComponent.h"
@@ -32,7 +31,7 @@ namespace gce
         {
             m_LoggerService.Error("Model file {} could not be loaded. Error was: {}.", relativePath.string(),
                                   importer.GetErrorString());
-            GCE_THROW_EXCEPTION;
+            return entt::null;
         }
 
         LoadMeshes(relativePath, scene);

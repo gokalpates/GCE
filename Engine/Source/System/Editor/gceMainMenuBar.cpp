@@ -3,6 +3,7 @@
 #include <imgui.h>
 
 #include "GUI/gceGUIUtilities.h"
+#include "Core/gceCoreUtilities.h"
 
 namespace gce
 {
@@ -70,10 +71,25 @@ namespace gce
     {
         auto baseResourcePath = m_ResourceManagerService.GetBaseResourcePath().string();
 
-        auto loadingPath = m_DialogService.OpenFile("Import model", baseResourcePath);
-        if (loadingPath)
+        auto loadingOperation = m_DialogService.OpenFile("Import model", baseResourcePath);
+        if (!loadingOperation)
         {
-            m_DialogService.Message("Import model", "Loading model.");
+            return;
+        }
+
+        auto loadingPath = loadingOperation.value();
+
+        if (!core::utils::IsSubPath(baseResourcePath, loadingPath))
+        {
+            m_DialogService.Message("GCE", "Given path is not under base resource path.");
+            return;
+        }
+
+        auto entity = m_AssetImporterService.LoadModelFromFile(loadingPath);
+        if (entity == entt::null)
+        {
+            m_DialogService.Message("GCE", "Could not load given model.");
+            return;
         }
     }
 }  // namespace gce
