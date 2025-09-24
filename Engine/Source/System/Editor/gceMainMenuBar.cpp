@@ -78,7 +78,6 @@ namespace gce
         }
 
         auto loadingPath = loadingOperation.value();
-
         if (!core::utils::IsSubPath(baseResourcePath, loadingPath))
         {
             m_DialogService.Message("GCE", "Given path is not under base resource path.");
