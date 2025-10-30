@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/gceServiceConfiguration.h"
 #include "Core/gceLoggerService.h"
 #include "Core/gceWindowService.h"
 #include "Core/gceInputService.h"
@@ -19,10 +20,12 @@ namespace gce
     class Services
     {
         public:
-            Services();
+            Services(const ServiceConfiguration& configuration);
 
             void Initialize();
             void Shutdown();
+
+            const ServiceConfiguration& GetConfiguration() const;
 
             LoggerService& GetLoggerService();
             WindowService& GetWindowService();
@@ -39,6 +42,8 @@ namespace gce
             DialogService& GetDialogService();
 
         private:
+            ServiceConfiguration m_Configuration;
+
             LoggerService m_LoggerService;
             WindowService m_WindowService;
             InputService m_InputService;

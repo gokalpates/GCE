@@ -2,8 +2,9 @@
 
 namespace gce
 {
-    Services::Services()
-        : m_WindowService(m_LoggerService),
+    Services::Services(const ServiceConfiguration& configuration)
+        : m_Configuration(configuration),
+          m_WindowService(m_LoggerService),
           m_InputService(m_WindowService),
           m_GraphicsService(m_LoggerService, m_WindowService),
           m_ShaderService(m_LoggerService),

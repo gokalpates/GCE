@@ -1,12 +1,15 @@
 #pragma once
 
+#include "Core/gceServiceConfiguration.h"
 #include "Core/gceServices.h"
 #include "Core/gceApplication.h"
 #include "Core/gceException.h"
 
 int main()
 {
-    gce::Services services;
+    gce::ServiceConfiguration configuration;
+    
+    gce::Services services(configuration);
     services.Initialize();
 
     std::unique_ptr<gce::Application> application = CreateClientApplication(services);
