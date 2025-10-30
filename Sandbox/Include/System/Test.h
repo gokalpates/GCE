@@ -17,6 +17,7 @@ namespace sandbox
 
         private:
             void CreateEntities();
+            void TestSerialization();
 
             gce::ResourceManagerService& m_ResourceManagerService;
             gce::SceneService& m_SceneService;

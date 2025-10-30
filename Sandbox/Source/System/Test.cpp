@@ -26,14 +26,7 @@ namespace sandbox
     void Test::Initialize()
     {
         CreateEntities();
-
-        auto& activeScene = m_SceneService.GetActiveScene();
-        gce::TextFile targetFile;
-
-        gce::SceneSerializer serializer;
-        serializer.Serialize(activeScene, targetFile);
-
-        m_LoggerService.Info("Serialized json: {}", targetFile.GetText());
+        TestSerialization();
     }
 
     void Test::Update()
@@ -63,5 +56,16 @@ namespace sandbox
         platformTransformComponent.m_LocalPosition = glm::vec3(0.f, -1.f, 0.f);
         platformTransformComponent.m_LocalScale = glm::vec3(10.f, 1.f, 10.f);
         scene.SetEntityTransformDirty(platform);
+    }
+
+    void Test::TestSerialization()
+    {
+        auto& activeScene = m_SceneService.GetActiveScene();
+        gce::TextFile targetFile;
+
+        gce::SceneSerializer serializer;
+        serializer.Serialize(activeScene, targetFile);
+
+        m_LoggerService.Info("Serialized json: {}", targetFile.GetText());
     }
 }  // namespace sandbox
