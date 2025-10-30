@@ -10,7 +10,7 @@ namespace gce
             ServiceConfiguration();
 
             int m_ArgumentCount;
-            char** m_ArgumentValues;
+            const char* const* m_ArgumentValues;
 
             std::string m_WindowTitle;
             int m_WindowWidth;
