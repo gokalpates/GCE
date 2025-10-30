@@ -18,7 +18,6 @@ namespace gce
 
             void AddSystem(std::unique_ptr<ISystem> system);
             void SetRenderer(std::unique_ptr<IRenderer> renderer);
-            void SetBaseResourcePath(const std::filesystem::path& path);
             void Run();
 
         private:

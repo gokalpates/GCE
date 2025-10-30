@@ -4,11 +4,11 @@ namespace gce
 {
     Services::Services(const ServiceConfiguration& configuration)
         : m_Configuration(configuration),
-          m_WindowService(m_LoggerService),
+          m_WindowService(configuration, m_LoggerService),
           m_InputService(m_WindowService),
           m_GraphicsService(m_LoggerService, m_WindowService),
           m_ShaderService(m_LoggerService),
-          m_ResourceManagerService(m_LoggerService, m_GraphicsService),
+          m_ResourceManagerService(configuration, m_LoggerService, m_GraphicsService),
           m_GUIService(m_WindowService, m_GraphicsService),
           m_DebugDrawService(m_GraphicsService,
                              m_ShaderService,

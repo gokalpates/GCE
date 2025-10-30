@@ -4,8 +4,12 @@
 
 namespace gce
 {
-    WindowService::WindowService(LoggerService& loggerService)
-        : m_LoggerService(loggerService), m_Window(nullptr), m_Title("GCEngine Application"), m_Width(800), m_Height(600)
+    WindowService::WindowService(const ServiceConfiguration& configuration, LoggerService& loggerService)
+        : m_LoggerService(loggerService),
+          m_Window(nullptr),
+          m_Title(configuration.m_WindowTitle),
+          m_Width(configuration.m_WindowWidth),
+          m_Height(configuration.m_WindowHeight)
     {
     }
 
@@ -15,17 +19,6 @@ namespace gce
         {
             m_LoggerService.Error("Could not initialize GLFW.");
             GCE_THROW_EXCEPTION;
-        }
-
-        GLFWmonitor* primaryMonitor = glfwGetPrimaryMonitor();
-        if (primaryMonitor)
-        {
-            const GLFWvidmode* videoMode = glfwGetVideoMode(primaryMonitor);
-            if (videoMode)
-            {
-                m_Width = videoMode->width;
-                m_Height = videoMode->height;
-            }
         }
 
         glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);

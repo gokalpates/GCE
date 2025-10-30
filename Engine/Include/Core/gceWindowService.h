@@ -4,6 +4,7 @@
 #define GLFW_INCLUDE_NONE
 #include <GLFW/glfw3.h>
 
+#include "Core/gceServiceConfiguration.h"
 #include "Core/gceLoggerService.h"
 
 namespace gce
@@ -11,7 +12,7 @@ namespace gce
     class WindowService
     {
         public:
-            WindowService(LoggerService& loggerService);
+            WindowService(const ServiceConfiguration& configuration, LoggerService& loggerService);
 
             void Initialize();
             void Shutdown();
