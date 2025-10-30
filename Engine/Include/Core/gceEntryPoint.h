@@ -5,10 +5,12 @@
 #include "Core/gceApplication.h"
 #include "Core/gceException.h"
 
-int main()
+int main(int argc, char** argv)
 {
     gce::ServiceConfiguration configuration;
-    
+    configuration.m_ArgumentCount = argc;
+    configuration.m_ArgumentValues = argv;
+
     gce::Services services(configuration);
     services.Initialize();
 
