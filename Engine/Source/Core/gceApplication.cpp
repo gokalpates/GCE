@@ -45,11 +45,6 @@ namespace gce
         m_Renderer = std::move(renderer);
     }
 
-    void Application::SetBaseResourcePath(const std::filesystem::path& path)
-    {
-        m_ResourceManagerService.SetBaseResourcePath(path);
-    }
-
     void Application::Run()
     {
         m_Renderer->Initialize();

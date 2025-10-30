@@ -6,10 +6,12 @@
 
 namespace gce
 {
-    ResourceManagerService::ResourceManagerService(LoggerService& loggerService, GraphicsService& graphicsService)
+    ResourceManagerService::ResourceManagerService(const ServiceConfiguration& configuration,
+                                                   LoggerService& loggerService,
+                                                   GraphicsService& graphicsService)
         : m_LoggerService(loggerService),
           m_GraphicsService(graphicsService),
-          m_BaseResourcePath(std::filesystem::current_path())
+          m_BaseResourcePath(configuration.m_ProjectPath)
     {
     }
 
@@ -22,12 +24,6 @@ namespace gce
         DestroyGpuImages();
         DestroyGpuMeshes();
         DestroyMaterials();
-    }
-
-    void ResourceManagerService::SetBaseResourcePath(const std::filesystem::path& baseResourcePath)
-    {
-        m_BaseResourcePath = std::filesystem::canonical(baseResourcePath);
-        m_LoggerService.Info("The resource manager uses custom base resource path: {}", m_BaseResourcePath.string());
     }
 
     std::filesystem::path ResourceManagerService::GetBaseResourcePath() const

@@ -2,9 +2,9 @@
 
 #include <filesystem>
 
+#include "Core/gceServiceConfiguration.h"
 #include "Core/gceLoggerService.h"
 #include "Graphics/gceGraphicsService.h"
-
 #include "Core/gceTextFile.h"
 #include "Core/gceBinaryFile.h"
 #include "Core/gceCpuImage.h"
@@ -18,7 +18,9 @@ namespace gce
     class ResourceManagerService
     {
         public:
-            ResourceManagerService(LoggerService& loggerService, GraphicsService& graphicsService);
+            ResourceManagerService(const ServiceConfiguration& configuration,
+                                   LoggerService& loggerService,
+                                   GraphicsService& graphicsService);
 
             // Service methods.
             void Shutdown();
