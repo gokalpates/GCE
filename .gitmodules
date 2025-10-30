@@ -38,3 +38,6 @@
 [submodule "Engine/ThirdParty/nlohmann"]
 	path = Engine/ThirdParty/nlohmann
 	url = https://github.com/nlohmann/json.git
+[submodule "Engine/ThirdParty/cli11"]
+	path = Engine/ThirdParty/cli11
+	url = https://github.com/CLIUtils/CLI11.git
