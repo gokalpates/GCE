@@ -1,9 +1,10 @@
 #include "System/Test.h"
 
-#include "Scene/Component/gceTransformComponent.h"
-#include "Scene/Component/gceMeshComponent.h"
-#include "Scene/Component/gceMaterialComponent.h"
-#include "Scene/Component/gceRendererComponent.h"
+#include <Scene/Component/gceTransformComponent.h>
+#include <Scene/Component/gceMeshComponent.h>
+#include <Scene/Component/gceMaterialComponent.h>
+#include <Scene/Component/gceRendererComponent.h>
+#include <Scene/gceSceneSerializer.h>
 
 namespace sandbox
 {
@@ -13,7 +14,8 @@ namespace sandbox
           m_GraphicsService(services.GetGraphicsService()),
           m_InputService(services.GetInputService()),
           m_AssetImporterService(services.GetAssetImporterService()),
-          m_FileDialogService(services.GetFileDialogService())
+          m_DialogService(services.GetDialogService()),
+          m_LoggerService(services.GetLoggerService())
     {
     }
 
@@ -25,18 +27,13 @@ namespace sandbox
     {
         CreateEntities();
 
-        auto openFileResult =
-            m_FileDialogService.OpenFile("Select file", m_ResourceManagerService.GetBaseResourcePath().string());
-        if (openFileResult)
-        {
-            m_FileDialogService.Notify("Model selected", openFileResult.value());
-        }
+        auto& activeScene = m_SceneService.GetActiveScene();
+        gce::TextFile targetFile;
 
-        auto saveFileResult = m_FileDialogService.SaveFile("Save file", std::string());
-        if (saveFileResult)
-        {
-            m_FileDialogService.Notify("File saved", " File saved");
-        }
+        gce::SceneSerializer serializer;
+        serializer.Serialize(activeScene, targetFile);
+
+        m_LoggerService.Info("Serialized json: {}", targetFile.GetText());
     }
 
     void Test::Update()

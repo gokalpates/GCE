@@ -6,7 +6,7 @@
 
 namespace gce
 {
-    class FileDialogService
+    class DialogService
     {
         public:
             void Message(const std::string& title, const std::string& text);

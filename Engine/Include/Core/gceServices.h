@@ -12,7 +12,7 @@
 #include "Core/gceCameraService.h"
 #include "Graphics/gceDebugDrawService.h"
 #include "Scene/gceAssetImporterService.h"
-#include "Core/gceFileDialogService.h"
+#include "Core/gceDialogService.h"
 
 namespace gce
 {
@@ -36,7 +36,7 @@ namespace gce
             CameraService& GetCameraService();
             DebugDrawService& GetDebugDrawService();
             AssetImporterService& GetAssetImporterService();
-            FileDialogService& GetFileDialogService();
+            DialogService& GetDialogService();
 
         private:
             LoggerService m_LoggerService;
@@ -51,6 +51,6 @@ namespace gce
             CameraService m_CameraService;
             DebugDrawService m_DebugDrawService;
             AssetImporterService m_AssetImporterService;
-            FileDialogService m_FileDialogService;
+            DialogService m_DialogService;
     };
 }  // namespace gce

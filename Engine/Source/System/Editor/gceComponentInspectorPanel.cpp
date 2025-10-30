@@ -234,7 +234,7 @@ namespace gce
 
             ImGui::PushID("Identifier Component");
 
-            ImGui::InputScalar("Entity ID", ImGuiDataType_U32, &selectedEntity, nullptr, nullptr, nullptr,
+            ImGui::InputScalar("ID", ImGuiDataType_U32, &selectedEntity, nullptr, nullptr, nullptr,
                                ImGuiInputTextFlags_ReadOnly);
 
             gui::utils::InputText("Name", component.m_Name);

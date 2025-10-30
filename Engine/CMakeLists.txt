@@ -20,7 +20,7 @@
  "Include/Core/gceEntryPoint.h"
  "Include/Core/gceMaterial.h"
  "Include/Core/gceMaterialKeys.h"
- "Include/Core/gceFileDialogService.h"
+ "Include/Core/gceDialogService.h"
 
  "Source/Core/gceServices.cpp" 
  "Source/Core/gceLoggerService.cpp"
@@ -37,7 +37,7 @@
  "Source/Core/gceCpuMesh.cpp"
  "Source/Core/gceApplication.cpp"
  "Source/Core/gceMaterial.cpp"
- "Source/Core/gceFileDialogService.cpp"
+ "Source/Core/gceDialogService.cpp"
 
  # Graphics
  "Include/Graphics/gceGraphicsService.h"
@@ -93,6 +93,8 @@
  "Include/Scene/gceSceneService.h"
  "Include/Scene/gceSceneUtilities.h"
  "Include/Scene/gceAssetImporterService.h"
+ "Include/Scene/gceSceneSerializer.h"
+ "Include/Scene/gceComponentSerializer.h"
  "Include/Scene/Component/gceIdentifierComponent.h"
  "Include/Scene/Component/gceTransformComponent.h"
  "Include/Scene/Component/gceEditorSelectedEntityTag.h"
@@ -106,6 +108,7 @@
  "Source/Scene/gceScene.cpp"
  "Source/Scene/gceSceneService.cpp"
  "Source/Scene/gceAssetImporterService.cpp"
+ "Source/Scene/gceSceneSerializer.cpp"
 
  # System
  "Include/System/Common/gceTransform.h"
@@ -116,6 +119,7 @@
  "Include/System/Editor/gceEditorCamera.h"
  "Include/System/Editor/gceStatisticsPanel.h"
  "Include/System/Editor/gceEditorGizmo.h"
+ "Include/System/Editor/gceMainMenuBar.h"
 
  "Source/System/Common/gceTransform.cpp"
  "Source/System/Common/gceDefaultResource.cpp"
@@ -125,8 +129,8 @@
  "Source/System/Editor/gceEditorCamera.cpp"
  "Source/System/Editor/gceStatisticsPanel.cpp"
  "Source/System/Editor/gceEditorGizmo.cpp"
-
-)
+ "Source/System/Editor/gceMainMenuBar.cpp"
+ )
 
 # C++ standard
 target_compile_features(Engine PUBLIC cxx_std_20)
@@ -198,3 +202,6 @@ target_link_libraries(Engine PUBLIC assimp::assimp)
 
 add_subdirectory("ThirdParty/portable-file-dialog")
 target_link_libraries(Engine PUBLIC portable_file_dialogs)
+
+add_subdirectory("ThirdParty/nlohmann")
+target_link_libraries(Engine PUBLIC nlohmann_json)

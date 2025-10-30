@@ -17,6 +17,17 @@ namespace gce
             GCE_THROW_EXCEPTION;
         }
 
+        GLFWmonitor* primaryMonitor = glfwGetPrimaryMonitor();
+        if (primaryMonitor)
+        {
+            const GLFWvidmode* videoMode = glfwGetVideoMode(primaryMonitor);
+            if (videoMode)
+            {
+                m_Width = videoMode->width;
+                m_Height = videoMode->height;
+            }
+        }
+
         glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
 
         m_Window = glfwCreateWindow(m_Width, m_Height, m_Title.c_str(), nullptr, nullptr);
@@ -25,6 +36,8 @@ namespace gce
             m_LoggerService.Error("Could not create window.");
             GCE_THROW_EXCEPTION;
         }
+
+        glfwSetWindowPos(m_Window, 0, 0);
     }
 
     void WindowService::Shutdown()

@@ -23,6 +23,7 @@ namespace sandbox
             gce::GraphicsService& m_GraphicsService;
             gce::InputService& m_InputService;
             gce::AssetImporterService& m_AssetImporterService;
-            gce::FileDialogService& m_FileDialogService;
+            gce::DialogService& m_DialogService;
+            gce::LoggerService& m_LoggerService;
     };
 }  // namespace sandbox
