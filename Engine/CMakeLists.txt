@@ -21,6 +21,7 @@
  "Include/Core/gceMaterial.h"
  "Include/Core/gceMaterialKeys.h"
  "Include/Core/gceDialogService.h"
+ "Include/Core/gceServiceConfiguration.h"
 
  "Source/Core/gceServices.cpp" 
  "Source/Core/gceLoggerService.cpp"
@@ -38,6 +39,7 @@
  "Source/Core/gceApplication.cpp"
  "Source/Core/gceMaterial.cpp"
  "Source/Core/gceDialogService.cpp"
+ "Source/Core/gceServiceConfiguration.cpp"
 
  # Graphics
  "Include/Graphics/gceGraphicsService.h"
@@ -130,7 +132,7 @@
  "Source/System/Editor/gceStatisticsPanel.cpp"
  "Source/System/Editor/gceEditorGizmo.cpp"
  "Source/System/Editor/gceMainMenuBar.cpp"
- )
+)
 
 # C++ standard
 target_compile_features(Engine PUBLIC cxx_std_20)
