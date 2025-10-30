@@ -1,5 +1,7 @@
 #pragma once
 
+#include <optional>
+
 #include "Core/gceServiceConfiguration.h"
 
 namespace gce
@@ -9,6 +11,6 @@ namespace gce
         public:
             CommandLineArgumentParser();
 
-            void Parse(ServiceConfiguration& configuration) const;
+            std::optional<int> Parse(ServiceConfiguration& configuration) const;
     };
 }  // namespace gce

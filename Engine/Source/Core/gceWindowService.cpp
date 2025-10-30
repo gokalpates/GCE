@@ -29,8 +29,6 @@ namespace gce
             m_LoggerService.Error("Could not create window.");
             GCE_THROW_EXCEPTION;
         }
-
-        glfwSetWindowPos(m_Window, 0, 0);
     }
 
     void WindowService::Shutdown()

@@ -16,7 +16,10 @@ int main(int argc, char** argv)
     configuration.m_ProjectPath = defaultProjectPath;
 
     gce::CommandLineArgumentParser cliArgumentParser;
-    cliArgumentParser.Parse(configuration);
+    if (auto error = cliArgumentParser.Parse(configuration))
+    {
+        return error.value();
+    }
 
     gce::Services services(configuration);
     services.Initialize();

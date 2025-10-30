@@ -8,21 +8,24 @@ namespace gce
     {
     }
 
-    void CommandLineArgumentParser::Parse(ServiceConfiguration& configuration) const
+    std::optional<int> CommandLineArgumentParser::Parse(ServiceConfiguration& configuration) const
     {
         CLI::App application;
 
-        application.add_option("--title", configuration.m_WindowTitle, "sets window title.");
-        application.add_option("--width", configuration.m_WindowWidth, "sets window width.");
-        application.add_option("--height", configuration.m_WindowHeight, "sets window height.");
-        application.add_option("--path", configuration.m_ProjectPath, "sets project path.");
+        application.add_option("--title", configuration.m_WindowTitle, "Sets window title");
+        application.add_option("--width", configuration.m_WindowWidth, "Sets window width");
+        application.add_option("--height", configuration.m_WindowHeight, "Sets window height");
+        application.add_option("--path", configuration.m_ProjectPath, "Sets project path");
 
         try
         {
             application.parse(configuration.m_ArgumentCount, configuration.m_ArgumentValues);
         }
-        catch (...)
+        catch (const CLI::ParseError& error)
         {
+            return application.exit(error);
         }
+
+        return std::nullopt;
     }
 }  // namespace gce
