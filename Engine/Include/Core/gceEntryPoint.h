@@ -10,7 +10,7 @@ int main(int argc, char** argv)
     gce::ServiceConfiguration configuration;
     configuration.m_ArgumentCount = argc;
     configuration.m_ArgumentValues = argv;
-    configuration.m_ProjectPath = std::filesystem::current_path() / "../../../../Sandbox";
+    configuration.m_ProjectPath = std::filesystem::canonical(std::filesystem::current_path() / "../../../../Sandbox");
 
     gce::Services services(configuration);
     services.Initialize();

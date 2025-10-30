@@ -11,7 +11,7 @@ namespace gce
                                                    GraphicsService& graphicsService)
         : m_LoggerService(loggerService),
           m_GraphicsService(graphicsService),
-          m_BaseResourcePath(std::filesystem::canonical(configuration.m_ProjectPath))
+          m_BaseResourcePath(configuration.m_ProjectPath)
     {
     }
 
