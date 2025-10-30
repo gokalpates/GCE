@@ -209,3 +209,6 @@ target_link_libraries(Engine PUBLIC portable_file_dialogs)
 
 add_subdirectory("ThirdParty/nlohmann")
 target_link_libraries(Engine PUBLIC nlohmann_json)
+
+add_subdirectory("ThirdParty/cli11")
+target_link_libraries(Engine PUBLIC CLI11::CLI11)

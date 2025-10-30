@@ -2,7 +2,13 @@
 
 namespace gce
 {
-    ServiceConfiguration::ServiceConfiguration() : m_ArgumentCount(0), m_ArgumentValues(nullptr)
+    ServiceConfiguration::ServiceConfiguration()
+        : m_ArgumentCount(0),
+          m_ArgumentValues(nullptr),
+          m_WindowTitle("GCEngine Application"),
+          m_WindowWidth(1920),
+          m_WindowHeight(1080),
+          m_ProjectPath(std::filesystem::current_path())
     {
     }
 }  // namespace gce

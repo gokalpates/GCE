@@ -1,5 +1,7 @@
 #include "Core/gceCommandLineArgumentParser.h"
 
+#include <CLI/CLI.hpp>
+
 namespace gce
 {
     CommandLineArgumentParser::CommandLineArgumentParser(int argc, char** argv)
@@ -9,5 +11,6 @@ namespace gce
 
     void CommandLineArgumentParser::Parse(ServiceConfiguration& configuration) const
     {
+        CLI::App application;
     }
 }  // namespace gce
