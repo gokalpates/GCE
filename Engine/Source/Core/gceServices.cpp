@@ -40,6 +40,11 @@ namespace gce
         m_WindowService.Shutdown();
     }
 
+    const ServiceConfiguration& Services::GetConfiguration() const
+    {
+        return m_Configuration;
+    }
+
     LoggerService& Services::GetLoggerService()
     {
         return m_LoggerService;
