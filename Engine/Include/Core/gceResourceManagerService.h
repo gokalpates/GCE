@@ -25,7 +25,6 @@ namespace gce
             // Service methods.
             void Shutdown();
 
-            void SetBaseResourcePath(const std::filesystem::path& baseResourcePath);
             std::filesystem::path GetBaseResourcePath() const;
             std::filesystem::path GetFullPath(const std::filesystem::path& relativePath) const;
 
