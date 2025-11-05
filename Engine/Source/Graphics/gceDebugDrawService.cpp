@@ -216,8 +216,8 @@ namespace gce
         TextFile vertexShaderFile;
         TextFile fragmentShaderFile;
 
-        vertexShaderFile.LoadFromDisk(m_ResourceManagerService.GetFullPath("EngineAsset/Shader/DebugDrawPoint.vert"));
-        fragmentShaderFile.LoadFromDisk(m_ResourceManagerService.GetFullPath("EngineAsset/Shader/DebugDrawPoint.frag"));
+        vertexShaderFile.LoadFromDisk("EngineAsset/Shader/DebugDrawPoint.vert");
+        fragmentShaderFile.LoadFromDisk("EngineAsset/Shader/DebugDrawPoint.frag");
 
         std::vector<uint32_t> compiledVertexShader;
         std::vector<uint32_t> compiledFragmentShader;
@@ -296,9 +296,9 @@ namespace gce
         TextFile geometryShaderFile;
         TextFile fragmentShaderFile;
 
-        vertexShaderFile.LoadFromDisk(m_ResourceManagerService.GetFullPath("EngineAsset/Shader/DebugDrawLine.vert"));
-        geometryShaderFile.LoadFromDisk(m_ResourceManagerService.GetFullPath("EngineAsset/Shader/DebugDrawLine.geom"));
-        fragmentShaderFile.LoadFromDisk(m_ResourceManagerService.GetFullPath("EngineAsset/Shader/DebugDrawLine.frag"));
+        vertexShaderFile.LoadFromDisk("EngineAsset/Shader/DebugDrawLine.vert");
+        geometryShaderFile.LoadFromDisk("EngineAsset/Shader/DebugDrawLine.geom");
+        fragmentShaderFile.LoadFromDisk("EngineAsset/Shader/DebugDrawLine.frag");
 
         std::vector<uint32_t> compiledVertexShader;
         std::vector<uint32_t> compiledGeometryShader;
@@ -384,8 +384,8 @@ namespace gce
         TextFile vertexShaderFile;
         TextFile fragmentShaderFile;
 
-        vertexShaderFile.LoadFromDisk(m_ResourceManagerService.GetFullPath("EngineAsset/Shader/DebugDrawTriangle.vert"));
-        fragmentShaderFile.LoadFromDisk(m_ResourceManagerService.GetFullPath("EngineAsset/Shader/DebugDrawTriangle.frag"));
+        vertexShaderFile.LoadFromDisk("EngineAsset/Shader/DebugDrawTriangle.vert");
+        fragmentShaderFile.LoadFromDisk("EngineAsset/Shader/DebugDrawTriangle.frag");
 
         std::vector<uint32_t> compiledVertexShader;
         std::vector<uint32_t> compiledFragmentShader;

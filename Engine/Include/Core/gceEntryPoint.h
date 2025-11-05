@@ -21,6 +21,8 @@ int main(int argc, char** argv)
         return error.value();
     }
 
+    std::filesystem::current_path(configuration.m_ProjectPath);
+
     gce::Services services(configuration);
     services.Initialize();
 

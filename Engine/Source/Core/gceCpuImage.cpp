@@ -86,21 +86,21 @@ namespace gce
         return *this;
     }
 
-    bool CpuImage::LoadFromDisk(const std::filesystem::path& fullPath, bool flipVertically, int forcedChannelCount)
+    bool CpuImage::LoadFromDisk(const std::filesystem::path& path, bool flipVertically, int forcedChannelCount)
     {
         Clear();
 
-        if (stbi_is_16_bit(fullPath.string().c_str()))
+        if (stbi_is_16_bit(path.string().c_str()))
         {
-            return Load16Bit(fullPath, flipVertically, forcedChannelCount);
+            return Load16Bit(path, flipVertically, forcedChannelCount);
         }
 
-        if (stbi_is_hdr(fullPath.string().c_str()))
+        if (stbi_is_hdr(path.string().c_str()))
         {
-            return Load32Bit(fullPath, flipVertically, forcedChannelCount);
+            return Load32Bit(path, flipVertically, forcedChannelCount);
         }
 
-        return Load8Bit(fullPath, flipVertically, forcedChannelCount);
+        return Load8Bit(path, flipVertically, forcedChannelCount);
     }
 
     bool CpuImage::Empty() const

@@ -19,7 +19,7 @@ namespace gce
             CpuImage(CpuImage&& other) noexcept;
             CpuImage& operator=(CpuImage&& other) noexcept;
 
-            bool LoadFromDisk(const std::filesystem::path& fullPath, bool flipVertically = false, int forcedChannelCount = 0);
+            bool LoadFromDisk(const std::filesystem::path& path, bool flipVertically = false, int forcedChannelCount = 0);
             bool Empty() const;
             void Clear();
 

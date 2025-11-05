@@ -18,20 +18,15 @@ namespace gce
     class ResourceManagerService
     {
         public:
-            ResourceManagerService(const ServiceConfiguration& configuration,
-                                   LoggerService& loggerService,
-                                   GraphicsService& graphicsService);
+            ResourceManagerService(LoggerService& loggerService, GraphicsService& graphicsService);
 
             // Service methods.
             void Shutdown();
 
-            std::filesystem::path GetBaseResourcePath() const;
-            std::filesystem::path GetFullPath(const std::filesystem::path& relativePath) const;
-
             // Resource creation.
-            TextFile& LoadTextFile(const std::filesystem::path& relativePath);
-            BinaryFile& LoadBinaryFile(const std::filesystem::path& relativePath);
-            CpuImage& LoadCpuImage(const std::filesystem::path& relativePath,
+            TextFile& LoadTextFile(const std::filesystem::path& path);
+            BinaryFile& LoadBinaryFile(const std::filesystem::path& path);
+            CpuImage& LoadCpuImage(const std::filesystem::path& path,
                                    bool flipVertically = false,
                                    int forcedChannelCount = 0);
             CpuImage& CreateCpuImage(const std::string& name,
@@ -46,9 +41,9 @@ namespace gce
             Material& CreateMaterial(const std::string& name, const Material& material);
 
             // Resource existence.
-            bool HasTextFile(const std::filesystem::path& relativePath);
-            bool HasBinaryFile(const std::filesystem::path& relativePath);
-            bool HasCpuImage(const std::filesystem::path& relativePath);
+            bool HasTextFile(const std::filesystem::path& path);
+            bool HasBinaryFile(const std::filesystem::path& path);
+            bool HasCpuImage(const std::filesystem::path& path);
             bool HasCpuImage(const std::string& name);
             bool HasCpuMesh(const std::string& name);
             bool HasGpuImage(const std::string& name);
@@ -56,9 +51,9 @@ namespace gce
             bool HasMaterial(const std::string& name);
 
             // Resource retrieval.
-            TextFile& GetTextFile(const std::filesystem::path& relativePath);
-            BinaryFile& GetBinaryFile(const std::filesystem::path& relativePath);
-            CpuImage& GetCpuImage(const std::filesystem::path& relativePath);
+            TextFile& GetTextFile(const std::filesystem::path& path);
+            BinaryFile& GetBinaryFile(const std::filesystem::path& path);
+            CpuImage& GetCpuImage(const std::filesystem::path& path);
             CpuImage& GetCpuImage(const std::string& name);
             CpuMesh& GetCpuMesh(const std::string& name);
             GpuImage& GetGpuImage(const std::string& name);
@@ -69,11 +64,11 @@ namespace gce
             void GetMaterialNames(std::vector<std::string>& names);
 
             // Resource deletion.
-            bool DestroyTextFile(const std::filesystem::path& relativePath);
+            bool DestroyTextFile(const std::filesystem::path& path);
             void DestroyTextFiles();
-            bool DestroyBinaryFile(const std::filesystem::path& relativePath);
+            bool DestroyBinaryFile(const std::filesystem::path& path);
             void DestroyBinaryFiles();
-            bool DestroyCpuImage(const std::filesystem::path& relativePath);
+            bool DestroyCpuImage(const std::filesystem::path& path);
             bool DestroyCpuImage(const std::string& name);
             void DestroyCpuImages();
             bool DestroyCpuMesh(const std::string& name);
@@ -88,8 +83,6 @@ namespace gce
         private:
             LoggerService& m_LoggerService;
             GraphicsService& m_GraphicsService;
-
-            std::filesystem::path m_BaseResourcePath;
 
             // Resources
             std::unordered_map<std::string, TextFile> m_TextFiles;

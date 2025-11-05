@@ -8,7 +8,7 @@ namespace gce
     class TextFile
     {
         public:
-            bool LoadFromDisk(const std::filesystem::path& fullPath);
+            bool LoadFromDisk(const std::filesystem::path& path);
 
             const std::string& GetText() const;
             std::string& GetText();

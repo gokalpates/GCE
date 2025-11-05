@@ -53,7 +53,7 @@ namespace gce
                 ImGui::EndMenu();
             }
 
-            auto baseResourcePath = m_ResourceManagerService.GetBaseResourcePath().string();
+            auto baseResourcePath = std::filesystem::current_path().string();
             auto textSize = ImGui::CalcTextSize(baseResourcePath.c_str()).x + 10.f;
 
             ImGui::SetNextItemWidth(textSize);
@@ -69,7 +69,7 @@ namespace gce
 
     void MainMenuBar::ImportModel()
     {
-        auto baseResourcePath = m_ResourceManagerService.GetBaseResourcePath().string();
+        auto baseResourcePath = std::filesystem::current_path().string();
 
         auto openFile = m_DialogService.OpenFile("Import model", baseResourcePath);
         if (!openFile)

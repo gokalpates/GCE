@@ -152,8 +152,8 @@ namespace gce
         TextFile vertexShaderFile;
         TextFile fragmentShaderFile;
 
-        vertexShaderFile.LoadFromDisk(m_ResourceManagerService.GetFullPath("EngineAsset/Shader/UnlitTexturedPipeline.vert"));
-        fragmentShaderFile.LoadFromDisk(m_ResourceManagerService.GetFullPath("EngineAsset/Shader/UnlitTexturedPipeline.frag"));
+        vertexShaderFile.LoadFromDisk("EngineAsset/Shader/UnlitTexturedPipeline.vert");
+        fragmentShaderFile.LoadFromDisk("EngineAsset/Shader/UnlitTexturedPipeline.frag");
 
         std::vector<uint32_t> compiledVertexShader;
         std::vector<uint32_t> compiledFragmentShader;

@@ -8,7 +8,7 @@ namespace gce
     class BinaryFile
     {
         public:
-            bool LoadFromDisk(const std::filesystem::path& fullPath);
+            bool LoadFromDisk(const std::filesystem::path& path);
 
             const std::vector<uint8_t>& GetData() const;
             std::vector<uint8_t>& GetData();

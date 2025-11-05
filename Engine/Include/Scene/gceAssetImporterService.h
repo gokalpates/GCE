@@ -19,20 +19,20 @@ namespace gce
                                  SceneService& sceneService,
                                  GraphicsService& graphicsService);
 
-            entt::entity LoadModelFromFile(const std::filesystem::path& relativePath);
+            entt::entity LoadModelFromFile(const std::filesystem::path& path);
 
         private:
-            void LoadMeshes(const std::filesystem::path& relativePath, const aiScene* scene);
-            std::string GenerateResourceNameForMesh(const std::filesystem::path& relativePath,
+            void LoadMeshes(const std::filesystem::path& path, const aiScene* scene);
+            std::string GenerateResourceNameForMesh(const std::filesystem::path& path,
                                                     const aiMesh* mesh,
                                                     uint32_t meshIndex);
-            void LoadMaterials(const std::filesystem::path& relativePath, const aiScene* scene);
-            std::string GenerateResourceNameForMaterial(const std::filesystem::path& relativePath,
+            void LoadMaterials(const std::filesystem::path& path, const aiScene* scene);
+            std::string GenerateResourceNameForMaterial(const std::filesystem::path& path,
                                                         const aiMaterial* material,
                                                         uint32_t materialIndex);
             ShadingModel InferShadingModelForMaterial(const Material& material);
             void LoadTextures();
-            entt::entity ProcessNode(const std::filesystem::path& relativePath,
+            entt::entity ProcessNode(const std::filesystem::path& path,
                                      Scene& activeScene,
                                      entt::registry& registry,
                                      const aiScene* scene,

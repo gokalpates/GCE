@@ -32,7 +32,7 @@ namespace gce
     void DefaultResource::LoadDefaultTexture()
     {
         CpuImage defaultTexture;
-        defaultTexture.LoadFromDisk(m_ResourceManagerService.GetFullPath("EngineAsset/Texture/Default.png"), false, 4);
+        defaultTexture.LoadFromDisk("EngineAsset/Texture/Default.png", false, 4);
 
         auto& gpuImage = m_ResourceManagerService.CreateGpuImage("Engine_DefaultTexture", defaultTexture);
         m_GraphicsService.UpdateImageBindlessDescriptorSet(gpuImage);
