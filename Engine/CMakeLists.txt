@@ -23,6 +23,7 @@
  "Include/Core/gceDialogService.h"
  "Include/Core/gceServiceConfiguration.h"
  "Include/Core/gceCommandLineArgumentParser.h"
+ "Include/Core/gcePaths.h"
 
  "Source/Core/gceServices.cpp" 
  "Source/Core/gceLoggerService.cpp"
@@ -42,6 +43,7 @@
  "Source/Core/gceDialogService.cpp"
  "Source/Core/gceServiceConfiguration.cpp"
  "Source/Core/gceCommandLineArgumentParser.cpp"
+ "Source/Core/gcePaths.cpp"
 
  # Graphics
  "Include/Graphics/gceGraphicsService.h"

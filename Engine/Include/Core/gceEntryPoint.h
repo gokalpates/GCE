@@ -2,6 +2,7 @@
 
 #include "Core/gceServiceConfiguration.h"
 #include "Core/gceCommandLineArgumentParser.h"
+#include "Core/gcePaths.h"
 #include "Core/gceServices.h"
 #include "Core/gceApplication.h"
 #include "Core/gceException.h"
@@ -21,7 +22,7 @@ int main(int argc, char** argv)
         return error.value();
     }
 
-    std::filesystem::current_path(configuration.m_ProjectPath);
+    gce::Paths::SetProjectPath(configuration.m_ProjectPath);
 
     gce::Services services(configuration);
     services.Initialize();

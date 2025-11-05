@@ -38,9 +38,9 @@ namespace gce
             }
 
         private:
-            bool Load8Bit(const std::filesystem::path& fullPath, bool flipVertically, int forcedChannelCount);
-            bool Load16Bit(const std::filesystem::path& fullPath, bool flipVertically, int forcedChannelCount);
-            bool Load32Bit(const std::filesystem::path& fullPath, bool flipVertically, int forcedChannelCount);
+            bool Load8Bit(const std::filesystem::path& path, bool flipVertically, int forcedChannelCount);
+            bool Load16Bit(const std::filesystem::path& path, bool flipVertically, int forcedChannelCount);
+            bool Load32Bit(const std::filesystem::path& path, bool flipVertically, int forcedChannelCount);
 
             int m_Width;
             int m_Height;

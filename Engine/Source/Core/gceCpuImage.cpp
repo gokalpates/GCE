@@ -1,8 +1,9 @@
 #include "Core/gceCpuImage.h"
 
-#include "Core/gceException.h"
-
 #include <stb_image.h>
+
+#include "Core/gceException.h"
+#include "Core/gcePaths.h"
 
 namespace gce
 {
@@ -153,13 +154,13 @@ namespace gce
         return CpuBufferView(m_Pixels, GetTotalSizeInBytes());
     }
 
-    bool CpuImage::Load8Bit(const std::filesystem::path& fullPath, bool flipVertically = false, int forcedChannelCount = 4)
+    bool CpuImage::Load8Bit(const std::filesystem::path& path, bool flipVertically = false, int forcedChannelCount = 4)
     {
         m_ChannelSizeInBytes = 1;
 
         stbi_set_flip_vertically_on_load(flipVertically);
 
-        m_Pixels = stbi_load(fullPath.string().c_str(), &m_Width, &m_Height, &m_NumberOfChannels, forcedChannelCount);
+        m_Pixels = stbi_load(gce::Paths::Resolve(path).string().c_str(), &m_Width, &m_Height, &m_NumberOfChannels, forcedChannelCount);
         if (!m_Pixels)
         {
             return false;
@@ -173,13 +174,13 @@ namespace gce
         return true;
     }
 
-    bool CpuImage::Load16Bit(const std::filesystem::path& /*fullPath*/, bool /*flipVertically = false*/, int /*forcedChannelCount = 4*/)
+    bool CpuImage::Load16Bit(const std::filesystem::path& /*path*/, bool /*flipVertically = false*/, int /*forcedChannelCount = 4*/)
     {
         // Not implemented yet.
         return false;
     }
 
-    bool CpuImage::Load32Bit(const std::filesystem::path& /*fullPath*/, bool /*flipVertically = false*/, int /*forcedChannelCount = 4*/)
+    bool CpuImage::Load32Bit(const std::filesystem::path& /*path*/, bool /*flipVertically = false*/, int /*forcedChannelCount = 4*/)
     {
         // Not implemented yet.
         return false;

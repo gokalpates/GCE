@@ -4,6 +4,7 @@
 
 #include "GUI/gceGUIUtilities.h"
 #include "Core/gceCoreUtilities.h"
+#include "Core/gcePaths.h"
 
 namespace gce
 {
@@ -53,11 +54,11 @@ namespace gce
                 ImGui::EndMenu();
             }
 
-            auto baseResourcePath = std::filesystem::current_path().string();
-            auto textSize = ImGui::CalcTextSize(baseResourcePath.c_str()).x + 10.f;
+            auto projectPath = gce::Paths::GetProjectPath().string();
+            auto textSize = ImGui::CalcTextSize(projectPath.c_str()).x + 10.f;
 
             ImGui::SetNextItemWidth(textSize);
-            gui::utils::InputText("", baseResourcePath, ImGuiInputTextFlags_ReadOnly);
+            gui::utils::InputText("", projectPath, ImGuiInputTextFlags_ReadOnly);
 
             ImGui::EndMainMenuBar();
         }
@@ -69,18 +70,18 @@ namespace gce
 
     void MainMenuBar::ImportModel()
     {
-        auto baseResourcePath = std::filesystem::current_path().string();
+        auto projectPath = gce::Paths::GetProjectPath().string();
 
-        auto openFile = m_DialogService.OpenFile("Import model", baseResourcePath);
+        auto openFile = m_DialogService.OpenFile("Import model", projectPath);
         if (!openFile)
         {
             return;
         }
 
         auto loadingPath = openFile.value();
-        if (!core::utils::IsSubPath(baseResourcePath, loadingPath))
+        if (!core::utils::IsSubPath(projectPath, loadingPath))
         {
-            m_DialogService.Message("GCE", "Given path is not under base resource path.");
+            m_DialogService.Message("GCE", "Given path is not under project path.");
             return;
         }
 
