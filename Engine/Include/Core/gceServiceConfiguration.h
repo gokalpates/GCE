@@ -16,6 +16,6 @@ namespace gce
             int m_WindowWidth;
             int m_WindowHeight;
 
-            std::filesystem::path m_ProjectPath;
+            std::filesystem::path m_ProjectDirectory;
     };
 }  // namespace gce

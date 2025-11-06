@@ -7,6 +7,7 @@
 #include "Core/gceCameraService.h"
 #include "Core/gceInputService.h"
 #include "Core/gceResourceManagerService.h"
+#include "Core/gcePathService.h"
 #include "Graphics/gceGpuMesh.h"
 
 namespace gce
@@ -20,7 +21,8 @@ namespace gce
                              WindowService& windowService,
                              CameraService& cameraService,
                              InputService& inputService,
-                             ResourceManagerService& resourceManagerService);
+                             ResourceManagerService& resourceManagerService,
+                             PathService& pathService);
 
             void BeginFrame();
             void EndFrame();
@@ -101,6 +103,7 @@ namespace gce
             CameraService& m_CameraService;
             InputService& m_InputService;
             ResourceManagerService& m_ResourceManagerService;
+            PathService& m_PathService;
 
             VkPipelineLayout m_CommonPipelineLayout;
             VkPipeline m_PointPipeline;

@@ -28,6 +28,7 @@ namespace gce
           m_ResourceManagerService(services.GetResourceManagerService()),
           m_CameraService(services.GetCameraService()),
           m_SceneService(services.GetSceneService()),
+          m_PathService(services.GetPathService()),
           m_PipelineLayout(VK_NULL_HANDLE),
           m_Pipeline(VK_NULL_HANDLE),
           m_FramesInFlightCount(framesInFlightCount)
@@ -152,8 +153,8 @@ namespace gce
         TextFile vertexShaderFile;
         TextFile fragmentShaderFile;
 
-        vertexShaderFile.LoadFromDisk("EngineAsset/Shader/UnlitTexturedPipeline.vert");
-        fragmentShaderFile.LoadFromDisk("EngineAsset/Shader/UnlitTexturedPipeline.frag");
+        vertexShaderFile.LoadFromDisk(m_PathService.Resolve("EngineAsset/Shader/UnlitTexturedPipeline.vert"));
+        fragmentShaderFile.LoadFromDisk(m_PathService.Resolve("EngineAsset/Shader/UnlitTexturedPipeline.frag"));
 
         std::vector<uint32_t> compiledVertexShader;
         std::vector<uint32_t> compiledFragmentShader;

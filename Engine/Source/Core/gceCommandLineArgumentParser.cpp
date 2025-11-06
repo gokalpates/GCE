@@ -15,7 +15,7 @@ namespace gce
         application.add_option("--title", configuration.m_WindowTitle, "Sets window title");
         application.add_option("--width", configuration.m_WindowWidth, "Sets window width");
         application.add_option("--height", configuration.m_WindowHeight, "Sets window height");
-        application.add_option("--path", configuration.m_ProjectPath, "Sets project path");
+        application.add_option("--path", configuration.m_ProjectDirectory, "Sets project path");
 
         try
         {

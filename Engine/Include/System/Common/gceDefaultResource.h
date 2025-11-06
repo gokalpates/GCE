@@ -23,5 +23,6 @@ namespace gce
 
             GraphicsService& m_GraphicsService;
             ResourceManagerService& m_ResourceManagerService;
+            PathService& m_PathService;
     };
 }  // namespace gce

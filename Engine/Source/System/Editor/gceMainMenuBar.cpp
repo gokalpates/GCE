@@ -4,14 +4,14 @@
 
 #include "GUI/gceGUIUtilities.h"
 #include "Core/gceCoreUtilities.h"
-#include "Core/gcePaths.h"
 
 namespace gce
 {
     MainMenuBar::MainMenuBar(Services& services)
         : m_DialogService(services.GetDialogService()),
           m_ResourceManagerService(services.GetResourceManagerService()),
-          m_AssetImporterService(services.GetAssetImporterService())
+          m_AssetImporterService(services.GetAssetImporterService()),
+          m_PathService(services.GetPathService())
     {
     }
 
@@ -54,11 +54,11 @@ namespace gce
                 ImGui::EndMenu();
             }
 
-            auto projectPath = gce::Paths::GetProjectPath().string();
-            auto textSize = ImGui::CalcTextSize(projectPath.c_str()).x + 10.f;
+            auto projectDirectory = m_PathService.GetProjectDirectory().string();
+            auto textSize = ImGui::CalcTextSize(projectDirectory.c_str()).x + 10.f;
 
             ImGui::SetNextItemWidth(textSize);
-            gui::utils::InputText("", projectPath, ImGuiInputTextFlags_ReadOnly);
+            gui::utils::InputText("", projectDirectory, ImGuiInputTextFlags_ReadOnly);
 
             ImGui::EndMainMenuBar();
         }
@@ -70,20 +70,22 @@ namespace gce
 
     void MainMenuBar::ImportModel()
     {
-        auto projectPath = gce::Paths::GetProjectPath().string();
+        auto projectDirectory = m_PathService.GetProjectDirectory().string();
 
-        auto openFile = m_DialogService.OpenFile("Import model", projectPath);
+        auto openFile = m_DialogService.OpenFile("Import model", projectDirectory);
         if (!openFile)
         {
             return;
         }
 
         auto loadingPath = openFile.value();
-        if (!core::utils::IsSubPath(projectPath, loadingPath))
+        if (!m_PathService.IsInsideProjectDirectory(loadingPath))
         {
-            m_DialogService.Message("GCE", "Given path is not under project path.");
+            m_DialogService.Message("GCE", "Selected path is not under project path.");
             return;
         }
+
+        //auto relativePath = m_PathService.GetPathRelativeToProjectDirectory(loadingPath);
 
         auto entity = m_AssetImporterService.LoadModelFromFile(loadingPath);
         if (entity == entt::null)

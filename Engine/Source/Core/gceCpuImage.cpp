@@ -3,7 +3,6 @@
 #include <stb_image.h>
 
 #include "Core/gceException.h"
-#include "Core/gcePaths.h"
 
 namespace gce
 {
@@ -160,7 +159,7 @@ namespace gce
 
         stbi_set_flip_vertically_on_load(flipVertically);
 
-        m_Pixels = stbi_load(gce::Paths::Resolve(path).string().c_str(), &m_Width, &m_Height, &m_NumberOfChannels, forcedChannelCount);
+        m_Pixels = stbi_load(path.string().c_str(), &m_Width, &m_Height, &m_NumberOfChannels, forcedChannelCount);
         if (!m_Pixels)
         {
             return false;

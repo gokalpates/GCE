@@ -12,11 +12,13 @@ namespace gce
     AssetImporterService::AssetImporterService(LoggerService& loggerService,
                                                ResourceManagerService& resourceManagerService,
                                                SceneService& sceneService,
-                                               GraphicsService& graphicsService)
+                                               GraphicsService& graphicsService,
+                                               PathService& pathService)
         : m_LoggerService(loggerService),
           m_ResourceManagerService(resourceManagerService),
           m_SceneService(sceneService),
-          m_GraphicsService(graphicsService)
+          m_GraphicsService(graphicsService),
+          m_PathService(pathService)
     {
     }
 
@@ -26,7 +28,7 @@ namespace gce
                                           aiProcess_ImproveCacheLocality;
 
         Assimp::Importer importer;
-        const aiScene* scene = importer.ReadFile(path.string(), loadingFlags);
+        const aiScene* scene = importer.ReadFile(m_PathService.Resolve(path).string(), loadingFlags);
         if ((scene == nullptr) || (scene->mRootNode == nullptr) || (scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE))
         {
             m_LoggerService.Error("Model file {} could not be loaded. Error was: {}.", path.string(),

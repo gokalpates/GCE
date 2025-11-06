@@ -8,6 +8,7 @@
 #include "Core/gceResourceManagerService.h"
 #include "Rendering/gceShadingModel.h"
 #include "Scene/gceSceneService.h"
+#include "Core/gcePathService.h"
 
 namespace gce
 {
@@ -17,15 +18,14 @@ namespace gce
             AssetImporterService(LoggerService& loggerService,
                                  ResourceManagerService& resourceManagerService,
                                  SceneService& sceneService,
-                                 GraphicsService& graphicsService);
+                                 GraphicsService& graphicsService,
+                                 PathService& pathService);
 
             entt::entity LoadModelFromFile(const std::filesystem::path& path);
 
         private:
             void LoadMeshes(const std::filesystem::path& path, const aiScene* scene);
-            std::string GenerateResourceNameForMesh(const std::filesystem::path& path,
-                                                    const aiMesh* mesh,
-                                                    uint32_t meshIndex);
+            std::string GenerateResourceNameForMesh(const std::filesystem::path& path, const aiMesh* mesh, uint32_t meshIndex);
             void LoadMaterials(const std::filesystem::path& path, const aiScene* scene);
             std::string GenerateResourceNameForMaterial(const std::filesystem::path& path,
                                                         const aiMaterial* material,
@@ -43,6 +43,7 @@ namespace gce
             ResourceManagerService& m_ResourceManagerService;
             SceneService& m_SceneService;
             GraphicsService& m_GraphicsService;
+            PathService& m_PathService;
 
             std::vector<ShadingModel> m_ShadingModels;
             std::unordered_set<std::filesystem::path> m_TexturePaths;

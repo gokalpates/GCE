@@ -2,13 +2,11 @@
 
 #include <fstream>
 
-#include "Core/gcePaths.h"
-
 namespace gce
 {
     bool TextFile::LoadFromDisk(const std::filesystem::path& path)
     {
-        std::ifstream stream(gce::Paths::Resolve(path), std::ios::in | std::ios::binary);
+        std::ifstream stream(path, std::ios::in | std::ios::binary);
         if (!stream)
         {
             return false;

@@ -28,6 +28,7 @@ namespace gce
             ResourceManagerService& m_ResourceManagerService;
             CameraService& m_CameraService;
             SceneService& m_SceneService;
+            PathService& m_PathService;
 
             VkPipelineLayout m_PipelineLayout;
             VkPipeline m_Pipeline;

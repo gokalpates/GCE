@@ -5,7 +5,9 @@
 namespace gce
 {
     DefaultResource::DefaultResource(Services& services)
-        : m_GraphicsService(services.GetGraphicsService()), m_ResourceManagerService(services.GetResourceManagerService())
+        : m_GraphicsService(services.GetGraphicsService()),
+          m_ResourceManagerService(services.GetResourceManagerService()),
+          m_PathService(services.GetPathService())
     {
     }
 
@@ -32,7 +34,7 @@ namespace gce
     void DefaultResource::LoadDefaultTexture()
     {
         CpuImage defaultTexture;
-        defaultTexture.LoadFromDisk("EngineAsset/Texture/Default.png", false, 4);
+        defaultTexture.LoadFromDisk(m_PathService.Resolve("EngineAsset/Texture/Default.png"), false, 4);
 
         auto& gpuImage = m_ResourceManagerService.CreateGpuImage("Engine_DefaultTexture", defaultTexture);
         m_GraphicsService.UpdateImageBindlessDescriptorSet(gpuImage);
