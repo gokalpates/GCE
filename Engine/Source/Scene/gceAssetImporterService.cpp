@@ -28,7 +28,7 @@ namespace gce
                                           aiProcess_ImproveCacheLocality;
 
         Assimp::Importer importer;
-        const aiScene* scene = importer.ReadFile(m_PathService.Resolve(path).string(), loadingFlags);
+        const aiScene* scene = importer.ReadFile(path.string(), loadingFlags);
         if ((scene == nullptr) || (scene->mRootNode == nullptr) || (scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE))
         {
             m_LoggerService.Error("Model file {} could not be loaded. Error was: {}.", path.string(),
@@ -124,7 +124,8 @@ namespace gce
                                                                   const aiMesh* mesh,
                                                                   uint32_t meshIndex)
     {
-        return path.string() + "::" + mesh->mName.C_Str() + "_" + std::to_string(meshIndex);
+        return m_PathService.GetPathRelativeToProjectDirectory(path).value().string() + "::" + mesh->mName.C_Str() + "_" +
+               std::to_string(meshIndex);
     }
 
     void AssetImporterService::LoadMaterials(const std::filesystem::path& path, const aiScene* scene)
@@ -175,7 +176,8 @@ namespace gce
                                                                       const aiMaterial* material,
                                                                       uint32_t materialIndex)
     {
-        return path.string() + "::" + material->GetName().C_Str() + "_" + std::to_string(materialIndex);
+        return m_PathService.GetPathRelativeToProjectDirectory(path).value().string() + "::" + material->GetName().C_Str() +
+               "_" + std::to_string(materialIndex);
     }
 
     ShadingModel AssetImporterService::InferShadingModelForMaterial(const Material& material)

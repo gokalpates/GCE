@@ -6,8 +6,10 @@
 
 namespace gce
 {
-    ResourceManagerService::ResourceManagerService(LoggerService& loggerService, GraphicsService& graphicsService)
-        : m_LoggerService(loggerService), m_GraphicsService(graphicsService)
+    ResourceManagerService::ResourceManagerService(LoggerService& loggerService,
+                                                   GraphicsService& graphicsService,
+                                                   PathService& pathService)
+        : m_LoggerService(loggerService), m_GraphicsService(graphicsService), m_PathService(pathService)
     {
     }
 
@@ -24,9 +26,15 @@ namespace gce
 
     TextFile& ResourceManagerService::LoadTextFile(const std::filesystem::path& path)
     {
-        const auto key = path.string();
+        if (!m_PathService.IsInsideProjectDirectory(path))
+        {
+            m_LoggerService.Error("Text file {} is not under project directory.", path.string());
+            GCE_THROW_EXCEPTION;
+        }
 
-        if (HasTextFile(path))
+        const auto key = m_PathService.GetPathRelativeToProjectDirectory(path).value().string();
+
+        if (HasTextFile(key))
         {
             m_LoggerService.Warning("Text file {} already exists.", key);
             return m_TextFiles[key];
@@ -45,9 +53,15 @@ namespace gce
 
     BinaryFile& ResourceManagerService::LoadBinaryFile(const std::filesystem::path& path)
     {
-        const auto key = path.string();
+        if (!m_PathService.IsInsideProjectDirectory(path))
+        {
+            m_LoggerService.Error("Binary file {} is not under project directory.", path.string());
+            GCE_THROW_EXCEPTION;
+        }
 
-        if (HasBinaryFile(path))
+        const auto key = m_PathService.GetPathRelativeToProjectDirectory(path).value().string();
+
+        if (HasBinaryFile(key))
         {
             m_LoggerService.Warning("Binary file {} already exists.", key);
             return m_BinaryFiles[key];
@@ -68,9 +82,15 @@ namespace gce
                                                    bool flipVertically,
                                                    int forcedChannelCount)
     {
-        const auto key = path.string();
+        if (!m_PathService.IsInsideProjectDirectory(path))
+        {
+            m_LoggerService.Error("Cpu image {} is not under project directory.", path.string());
+            GCE_THROW_EXCEPTION;
+        }
 
-        if (HasCpuImage(path))
+        const auto key = m_PathService.GetPathRelativeToProjectDirectory(path).value().string();
+
+        if (HasCpuImage(key))
         {
             m_LoggerService.Warning("Cpu image with name '{}' already exist.", key);
             return m_CpuImages[key];

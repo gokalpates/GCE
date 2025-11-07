@@ -85,8 +85,6 @@ namespace gce
             return;
         }
 
-        //auto relativePath = m_PathService.GetPathRelativeToProjectDirectory(loadingPath);
-
         auto entity = m_AssetImporterService.LoadModelFromFile(loadingPath);
         if (entity == entt::null)
         {

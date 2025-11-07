@@ -4,6 +4,7 @@
 
 #include "Core/gceServiceConfiguration.h"
 #include "Core/gceLoggerService.h"
+#include "Core/gcePathService.h"
 #include "Graphics/gceGraphicsService.h"
 #include "Core/gceTextFile.h"
 #include "Core/gceBinaryFile.h"
@@ -18,7 +19,7 @@ namespace gce
     class ResourceManagerService
     {
         public:
-            ResourceManagerService(LoggerService& loggerService, GraphicsService& graphicsService);
+            ResourceManagerService(LoggerService& loggerService, GraphicsService& graphicsService, PathService& pathService);
 
             // Service methods.
             void Shutdown();
@@ -26,9 +27,7 @@ namespace gce
             // Resource creation.
             TextFile& LoadTextFile(const std::filesystem::path& path);
             BinaryFile& LoadBinaryFile(const std::filesystem::path& path);
-            CpuImage& LoadCpuImage(const std::filesystem::path& path,
-                                   bool flipVertically = false,
-                                   int forcedChannelCount = 0);
+            CpuImage& LoadCpuImage(const std::filesystem::path& path, bool flipVertically = false, int forcedChannelCount = 0);
             CpuImage& CreateCpuImage(const std::string& name,
                                      int width,
                                      int height,
@@ -83,6 +82,7 @@ namespace gce
         private:
             LoggerService& m_LoggerService;
             GraphicsService& m_GraphicsService;
+            PathService& m_PathService;
 
             // Resources
             std::unordered_map<std::string, TextFile> m_TextFiles;
