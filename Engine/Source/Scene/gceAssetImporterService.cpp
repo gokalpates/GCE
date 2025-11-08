@@ -215,7 +215,13 @@ namespace gce
                                                    const aiNode* node,
                                                    entt::entity parent)
     {
-        entt::entity entity = activeScene.CreateEntity(node->mName.C_Str());
+        std::string entityName = node->mName.C_Str();
+        if (parent == entt::null)
+        {
+            entityName = path.filename().replace_extension().string();
+        }
+
+        entt::entity entity = activeScene.CreateEntity(entityName);
 
         aiVector3D position(0.f);
         aiVector3D rotation(0.f);
