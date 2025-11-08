@@ -13,6 +13,7 @@
 #include "Core/gceMaterial.h"
 #include "Graphics/gceGpuImage.h"
 #include "Graphics/gceGpuMesh.h"
+#include "Core/gceResource.h"
 
 namespace gce
 {
@@ -25,19 +26,21 @@ namespace gce
             void Shutdown();
 
             // Resource creation.
-            TextFile& LoadTextFile(const std::filesystem::path& path);
-            BinaryFile& LoadBinaryFile(const std::filesystem::path& path);
-            CpuImage& LoadCpuImage(const std::filesystem::path& path, bool flipVertically = false, int forcedChannelCount = 0);
-            CpuImage& CreateCpuImage(const std::string& name,
-                                     int width,
-                                     int height,
-                                     int numberOfChannels,
-                                     int channelSizeInBytes);
-            CpuMesh& CreateCpuMesh(const std::string& name);
-            GpuImage& CreateGpuImage(const std::string& name, const CpuImage& cpuImage, bool generateMipmaps = false);
-            GpuMesh& CreateGpuMesh(const std::string& name, const CpuMesh& cpuMesh);
-            Material& CreateMaterial(const std::string& name);
-            Material& CreateMaterial(const std::string& name, const Material& material);
+            Resource<TextFile>& LoadTextFile(const std::filesystem::path& path);
+            Resource<BinaryFile>& LoadBinaryFile(const std::filesystem::path& path);
+            Resource<CpuImage>& LoadCpuImage(const std::filesystem::path& path,
+                                             bool flipVertically = false,
+                                             int forcedChannelCount = 0);
+            Resource<CpuImage>& CreateCpuImage(const std::string& name,
+                                               int width,
+                                               int height,
+                                               int numberOfChannels,
+                                               int channelSizeInBytes);
+            Resource<CpuMesh>& CreateCpuMesh(const std::string& name);
+            Resource<GpuImage>& CreateGpuImage(const std::string& name, const CpuImage& cpuImage, bool generateMipmaps = false);
+            Resource<GpuMesh>& CreateGpuMesh(const std::string& name, const CpuMesh& cpuMesh);
+            Resource<Material>& CreateMaterial(const std::string& name);
+            Resource<Material>& CreateMaterial(const std::string& name, const Material& material);
 
             // Resource existence.
             bool HasTextFile(const std::filesystem::path& path);
@@ -50,14 +53,14 @@ namespace gce
             bool HasMaterial(const std::string& name);
 
             // Resource retrieval.
-            TextFile& GetTextFile(const std::filesystem::path& path);
-            BinaryFile& GetBinaryFile(const std::filesystem::path& path);
-            CpuImage& GetCpuImage(const std::filesystem::path& path);
-            CpuImage& GetCpuImage(const std::string& name);
-            CpuMesh& GetCpuMesh(const std::string& name);
-            GpuImage& GetGpuImage(const std::string& name);
-            GpuMesh& GetGpuMesh(const std::string& name);
-            Material& GetMaterial(const std::string& name);
+            Resource<TextFile>& GetTextFile(const std::filesystem::path& path);
+            Resource<BinaryFile>& GetBinaryFile(const std::filesystem::path& path);
+            Resource<CpuImage>& GetCpuImage(const std::filesystem::path& path);
+            Resource<CpuImage>& GetCpuImage(const std::string& name);
+            Resource<CpuMesh>& GetCpuMesh(const std::string& name);
+            Resource<GpuImage>& GetGpuImage(const std::string& name);
+            Resource<GpuMesh>& GetGpuMesh(const std::string& name);
+            Resource<Material>& GetMaterial(const std::string& name);
             void GetGpuImageNames(std::vector<std::string>& names);
             void GetGpuMeshNames(std::vector<std::string>& names);
             void GetMaterialNames(std::vector<std::string>& names);
@@ -85,12 +88,12 @@ namespace gce
             PathService& m_PathService;
 
             // Resources
-            std::unordered_map<std::string, TextFile> m_TextFiles;
-            std::unordered_map<std::string, BinaryFile> m_BinaryFiles;
-            std::unordered_map<std::string, CpuImage> m_CpuImages;
-            std::unordered_map<std::string, CpuMesh> m_CpuMeshes;
-            std::unordered_map<std::string, GpuImage> m_GpuImages;
-            std::unordered_map<std::string, GpuMesh> m_GpuMeshes;
-            std::unordered_map<std::string, Material> m_Materials;
+            std::unordered_map<std::string, Resource<TextFile>> m_TextFiles;
+            std::unordered_map<std::string, Resource<BinaryFile>> m_BinaryFiles;
+            std::unordered_map<std::string, Resource<CpuImage>> m_CpuImages;
+            std::unordered_map<std::string, Resource<CpuMesh>> m_CpuMeshes;
+            std::unordered_map<std::string, Resource<GpuImage>> m_GpuImages;
+            std::unordered_map<std::string, Resource<GpuMesh>> m_GpuMeshes;
+            std::unordered_map<std::string, Resource<Material>> m_Materials;
     };
 }  // namespace gce
