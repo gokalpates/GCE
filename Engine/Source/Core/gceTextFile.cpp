@@ -4,9 +4,9 @@
 
 namespace gce
 {
-    bool TextFile::LoadFromDisk(const std::filesystem::path& fullPath)
+    bool TextFile::LoadFromDisk(const std::filesystem::path& path)
     {
-        std::ifstream stream(fullPath, std::ios::in | std::ios::binary);
+        std::ifstream stream(path, std::ios::in | std::ios::binary);
         if (!stream)
         {
             return false;
@@ -14,7 +14,7 @@ namespace gce
 
         stream.seekg(0, std::ios::end);
         std::streamsize sizeInBytes = stream.tellg();
-        
+
         if (sizeInBytes < 0)
         {
             return false;

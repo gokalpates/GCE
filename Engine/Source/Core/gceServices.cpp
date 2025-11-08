@@ -4,11 +4,12 @@ namespace gce
 {
     Services::Services(const ServiceConfiguration& configuration)
         : m_Configuration(configuration),
+          m_PathService(configuration),
           m_WindowService(configuration, m_LoggerService),
           m_InputService(m_WindowService),
           m_GraphicsService(m_LoggerService, m_WindowService),
           m_ShaderService(m_LoggerService),
-          m_ResourceManagerService(configuration, m_LoggerService, m_GraphicsService),
+          m_ResourceManagerService(m_LoggerService, m_GraphicsService, m_PathService),
           m_GUIService(m_WindowService, m_GraphicsService),
           m_DebugDrawService(m_GraphicsService,
                              m_ShaderService,
@@ -16,8 +17,9 @@ namespace gce
                              m_WindowService,
                              m_CameraService,
                              m_InputService,
-                             m_ResourceManagerService),
-          m_AssetImporterService(m_LoggerService, m_ResourceManagerService, m_SceneService, m_GraphicsService)
+                             m_ResourceManagerService,
+                             m_PathService),
+          m_AssetImporterService(m_LoggerService, m_ResourceManagerService, m_SceneService, m_GraphicsService, m_PathService)
     {
     }
 
@@ -43,6 +45,11 @@ namespace gce
     const ServiceConfiguration& Services::GetConfiguration() const
     {
         return m_Configuration;
+    }
+
+    PathService& Services::GetPathService()
+    {
+        return m_PathService;
     }
 
     LoggerService& Services::GetLoggerService()

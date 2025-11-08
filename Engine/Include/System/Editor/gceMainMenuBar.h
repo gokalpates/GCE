@@ -21,5 +21,6 @@ namespace gce
             DialogService& m_DialogService;
             ResourceManagerService& m_ResourceManagerService;
             AssetImporterService& m_AssetImporterService;
+            PathService& m_PathService;
     };
 }  // namespace gce

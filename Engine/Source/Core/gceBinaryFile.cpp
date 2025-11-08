@@ -4,9 +4,9 @@
 
 namespace gce
 {
-    bool BinaryFile::LoadFromDisk(const std::filesystem::path& fullPath)
+    bool BinaryFile::LoadFromDisk(const std::filesystem::path& path)
     {
-        std::ifstream stream(fullPath, std::ios::in | std::ios::binary);
+        std::ifstream stream(path, std::ios::in | std::ios::binary);
         if (!stream)
         {
             return false;

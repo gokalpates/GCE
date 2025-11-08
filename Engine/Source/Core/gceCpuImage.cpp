@@ -1,8 +1,8 @@
 #include "Core/gceCpuImage.h"
 
-#include "Core/gceException.h"
-
 #include <stb_image.h>
+
+#include "Core/gceException.h"
 
 namespace gce
 {
@@ -86,21 +86,21 @@ namespace gce
         return *this;
     }
 
-    bool CpuImage::LoadFromDisk(const std::filesystem::path& fullPath, bool flipVertically, int forcedChannelCount)
+    bool CpuImage::LoadFromDisk(const std::filesystem::path& path, bool flipVertically, int forcedChannelCount)
     {
         Clear();
 
-        if (stbi_is_16_bit(fullPath.string().c_str()))
+        if (stbi_is_16_bit(path.string().c_str()))
         {
-            return Load16Bit(fullPath, flipVertically, forcedChannelCount);
+            return Load16Bit(path, flipVertically, forcedChannelCount);
         }
 
-        if (stbi_is_hdr(fullPath.string().c_str()))
+        if (stbi_is_hdr(path.string().c_str()))
         {
-            return Load32Bit(fullPath, flipVertically, forcedChannelCount);
+            return Load32Bit(path, flipVertically, forcedChannelCount);
         }
 
-        return Load8Bit(fullPath, flipVertically, forcedChannelCount);
+        return Load8Bit(path, flipVertically, forcedChannelCount);
     }
 
     bool CpuImage::Empty() const
@@ -153,13 +153,13 @@ namespace gce
         return CpuBufferView(m_Pixels, GetTotalSizeInBytes());
     }
 
-    bool CpuImage::Load8Bit(const std::filesystem::path& fullPath, bool flipVertically = false, int forcedChannelCount = 4)
+    bool CpuImage::Load8Bit(const std::filesystem::path& path, bool flipVertically = false, int forcedChannelCount = 4)
     {
         m_ChannelSizeInBytes = 1;
 
         stbi_set_flip_vertically_on_load(flipVertically);
 
-        m_Pixels = stbi_load(fullPath.string().c_str(), &m_Width, &m_Height, &m_NumberOfChannels, forcedChannelCount);
+        m_Pixels = stbi_load(path.string().c_str(), &m_Width, &m_Height, &m_NumberOfChannels, forcedChannelCount);
         if (!m_Pixels)
         {
             return false;
@@ -173,13 +173,13 @@ namespace gce
         return true;
     }
 
-    bool CpuImage::Load16Bit(const std::filesystem::path& /*fullPath*/, bool /*flipVertically = false*/, int /*forcedChannelCount = 4*/)
+    bool CpuImage::Load16Bit(const std::filesystem::path& /*path*/, bool /*flipVertically = false*/, int /*forcedChannelCount = 4*/)
     {
         // Not implemented yet.
         return false;
     }
 
-    bool CpuImage::Load32Bit(const std::filesystem::path& /*fullPath*/, bool /*flipVertically = false*/, int /*forcedChannelCount = 4*/)
+    bool CpuImage::Load32Bit(const std::filesystem::path& /*path*/, bool /*flipVertically = false*/, int /*forcedChannelCount = 4*/)
     {
         // Not implemented yet.
         return false;

@@ -19,7 +19,8 @@ namespace gce
                                        WindowService& windowService,
                                        CameraService& cameraService,
                                        InputService& inputService,
-                                       ResourceManagerService& resourceManagerService)
+                                       ResourceManagerService& resourceManagerService,
+                                       PathService& pathService)
         : m_GraphicsService(graphicsService),
           m_ShaderService(shaderService),
           m_StatisticsService(statisticsService),
@@ -27,6 +28,7 @@ namespace gce
           m_CameraService(cameraService),
           m_InputService(inputService),
           m_ResourceManagerService(resourceManagerService),
+          m_PathService(pathService),
           m_CommonPipelineLayout(VK_NULL_HANDLE),
           m_PointPipeline(VK_NULL_HANDLE),
           m_LinePipeline(VK_NULL_HANDLE),
@@ -216,8 +218,8 @@ namespace gce
         TextFile vertexShaderFile;
         TextFile fragmentShaderFile;
 
-        vertexShaderFile.LoadFromDisk(m_ResourceManagerService.GetFullPath("EngineAsset/Shader/DebugDrawPoint.vert"));
-        fragmentShaderFile.LoadFromDisk(m_ResourceManagerService.GetFullPath("EngineAsset/Shader/DebugDrawPoint.frag"));
+        vertexShaderFile.LoadFromDisk(m_PathService.Resolve("EngineAsset/Shader/DebugDrawPoint.vert"));
+        fragmentShaderFile.LoadFromDisk(m_PathService.Resolve("EngineAsset/Shader/DebugDrawPoint.frag"));
 
         std::vector<uint32_t> compiledVertexShader;
         std::vector<uint32_t> compiledFragmentShader;
@@ -296,9 +298,9 @@ namespace gce
         TextFile geometryShaderFile;
         TextFile fragmentShaderFile;
 
-        vertexShaderFile.LoadFromDisk(m_ResourceManagerService.GetFullPath("EngineAsset/Shader/DebugDrawLine.vert"));
-        geometryShaderFile.LoadFromDisk(m_ResourceManagerService.GetFullPath("EngineAsset/Shader/DebugDrawLine.geom"));
-        fragmentShaderFile.LoadFromDisk(m_ResourceManagerService.GetFullPath("EngineAsset/Shader/DebugDrawLine.frag"));
+        vertexShaderFile.LoadFromDisk(m_PathService.Resolve("EngineAsset/Shader/DebugDrawLine.vert"));
+        geometryShaderFile.LoadFromDisk(m_PathService.Resolve("EngineAsset/Shader/DebugDrawLine.geom"));
+        fragmentShaderFile.LoadFromDisk(m_PathService.Resolve("EngineAsset/Shader/DebugDrawLine.frag"));
 
         std::vector<uint32_t> compiledVertexShader;
         std::vector<uint32_t> compiledGeometryShader;
@@ -384,8 +386,8 @@ namespace gce
         TextFile vertexShaderFile;
         TextFile fragmentShaderFile;
 
-        vertexShaderFile.LoadFromDisk(m_ResourceManagerService.GetFullPath("EngineAsset/Shader/DebugDrawTriangle.vert"));
-        fragmentShaderFile.LoadFromDisk(m_ResourceManagerService.GetFullPath("EngineAsset/Shader/DebugDrawTriangle.frag"));
+        vertexShaderFile.LoadFromDisk(m_PathService.Resolve("EngineAsset/Shader/DebugDrawTriangle.vert"));
+        fragmentShaderFile.LoadFromDisk(m_PathService.Resolve("EngineAsset/Shader/DebugDrawTriangle.frag"));
 
         std::vector<uint32_t> compiledVertexShader;
         std::vector<uint32_t> compiledFragmentShader;

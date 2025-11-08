@@ -6,12 +6,10 @@
 
 namespace gce
 {
-    ResourceManagerService::ResourceManagerService(const ServiceConfiguration& configuration,
-                                                   LoggerService& loggerService,
-                                                   GraphicsService& graphicsService)
-        : m_LoggerService(loggerService),
-          m_GraphicsService(graphicsService),
-          m_BaseResourcePath(configuration.m_ProjectPath)
+    ResourceManagerService::ResourceManagerService(LoggerService& loggerService,
+                                                   GraphicsService& graphicsService,
+                                                   PathService& pathService)
+        : m_LoggerService(loggerService), m_GraphicsService(graphicsService), m_PathService(pathService)
     {
     }
 
@@ -26,28 +24,24 @@ namespace gce
         DestroyMaterials();
     }
 
-    std::filesystem::path ResourceManagerService::GetBaseResourcePath() const
+    TextFile& ResourceManagerService::LoadTextFile(const std::filesystem::path& path)
     {
-        return m_BaseResourcePath;
-    }
+        if (!m_PathService.IsInsideProjectDirectory(path))
+        {
+            m_LoggerService.Error("Text file {} is not under project directory.", path.string());
+            GCE_THROW_EXCEPTION;
+        }
 
-    std::filesystem::path ResourceManagerService::GetFullPath(const std::filesystem::path& relativePath) const
-    {
-        return (m_BaseResourcePath / relativePath).make_preferred();
-    }
+        const auto key = m_PathService.GetPathRelativeToProjectDirectory(path).value().string();
 
-    TextFile& ResourceManagerService::LoadTextFile(const std::filesystem::path& relativePath)
-    {
-        const auto key = relativePath.string();
-
-        if (HasTextFile(relativePath))
+        if (HasTextFile(key))
         {
             m_LoggerService.Warning("Text file {} already exists.", key);
             return m_TextFiles[key];
         }
 
         TextFile file;
-        if (!file.LoadFromDisk(GetFullPath(relativePath)))
+        if (!file.LoadFromDisk(path))
         {
             m_LoggerService.Error("Text file {} could not loaded.", key);
             GCE_THROW_EXCEPTION;
@@ -57,18 +51,24 @@ namespace gce
         return m_TextFiles[key];
     }
 
-    BinaryFile& ResourceManagerService::LoadBinaryFile(const std::filesystem::path& relativePath)
+    BinaryFile& ResourceManagerService::LoadBinaryFile(const std::filesystem::path& path)
     {
-        const auto key = relativePath.string();
+        if (!m_PathService.IsInsideProjectDirectory(path))
+        {
+            m_LoggerService.Error("Binary file {} is not under project directory.", path.string());
+            GCE_THROW_EXCEPTION;
+        }
 
-        if (HasBinaryFile(relativePath))
+        const auto key = m_PathService.GetPathRelativeToProjectDirectory(path).value().string();
+
+        if (HasBinaryFile(key))
         {
             m_LoggerService.Warning("Binary file {} already exists.", key);
             return m_BinaryFiles[key];
         }
 
         BinaryFile file;
-        if (!file.LoadFromDisk(GetFullPath(relativePath)))
+        if (!file.LoadFromDisk(path))
         {
             m_LoggerService.Error("Binary file {} could not loaded.", key);
             GCE_THROW_EXCEPTION;
@@ -78,20 +78,26 @@ namespace gce
         return m_BinaryFiles[key];
     }
 
-    CpuImage& ResourceManagerService::LoadCpuImage(const std::filesystem::path& relativePath,
+    CpuImage& ResourceManagerService::LoadCpuImage(const std::filesystem::path& path,
                                                    bool flipVertically,
                                                    int forcedChannelCount)
     {
-        const auto key = relativePath.string();
+        if (!m_PathService.IsInsideProjectDirectory(path))
+        {
+            m_LoggerService.Error("Cpu image {} is not under project directory.", path.string());
+            GCE_THROW_EXCEPTION;
+        }
 
-        if (HasCpuImage(relativePath))
+        const auto key = m_PathService.GetPathRelativeToProjectDirectory(path).value().string();
+
+        if (HasCpuImage(key))
         {
             m_LoggerService.Warning("Cpu image with name '{}' already exist.", key);
             return m_CpuImages[key];
         }
 
         CpuImage image;
-        image.LoadFromDisk(GetFullPath(relativePath), flipVertically, forcedChannelCount);
+        image.LoadFromDisk(path, flipVertically, forcedChannelCount);
 
         m_CpuImages[key] = std::move(image);
         return m_CpuImages[key];
@@ -198,19 +204,19 @@ namespace gce
         return m_Materials[name];
     }
 
-    bool ResourceManagerService::HasTextFile(const std::filesystem::path& relativePath)
+    bool ResourceManagerService::HasTextFile(const std::filesystem::path& path)
     {
-        return m_TextFiles.find(relativePath.string()) != m_TextFiles.end();
+        return m_TextFiles.find(path.string()) != m_TextFiles.end();
     }
 
-    bool ResourceManagerService::HasBinaryFile(const std::filesystem::path& relativePath)
+    bool ResourceManagerService::HasBinaryFile(const std::filesystem::path& path)
     {
-        return m_BinaryFiles.find(relativePath.string()) != m_BinaryFiles.end();
+        return m_BinaryFiles.find(path.string()) != m_BinaryFiles.end();
     }
 
-    bool ResourceManagerService::HasCpuImage(const std::filesystem::path& relativePath)
+    bool ResourceManagerService::HasCpuImage(const std::filesystem::path& path)
     {
-        return m_CpuImages.find(relativePath.string()) != m_CpuImages.end();
+        return m_CpuImages.find(path.string()) != m_CpuImages.end();
     }
 
     bool ResourceManagerService::HasCpuImage(const std::string& name)
@@ -238,34 +244,34 @@ namespace gce
         return m_Materials.find(name) != m_Materials.end();
     }
 
-    TextFile& ResourceManagerService::GetTextFile(const std::filesystem::path& relativePath)
+    TextFile& ResourceManagerService::GetTextFile(const std::filesystem::path& path)
     {
-        if (!HasTextFile(relativePath))
+        if (!HasTextFile(path))
         {
-            m_LoggerService.Error("Could not find text file named: {}", relativePath.string());
+            m_LoggerService.Error("Could not find text file named: {}", path.string());
             GCE_THROW_EXCEPTION;
         }
-        return m_TextFiles[relativePath.string()];
+        return m_TextFiles[path.string()];
     }
 
-    BinaryFile& ResourceManagerService::GetBinaryFile(const std::filesystem::path& relativePath)
+    BinaryFile& ResourceManagerService::GetBinaryFile(const std::filesystem::path& path)
     {
-        if (!HasBinaryFile(relativePath))
+        if (!HasBinaryFile(path))
         {
-            m_LoggerService.Error("Could not find binary file named: {}", relativePath.string());
+            m_LoggerService.Error("Could not find binary file named: {}", path.string());
             GCE_THROW_EXCEPTION;
         }
-        return m_BinaryFiles[relativePath.string()];
+        return m_BinaryFiles[path.string()];
     }
 
-    CpuImage& ResourceManagerService::GetCpuImage(const std::filesystem::path& relativePath)
+    CpuImage& ResourceManagerService::GetCpuImage(const std::filesystem::path& path)
     {
-        if (!HasCpuImage(relativePath))
+        if (!HasCpuImage(path))
         {
-            m_LoggerService.Error("Cpu image '{}' not found.", relativePath.string());
+            m_LoggerService.Error("Cpu image '{}' not found.", path.string());
             GCE_THROW_EXCEPTION;
         }
-        return m_CpuImages[relativePath.string()];
+        return m_CpuImages[path.string()];
     }
 
     CpuImage& ResourceManagerService::GetCpuImage(const std::string& name)
@@ -348,14 +354,14 @@ namespace gce
         }
     }
 
-    bool ResourceManagerService::DestroyTextFile(const std::filesystem::path& relativePath)
+    bool ResourceManagerService::DestroyTextFile(const std::filesystem::path& path)
     {
-        if (HasTextFile(relativePath))
+        if (HasTextFile(path))
         {
-            m_TextFiles.erase(relativePath.string());
+            m_TextFiles.erase(path.string());
             return true;
         }
-        m_LoggerService.Warning("Text file {} not found for deletion.", relativePath.string());
+        m_LoggerService.Warning("Text file {} not found for deletion.", path.string());
         return false;
     }
 
@@ -364,14 +370,14 @@ namespace gce
         m_TextFiles.clear();
     }
 
-    bool ResourceManagerService::DestroyBinaryFile(const std::filesystem::path& relativePath)
+    bool ResourceManagerService::DestroyBinaryFile(const std::filesystem::path& path)
     {
-        if (HasBinaryFile(relativePath))
+        if (HasBinaryFile(path))
         {
-            m_BinaryFiles.erase(relativePath.string());
+            m_BinaryFiles.erase(path.string());
             return true;
         }
-        m_LoggerService.Warning("Binary file {} not found for deletion.", relativePath.string());
+        m_LoggerService.Warning("Binary file {} not found for deletion.", path.string());
         return false;
     }
 
@@ -380,15 +386,15 @@ namespace gce
         m_BinaryFiles.clear();
     }
 
-    bool ResourceManagerService::DestroyCpuImage(const std::filesystem::path& relativePath)
+    bool ResourceManagerService::DestroyCpuImage(const std::filesystem::path& path)
     {
-        if (HasCpuImage(relativePath))
+        if (HasCpuImage(path))
         {
-            m_CpuImages.erase(relativePath.string());
+            m_CpuImages.erase(path.string());
             return true;
         }
 
-        m_LoggerService.Warning("Cpu image '{}' not found for deletion.", relativePath.string());
+        m_LoggerService.Warning("Cpu image '{}' not found for deletion.", path.string());
         return false;
     }
 
