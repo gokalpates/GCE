@@ -152,7 +152,8 @@ namespace gce
                 auto texturePath = path.parent_path() / aiPath.C_Str();
                 m_TexturePaths.emplace(texturePath);
 
-                material.SetTexture(MaterialKeys::BaseColorMap, texturePath.string());
+                material.SetTexture(MaterialKeys::BaseColorMap,
+                                    m_PathService.GetPathRelativeToProjectDirectory(texturePath).value().string());
             }
 
             aiColor4D baseColor;
