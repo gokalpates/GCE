@@ -204,7 +204,7 @@ namespace gce
             auto relativePath = m_PathService.GetPathRelativeToProjectDirectory(texturePath);
 
             auto& gpuImage = m_ResourceManagerService.CreateGpuImage(relativePath.value().string(), cpuImage, true);
-            m_GraphicsService.UpdateImageBindlessDescriptorSet(gpuImage);
+            m_GraphicsService.UpdateImageBindlessDescriptorSet(gpuImage.Get());
         }
     }
 

@@ -37,17 +37,17 @@ namespace gce
         defaultTexture.LoadFromDisk(m_PathService.Resolve("EngineAsset/Texture/Default.png"), false, 4);
 
         auto& gpuImage = m_ResourceManagerService.CreateGpuImage("Engine_DefaultTexture", defaultTexture);
-        m_GraphicsService.UpdateImageBindlessDescriptorSet(gpuImage);
+        m_GraphicsService.UpdateImageBindlessDescriptorSet(gpuImage.Get());
     }
 
     void DefaultResource::CreateDefaultMaterial()
     {
         auto& defaultMaterial = m_ResourceManagerService.CreateMaterial("Engine_DefaultMaterial");
 
-        defaultMaterial.SetTexture(MaterialKeys::BaseColorMap, "Engine_DefaultTexture");
+        defaultMaterial->SetTexture(MaterialKeys::BaseColorMap, "Engine_DefaultTexture");
 
         constexpr glm::vec4 magenta = glm::vec4(1.f, 0.f, 1.f, 1.f);
-        defaultMaterial.SetProperty(MaterialKeys::BaseColorValue, magenta);
+        defaultMaterial->SetProperty(MaterialKeys::BaseColorValue, magenta);
     }
 
     void DefaultResource::CreateDefaultMeshes()
