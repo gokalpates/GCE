@@ -24,6 +24,7 @@
  "Include/Core/gceServiceConfiguration.h"
  "Include/Core/gceCommandLineArgumentParser.h"
  "Include/Core/gcePathService.h"
+ "Include/Core/gceResource.h"
 
  "Source/Core/gceServices.cpp" 
  "Source/Core/gceLoggerService.cpp"

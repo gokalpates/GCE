@@ -84,8 +84,8 @@ namespace gce
                     continue;
                 }
 
-                auto& gpuMesh = m_ResourceManagerService.GetGpuMesh(meshComponent.m_Names.at(i));
-                auto& material = m_ResourceManagerService.GetMaterial(materialComponent.m_Names.at(i));
+                auto& gpuMesh = m_ResourceManagerService.GetGpuMesh(meshComponent.m_Names.at(i)).Get();
+                auto& material = m_ResourceManagerService.GetMaterial(materialComponent.m_Names.at(i)).Get();
 
                 if (!material.HasProperty(MaterialKeys::BaseColorValue))
                 {

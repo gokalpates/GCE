@@ -33,21 +33,23 @@ namespace gce
 
     void DefaultResource::LoadDefaultTexture()
     {
-        CpuImage defaultTexture;
-        defaultTexture.LoadFromDisk(m_PathService.Resolve("EngineAsset/Texture/Default.png"), false, 4);
+        auto defaultEngineTextureRelativePath = "EngineAsset/Texture/Default.png";
+
+        Resource<CpuImage> defaultTexture(defaultEngineTextureRelativePath);
+        defaultTexture->LoadFromDisk(m_PathService.Resolve(defaultEngineTextureRelativePath), false, 4);
 
         auto& gpuImage = m_ResourceManagerService.CreateGpuImage("Engine_DefaultTexture", defaultTexture);
-        m_GraphicsService.UpdateImageBindlessDescriptorSet(gpuImage);
+        m_GraphicsService.UpdateImageBindlessDescriptorSet(gpuImage.Get());
     }
 
     void DefaultResource::CreateDefaultMaterial()
     {
         auto& defaultMaterial = m_ResourceManagerService.CreateMaterial("Engine_DefaultMaterial");
 
-        defaultMaterial.SetTexture(MaterialKeys::BaseColorMap, "Engine_DefaultTexture");
+        defaultMaterial->SetTexture(MaterialKeys::BaseColorMap, "Engine_DefaultTexture");
 
         constexpr glm::vec4 magenta = glm::vec4(1.f, 0.f, 1.f, 1.f);
-        defaultMaterial.SetProperty(MaterialKeys::BaseColorValue, magenta);
+        defaultMaterial->SetProperty(MaterialKeys::BaseColorValue, magenta);
     }
 
     void DefaultResource::CreateDefaultMeshes()
@@ -100,10 +102,10 @@ namespace gce
         std::vector<uint32_t> indices = {0,  2,  1,  2,  0,  3,  4,  6,  5,  6,  4,  7,  8,  10, 9,  10, 8,  11,
                                          12, 14, 13, 14, 12, 15, 16, 17, 18, 18, 19, 16, 20, 21, 22, 22, 23, 20};
 
-        CpuMesh cubeMesh;
-        cubeMesh.SetVertexStrideInBytes(5 * sizeof(float));
-        cubeMesh.SetVertices(vertices);
-        cubeMesh.SetIndices(indices);
+        Resource<CpuMesh> cubeMesh;
+        cubeMesh->SetVertexStrideInBytes(5 * sizeof(float));
+        cubeMesh->SetVertices(vertices);
+        cubeMesh->SetIndices(indices);
 
         m_ResourceManagerService.CreateGpuMesh("Engine_CubeMesh", cubeMesh);
     }

@@ -82,14 +82,14 @@ namespace gce
                     continue;
                 }
 
-                auto& gpuMesh = m_ResourceManagerService.GetGpuMesh(meshComponent.m_Names[i]);
-                auto& material = m_ResourceManagerService.GetMaterial(materialComponent.m_Names[i]);
+                auto& gpuMesh = m_ResourceManagerService.GetGpuMesh(meshComponent.m_Names[i]).Get();
+                auto& material = m_ResourceManagerService.GetMaterial(materialComponent.m_Names[i]).Get();
                 if (!material.HasTexture(MaterialKeys::BaseColorMap))
                 {
                     continue;
                 }
 
-                auto& baseColorTexture = m_ResourceManagerService.GetGpuImage(material.GetTexture(MaterialKeys::BaseColorMap));
+                auto& baseColorTexture = m_ResourceManagerService.GetGpuImage(material.GetTexture(MaterialKeys::BaseColorMap)).Get();
 
                 vkCmdBindVertexBuffers(commandBuffer, 0u, 1u, &gpuMesh.m_VertexBuffer.m_Buffer, &offset);
                 vkCmdBindIndexBuffer(commandBuffer, gpuMesh.m_IndexBuffer.m_Buffer, offset, VK_INDEX_TYPE_UINT32);

@@ -24,7 +24,7 @@ namespace gce
         DestroyMaterials();
     }
 
-    TextFile& ResourceManagerService::LoadTextFile(const std::filesystem::path& path)
+    Resource<TextFile>& ResourceManagerService::LoadTextFile(const std::filesystem::path& path)
     {
         if (!m_PathService.IsInsideProjectDirectory(path))
         {
@@ -40,18 +40,20 @@ namespace gce
             return m_TextFiles[key];
         }
 
-        TextFile file;
-        if (!file.LoadFromDisk(path))
+        Resource<TextFile> file;
+        if (!file->LoadFromDisk(path))
         {
             m_LoggerService.Error("Text file {} could not loaded.", key);
             GCE_THROW_EXCEPTION;
         }
 
+        file.SetSource(key);
+
         m_TextFiles[key] = std::move(file);
         return m_TextFiles[key];
     }
 
-    BinaryFile& ResourceManagerService::LoadBinaryFile(const std::filesystem::path& path)
+    Resource<BinaryFile>& ResourceManagerService::LoadBinaryFile(const std::filesystem::path& path)
     {
         if (!m_PathService.IsInsideProjectDirectory(path))
         {
@@ -67,20 +69,22 @@ namespace gce
             return m_BinaryFiles[key];
         }
 
-        BinaryFile file;
-        if (!file.LoadFromDisk(path))
+        Resource<BinaryFile> file;
+        if (!file->LoadFromDisk(path))
         {
             m_LoggerService.Error("Binary file {} could not loaded.", key);
             GCE_THROW_EXCEPTION;
         }
 
+        file.SetSource(key);
+
         m_BinaryFiles[key] = std::move(file);
         return m_BinaryFiles[key];
     }
 
-    CpuImage& ResourceManagerService::LoadCpuImage(const std::filesystem::path& path,
-                                                   bool flipVertically,
-                                                   int forcedChannelCount)
+    Resource<CpuImage>& ResourceManagerService::LoadCpuImage(const std::filesystem::path& path,
+                                                             bool flipVertically,
+                                                             int forcedChannelCount)
     {
         if (!m_PathService.IsInsideProjectDirectory(path))
         {
@@ -96,18 +100,24 @@ namespace gce
             return m_CpuImages[key];
         }
 
-        CpuImage image;
-        image.LoadFromDisk(path, flipVertically, forcedChannelCount);
+        Resource<CpuImage> image;
+        if (!image->LoadFromDisk(path, flipVertically, forcedChannelCount))
+        {
+            m_LoggerService.Error("Cpu image {} could not loaded.", key);
+            GCE_THROW_EXCEPTION;
+        }
+
+        image.SetSource(key);
 
         m_CpuImages[key] = std::move(image);
         return m_CpuImages[key];
     }
 
-    CpuImage& ResourceManagerService::CreateCpuImage(const std::string& name,
-                                                     int width,
-                                                     int height,
-                                                     int numberOfChannels,
-                                                     int channelSizeInBytes)
+    Resource<CpuImage>& ResourceManagerService::CreateCpuImage(const std::string& name,
+                                                               int width,
+                                                               int height,
+                                                               int numberOfChannels,
+                                                               int channelSizeInBytes)
     {
         if (HasCpuImage(name))
         {
@@ -117,11 +127,14 @@ namespace gce
 
         CpuImage image(width, height, numberOfChannels, channelSizeInBytes);
 
-        m_CpuImages[name] = std::move(image);
+        Resource<CpuImage> imageResource;
+        imageResource.Get() = std::move(image);
+
+        m_CpuImages[name] = std::move(imageResource);
         return m_CpuImages[name];
     }
 
-    CpuMesh& ResourceManagerService::CreateCpuMesh(const std::string& name)
+    Resource<CpuMesh>& ResourceManagerService::CreateCpuMesh(const std::string& name)
     {
         if (HasCpuMesh(name))
         {
@@ -129,13 +142,12 @@ namespace gce
             return m_CpuMeshes[name];
         }
 
-        CpuMesh mesh;
-
-        m_CpuMeshes[name] = std::move(mesh);
         return m_CpuMeshes[name];
     }
 
-    GpuImage& ResourceManagerService::CreateGpuImage(const std::string& name, const CpuImage& cpuImage, bool generateMipmaps)
+    Resource<GpuImage>& ResourceManagerService::CreateGpuImage(const std::string& name,
+                                                               const Resource<CpuImage>& cpuImage,
+                                                               bool generateMipmaps)
     {
         if (HasGpuImage(name))
         {
@@ -147,14 +159,16 @@ namespace gce
         const std::string imageViewDebugName = "Image_" + name;
         const std::string stagingBufferDebugName = "Image_" + name;
 
-        GpuImage gpuImage = m_GraphicsService.CreateSampledGpuImage(cpuImage, generateMipmaps, imageDebugName,
-                                                                    imageViewDebugName, stagingBufferDebugName);
+        Resource<GpuImage> gpuImage;
+        gpuImage.Get() = m_GraphicsService.CreateSampledGpuImage(cpuImage.Get(), generateMipmaps, imageDebugName,
+                                                                 imageViewDebugName, stagingBufferDebugName);
+        gpuImage.SetSource(cpuImage.GetSource());
 
         m_GpuImages[name] = gpuImage;
         return m_GpuImages[name];
     }
 
-    GpuMesh& ResourceManagerService::CreateGpuMesh(const std::string& name, const CpuMesh& cpuMesh)
+    Resource<GpuMesh>& ResourceManagerService::CreateGpuMesh(const std::string& name, const Resource<CpuMesh>& cpuMesh)
     {
         if (HasGpuMesh(name))
         {
@@ -166,19 +180,20 @@ namespace gce
         const std::string indexBufferDebugName = "IndexBuffer_" + name;
         const std::string stagingBufferDebugName = "StagingBuffer_" + name;
 
-        GpuMesh gpuMesh;
-        gpuMesh.m_VertexCount = cpuMesh.GetVertexCount();
-        gpuMesh.m_IndexCount = cpuMesh.GetIndexCount();
-        gpuMesh.m_VertexBuffer =
-            m_GraphicsService.CreateVertexBuffer(cpuMesh.GetVertices(), vertexBufferDebugName, stagingBufferDebugName);
-        gpuMesh.m_IndexBuffer =
-            m_GraphicsService.CreateIndexBuffer(cpuMesh.GetIndices(), indexBufferDebugName, stagingBufferDebugName);
+        Resource<GpuMesh> gpuMesh;
+        gpuMesh->m_VertexCount = cpuMesh->GetVertexCount();
+        gpuMesh->m_IndexCount = cpuMesh->GetIndexCount();
+        gpuMesh->m_VertexBuffer =
+            m_GraphicsService.CreateVertexBuffer(cpuMesh->GetVertices(), vertexBufferDebugName, stagingBufferDebugName);
+        gpuMesh->m_IndexBuffer =
+            m_GraphicsService.CreateIndexBuffer(cpuMesh->GetIndices(), indexBufferDebugName, stagingBufferDebugName);
+        gpuMesh.SetSource(cpuMesh.GetSource());
 
         m_GpuMeshes[name] = gpuMesh;
         return m_GpuMeshes[name];
     }
 
-    Material& ResourceManagerService::CreateMaterial(const std::string& name)
+    Resource<Material>& ResourceManagerService::CreateMaterial(const std::string& name)
     {
         if (HasMaterial(name))
         {
@@ -186,13 +201,10 @@ namespace gce
             return m_Materials[name];
         }
 
-        Material material;
-
-        m_Materials[name] = std::move(material);
         return m_Materials[name];
     }
 
-    Material& ResourceManagerService::CreateMaterial(const std::string& name, const Material& material)
+    Resource<Material>& ResourceManagerService::CreateMaterial(const std::string& name, const Resource<Material>& material)
     {
         if (HasMaterial(name))
         {
@@ -244,7 +256,7 @@ namespace gce
         return m_Materials.find(name) != m_Materials.end();
     }
 
-    TextFile& ResourceManagerService::GetTextFile(const std::filesystem::path& path)
+    Resource<TextFile>& ResourceManagerService::GetTextFile(const std::filesystem::path& path)
     {
         if (!HasTextFile(path))
         {
@@ -254,7 +266,7 @@ namespace gce
         return m_TextFiles[path.string()];
     }
 
-    BinaryFile& ResourceManagerService::GetBinaryFile(const std::filesystem::path& path)
+    Resource<BinaryFile>& ResourceManagerService::GetBinaryFile(const std::filesystem::path& path)
     {
         if (!HasBinaryFile(path))
         {
@@ -264,7 +276,7 @@ namespace gce
         return m_BinaryFiles[path.string()];
     }
 
-    CpuImage& ResourceManagerService::GetCpuImage(const std::filesystem::path& path)
+    Resource<CpuImage>& ResourceManagerService::GetCpuImage(const std::filesystem::path& path)
     {
         if (!HasCpuImage(path))
         {
@@ -274,7 +286,7 @@ namespace gce
         return m_CpuImages[path.string()];
     }
 
-    CpuImage& ResourceManagerService::GetCpuImage(const std::string& name)
+    Resource<CpuImage>& ResourceManagerService::GetCpuImage(const std::string& name)
     {
         if (!HasCpuImage(name))
         {
@@ -284,7 +296,7 @@ namespace gce
         return m_CpuImages[name];
     }
 
-    CpuMesh& ResourceManagerService::GetCpuMesh(const std::string& name)
+    Resource<CpuMesh>& ResourceManagerService::GetCpuMesh(const std::string& name)
     {
         if (!HasCpuMesh(name))
         {
@@ -294,7 +306,7 @@ namespace gce
         return m_CpuMeshes[name];
     }
 
-    GpuImage& ResourceManagerService::GetGpuImage(const std::string& name)
+    Resource<GpuImage>& ResourceManagerService::GetGpuImage(const std::string& name)
     {
         if (!HasGpuImage(name))
         {
@@ -304,7 +316,7 @@ namespace gce
         return m_GpuImages[name];
     }
 
-    GpuMesh& ResourceManagerService::GetGpuMesh(const std::string& name)
+    Resource<GpuMesh>& ResourceManagerService::GetGpuMesh(const std::string& name)
     {
         if (!HasGpuMesh(name))
         {
@@ -314,7 +326,7 @@ namespace gce
         return m_GpuMeshes[name];
     }
 
-    Material& ResourceManagerService::GetMaterial(const std::string& name)
+    Resource<Material>& ResourceManagerService::GetMaterial(const std::string& name)
     {
         if (!HasMaterial(name))
         {
@@ -436,8 +448,8 @@ namespace gce
     {
         if (HasGpuImage(name))
         {
-            GpuImage& gpuImage = GetGpuImage(name);
-            m_GraphicsService.QueueImageDeletion(gpuImage);
+            Resource<GpuImage>& gpuImage = GetGpuImage(name);
+            m_GraphicsService.QueueImageDeletion(gpuImage.Get());
 
             m_GpuImages.erase(name);
             return true;
@@ -451,7 +463,7 @@ namespace gce
     {
         for (auto& gpuImage : m_GpuImages)
         {
-            m_GraphicsService.QueueImageDeletion(gpuImage.second);
+            m_GraphicsService.QueueImageDeletion(gpuImage.second.Get());
         }
 
         m_GpuImages.clear();
@@ -461,9 +473,9 @@ namespace gce
     {
         if (HasGpuMesh(name))
         {
-            GpuMesh& gpuMesh = GetGpuMesh(name);
-            m_GraphicsService.QueueBufferDeletion(gpuMesh.m_IndexBuffer);
-            m_GraphicsService.QueueBufferDeletion(gpuMesh.m_VertexBuffer);
+            Resource<GpuMesh>& gpuMesh = GetGpuMesh(name);
+            m_GraphicsService.QueueBufferDeletion(gpuMesh->m_IndexBuffer);
+            m_GraphicsService.QueueBufferDeletion(gpuMesh->m_VertexBuffer);
 
             m_GpuMeshes.erase(name);
             return true;
@@ -477,8 +489,8 @@ namespace gce
     {
         for (auto& gpuMesh : m_GpuMeshes)
         {
-            m_GraphicsService.QueueBufferDeletion(gpuMesh.second.m_IndexBuffer);
-            m_GraphicsService.QueueBufferDeletion(gpuMesh.second.m_VertexBuffer);
+            m_GraphicsService.QueueBufferDeletion(gpuMesh.second->m_IndexBuffer);
+            m_GraphicsService.QueueBufferDeletion(gpuMesh.second->m_VertexBuffer);
         }
 
         m_GpuMeshes.clear();
