@@ -37,10 +37,12 @@ namespace gce
                                                int numberOfChannels,
                                                int channelSizeInBytes);
             Resource<CpuMesh>& CreateCpuMesh(const std::string& name);
-            Resource<GpuImage>& CreateGpuImage(const std::string& name, const CpuImage& cpuImage, bool generateMipmaps = false);
-            Resource<GpuMesh>& CreateGpuMesh(const std::string& name, const CpuMesh& cpuMesh);
+            Resource<GpuImage>& CreateGpuImage(const std::string& name,
+                                               const Resource<CpuImage>& cpuImage,
+                                               bool generateMipmaps = false);
+            Resource<GpuMesh>& CreateGpuMesh(const std::string& name, const Resource<CpuMesh>& cpuMesh);
             Resource<Material>& CreateMaterial(const std::string& name);
-            Resource<Material>& CreateMaterial(const std::string& name, const Material& material);
+            Resource<Material>& CreateMaterial(const std::string& name, const Resource<Material>& material);
 
             // Resource existence.
             bool HasTextFile(const std::filesystem::path& path);

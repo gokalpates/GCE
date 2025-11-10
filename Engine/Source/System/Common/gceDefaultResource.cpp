@@ -33,8 +33,10 @@ namespace gce
 
     void DefaultResource::LoadDefaultTexture()
     {
-        CpuImage defaultTexture;
-        defaultTexture.LoadFromDisk(m_PathService.Resolve("EngineAsset/Texture/Default.png"), false, 4);
+        auto defaultEngineTextureRelativePath = "EngineAsset/Texture/Default.png";
+
+        Resource<CpuImage> defaultTexture(defaultEngineTextureRelativePath);
+        defaultTexture->LoadFromDisk(m_PathService.Resolve(defaultEngineTextureRelativePath), false, 4);
 
         auto& gpuImage = m_ResourceManagerService.CreateGpuImage("Engine_DefaultTexture", defaultTexture);
         m_GraphicsService.UpdateImageBindlessDescriptorSet(gpuImage.Get());
@@ -100,10 +102,10 @@ namespace gce
         std::vector<uint32_t> indices = {0,  2,  1,  2,  0,  3,  4,  6,  5,  6,  4,  7,  8,  10, 9,  10, 8,  11,
                                          12, 14, 13, 14, 12, 15, 16, 17, 18, 18, 19, 16, 20, 21, 22, 22, 23, 20};
 
-        CpuMesh cubeMesh;
-        cubeMesh.SetVertexStrideInBytes(5 * sizeof(float));
-        cubeMesh.SetVertices(vertices);
-        cubeMesh.SetIndices(indices);
+        Resource<CpuMesh> cubeMesh;
+        cubeMesh->SetVertexStrideInBytes(5 * sizeof(float));
+        cubeMesh->SetVertices(vertices);
+        cubeMesh->SetIndices(indices);
 
         m_ResourceManagerService.CreateGpuMesh("Engine_CubeMesh", cubeMesh);
     }

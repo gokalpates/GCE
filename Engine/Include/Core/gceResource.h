@@ -10,8 +10,7 @@ namespace gce
     {
         public:
             Resource() = default;
-            template <typename... Args>
-            Resource(Args&&... args);
+            Resource(const std::filesystem::path& source);
             ~Resource() = default;
             Resource(const Resource&) = default;
             Resource(Resource&&) noexcept = default;
@@ -24,6 +23,9 @@ namespace gce
             T* operator->();
             const T* operator->() const;
 
+            void SetSource(const std::optional<std::filesystem::path>& source);
+            const std::optional<std::filesystem::path>& GetSource() const;
+
             bool IsInternal() const;
             bool IsExternal() const;
 
@@ -33,8 +35,7 @@ namespace gce
     };
 
     template <typename T>
-    template <typename... Args>
-    inline Resource<T>::Resource(Args&&... args) : m_Data(std::forward<Args>(args)...)
+    inline Resource<T>::Resource(const std::filesystem::path& source) : m_Source(source)
     {
     }
 
@@ -60,6 +61,18 @@ namespace gce
     inline const T* Resource<T>::operator->() const
     {
         return &m_Data;
+    }
+
+    template <typename T>
+    inline void Resource<T>::SetSource(const std::optional<std::filesystem::path>& source)
+    {
+        m_Source = source;
+    }
+
+    template <typename T>
+    inline const std::optional<std::filesystem::path>& Resource<T>::GetSource() const
+    {
+        return m_Source;
     }
 
     template <typename T>

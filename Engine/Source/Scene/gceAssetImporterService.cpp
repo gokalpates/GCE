@@ -58,8 +58,8 @@ namespace gce
 
             auto meshResourceName = GenerateResourceNameForMesh(path, aiMesh, i);
 
-            CpuMesh cpuMesh;
-            cpuMesh.SetVertexStrideInBytes(vertexStrideInBytes);
+            Resource<CpuMesh> cpuMesh(m_PathService.GetPathRelativeToProjectDirectory(path).value());
+            cpuMesh->SetVertexStrideInBytes(vertexStrideInBytes);
 
             std::vector<float> vertices;
             std::vector<uint32_t> indices;
@@ -113,8 +113,8 @@ namespace gce
                 indices.push_back(face.mIndices[2u]);
             }
 
-            cpuMesh.SetVertices(vertices);
-            cpuMesh.SetIndices(indices);
+            cpuMesh->SetVertices(vertices);
+            cpuMesh->SetIndices(indices);
 
             m_ResourceManagerService.CreateGpuMesh(meshResourceName, cpuMesh);
         }
@@ -143,7 +143,7 @@ namespace gce
                 continue;
             }
 
-            Material material;
+            Resource<Material> material(m_PathService.GetPathRelativeToProjectDirectory(path).value());
 
             aiString aiPath;
             if (aiMaterial->GetTexture(aiTextureType_BASE_COLOR, 0, &aiPath) == aiReturn_SUCCESS ||
@@ -152,20 +152,20 @@ namespace gce
                 auto texturePath = path.parent_path() / aiPath.C_Str();
                 m_TexturePaths.emplace(texturePath);
 
-                material.SetTexture(MaterialKeys::BaseColorMap,
-                                    m_PathService.GetPathRelativeToProjectDirectory(texturePath).value().string());
+                material->SetTexture(MaterialKeys::BaseColorMap,
+                                     m_PathService.GetPathRelativeToProjectDirectory(texturePath).value().string());
             }
 
             aiColor4D baseColor;
             if (aiMaterial->Get(AI_MATKEY_BASE_COLOR, baseColor) == aiReturn_SUCCESS ||
                 aiMaterial->Get(AI_MATKEY_COLOR_DIFFUSE, baseColor) == aiReturn_SUCCESS)
             {
-                material.SetProperty(MaterialKeys::BaseColorValue, core::utils::ToGlmVec4(baseColor));
+                material->SetProperty(MaterialKeys::BaseColorValue, core::utils::ToGlmVec4(baseColor));
             }
 
-            if (!material.Empty())
+            if (!material->Empty())
             {
-                m_ShadingModels[i] = InferShadingModelForMaterial(material);
+                m_ShadingModels[i] = InferShadingModelForMaterial(material.Get());
 
                 auto materialResourceName = GenerateResourceNameForMaterial(path, aiMaterial, i);
                 m_ResourceManagerService.CreateMaterial(materialResourceName, material);
@@ -198,10 +198,10 @@ namespace gce
     {
         for (auto& texturePath : m_TexturePaths)
         {
-            CpuImage cpuImage;
-            cpuImage.LoadFromDisk(texturePath, true, 4);
-
             auto relativePath = m_PathService.GetPathRelativeToProjectDirectory(texturePath);
+
+            Resource<CpuImage> cpuImage(relativePath.value());
+            cpuImage->LoadFromDisk(texturePath, true, 4);
 
             auto& gpuImage = m_ResourceManagerService.CreateGpuImage(relativePath.value().string(), cpuImage, true);
             m_GraphicsService.UpdateImageBindlessDescriptorSet(gpuImage.Get());

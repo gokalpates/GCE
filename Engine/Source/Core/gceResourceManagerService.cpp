@@ -47,6 +47,8 @@ namespace gce
             GCE_THROW_EXCEPTION;
         }
 
+        file.SetSource(key);
+
         m_TextFiles[key] = std::move(file);
         return m_TextFiles[key];
     }
@@ -74,6 +76,8 @@ namespace gce
             GCE_THROW_EXCEPTION;
         }
 
+        file.SetSource(key);
+
         m_BinaryFiles[key] = std::move(file);
         return m_BinaryFiles[key];
     }
@@ -97,7 +101,13 @@ namespace gce
         }
 
         Resource<CpuImage> image;
-        image->LoadFromDisk(path, flipVertically, forcedChannelCount);
+        if (!image->LoadFromDisk(path, flipVertically, forcedChannelCount))
+        {
+            m_LoggerService.Error("Cpu image {} could not loaded.", key);
+            GCE_THROW_EXCEPTION;
+        }
+
+        image.SetSource(key);
 
         m_CpuImages[key] = std::move(image);
         return m_CpuImages[key];
@@ -115,9 +125,12 @@ namespace gce
             return m_CpuImages[name];
         }
 
-        Resource<CpuImage> image(width, height, numberOfChannels, channelSizeInBytes);
+        CpuImage image(width, height, numberOfChannels, channelSizeInBytes);
 
-        m_CpuImages[name] = std::move(image);
+        Resource<CpuImage> imageResource;
+        imageResource.Get() = std::move(image);
+
+        m_CpuImages[name] = std::move(imageResource);
         return m_CpuImages[name];
     }
 
@@ -133,7 +146,7 @@ namespace gce
     }
 
     Resource<GpuImage>& ResourceManagerService::CreateGpuImage(const std::string& name,
-                                                               const CpuImage& cpuImage,
+                                                               const Resource<CpuImage>& cpuImage,
                                                                bool generateMipmaps)
     {
         if (HasGpuImage(name))
@@ -147,15 +160,15 @@ namespace gce
         const std::string stagingBufferDebugName = "Image_" + name;
 
         Resource<GpuImage> gpuImage;
-
-        gpuImage.Get() = m_GraphicsService.CreateSampledGpuImage(cpuImage, generateMipmaps, imageDebugName, imageViewDebugName,
-                                                                 stagingBufferDebugName);
+        gpuImage.Get() = m_GraphicsService.CreateSampledGpuImage(cpuImage.Get(), generateMipmaps, imageDebugName,
+                                                                 imageViewDebugName, stagingBufferDebugName);
+        gpuImage.SetSource(cpuImage.GetSource());
 
         m_GpuImages[name] = gpuImage;
         return m_GpuImages[name];
     }
 
-    Resource<GpuMesh>& ResourceManagerService::CreateGpuMesh(const std::string& name, const CpuMesh& cpuMesh)
+    Resource<GpuMesh>& ResourceManagerService::CreateGpuMesh(const std::string& name, const Resource<CpuMesh>& cpuMesh)
     {
         if (HasGpuMesh(name))
         {
@@ -168,12 +181,13 @@ namespace gce
         const std::string stagingBufferDebugName = "StagingBuffer_" + name;
 
         Resource<GpuMesh> gpuMesh;
-        gpuMesh->m_VertexCount = cpuMesh.GetVertexCount();
-        gpuMesh->m_IndexCount = cpuMesh.GetIndexCount();
+        gpuMesh->m_VertexCount = cpuMesh->GetVertexCount();
+        gpuMesh->m_IndexCount = cpuMesh->GetIndexCount();
         gpuMesh->m_VertexBuffer =
-            m_GraphicsService.CreateVertexBuffer(cpuMesh.GetVertices(), vertexBufferDebugName, stagingBufferDebugName);
+            m_GraphicsService.CreateVertexBuffer(cpuMesh->GetVertices(), vertexBufferDebugName, stagingBufferDebugName);
         gpuMesh->m_IndexBuffer =
-            m_GraphicsService.CreateIndexBuffer(cpuMesh.GetIndices(), indexBufferDebugName, stagingBufferDebugName);
+            m_GraphicsService.CreateIndexBuffer(cpuMesh->GetIndices(), indexBufferDebugName, stagingBufferDebugName);
+        gpuMesh.SetSource(cpuMesh.GetSource());
 
         m_GpuMeshes[name] = gpuMesh;
         return m_GpuMeshes[name];
@@ -190,7 +204,7 @@ namespace gce
         return m_Materials[name];
     }
 
-    Resource<Material>& ResourceManagerService::CreateMaterial(const std::string& name, const Material& material)
+    Resource<Material>& ResourceManagerService::CreateMaterial(const std::string& name, const Resource<Material>& material)
     {
         if (HasMaterial(name))
         {
@@ -198,7 +212,7 @@ namespace gce
             return m_Materials[name];
         }
 
-        m_Materials[name].Get() = material;
+        m_Materials[name] = material;
         return m_Materials[name];
     }
 
