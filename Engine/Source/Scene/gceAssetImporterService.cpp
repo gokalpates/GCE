@@ -215,6 +215,8 @@ namespace gce
                                                    const aiNode* node,
                                                    entt::entity parent)
     {
+        auto sourcePath = m_PathService.GetPathRelativeToProjectDirectory(path);
+
         std::string entityName = node->mName.C_Str();
         if (parent == entt::null)
         {
@@ -246,7 +248,8 @@ namespace gce
         {
             const aiMesh* mesh = scene->mMeshes[node->mMeshes[i]];
             auto& meshComponent = registry.get<MeshComponent>(entity);
-            meshComponent.m_Names[i] = GenerateResourceNameForMesh(path, mesh, node->mMeshes[i]);
+            meshComponent.m_Meshes[i].m_Name = GenerateResourceNameForMesh(path, mesh, node->mMeshes[i]);
+            meshComponent.m_Meshes[i].m_Source = sourcePath;
 
             const aiMaterial* material = scene->mMaterials[mesh->mMaterialIndex];
             auto& materialComponent = registry.get<MaterialComponent>(entity);
@@ -254,12 +257,14 @@ namespace gce
 
             if (material->GetName().length <= 0u)
             {
-                materialComponent.m_Names[i] = "Engine_DefaultMaterial";
+                materialComponent.m_Materials[i].m_Name = "Engine_DefaultMaterial";
+                materialComponent.m_Materials[i].m_Source = sourcePath;
                 rendererComponent.m_ShadingModels[i] = ShadingModel::UnlitTextured;
             }
             else
             {
-                materialComponent.m_Names[i] = GenerateResourceNameForMaterial(path, material, mesh->mMaterialIndex);
+                materialComponent.m_Materials[i].m_Name = GenerateResourceNameForMaterial(path, material, mesh->mMaterialIndex);
+                materialComponent.m_Materials[i].m_Source = sourcePath;
                 rendererComponent.m_ShadingModels[i] = m_ShadingModels[mesh->mMaterialIndex];
             }
         }

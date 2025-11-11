@@ -2,6 +2,7 @@
 
 #include <imgui.h>
 
+#include "Core/gceResourceReference.h"
 #include "Core/gceMaterialKeys.h"
 #include "GUI/gceGUIUtilities.h"
 #include "Scene/Component/gceEditorSelectedEntityTag.h"
@@ -43,7 +44,7 @@ namespace gce
             }
         }
 
-        bool RenderMeshSelectionContextMenu(ResourceManagerService& resourceManagerService, std::string& mesh)
+        bool RenderMeshSelectionContextMenu(ResourceManagerService& resourceManagerService, ResourceReference& mesh)
         {
             bool isMeshChanged = false;
 
@@ -62,7 +63,9 @@ namespace gce
                     {
                         if (ImGui::Selectable(meshName.c_str()))
                         {
-                            mesh = meshName;
+                            mesh.m_Name = meshName;
+                            mesh.m_Source = resourceManagerService.GetGpuMesh(meshName).GetSource();
+
                             isMeshChanged = true;
                         }
                     }
@@ -74,7 +77,7 @@ namespace gce
             return isMeshChanged;
         }
 
-        bool RenderImageSelectionContextMenu(ResourceManagerService& resourceManagerService, std::string& image)
+        bool RenderImageSelectionContextMenu(ResourceManagerService& resourceManagerService, ResourceReference& image)
         {
             bool isImageChanged = false;
 
@@ -93,7 +96,9 @@ namespace gce
                     {
                         if (ImGui::Selectable(imageName.c_str()))
                         {
-                            image = imageName;
+                            image.m_Name = imageName;
+                            image.m_Source = resourceManagerService.GetGpuImage(imageName).GetSource();
+
                             isImageChanged = true;
                         }
                     }
@@ -105,7 +110,7 @@ namespace gce
             return isImageChanged;
         }
 
-        bool RenderMaterialSelectionContextMenu(ResourceManagerService& resourceManagerService, std::string& material)
+        bool RenderMaterialSelectionContextMenu(ResourceManagerService& resourceManagerService, ResourceReference& material)
         {
             bool isMaterialChanged = false;
 
@@ -124,7 +129,9 @@ namespace gce
                     {
                         if (ImGui::Selectable(materialName.c_str()))
                         {
-                            material = materialName;
+                            material.m_Name = materialName;
+                            material.m_Source = resourceManagerService.GetMaterial(materialName).GetSource();
+
                             isMaterialChanged = true;
                         }
                     }
@@ -302,21 +309,21 @@ namespace gce
             auto& component = registry.get<MeshComponent>(selectedEntity);
             ImGui::PushID("Mesh Component");
 
-            ImGui::Text("Mesh count: %d", static_cast<int>(component.m_Names.size()));
+            ImGui::Text("Mesh count: %d", static_cast<int>(component.m_Meshes.size()));
             ImGui::Dummy(ImVec2(0.0f, 10.0f));
             ImGui::Separator();
 
             int deletingIndex = -1;
-            for (size_t i = 0; i < component.m_Names.size(); ++i)
+            for (size_t i = 0; i < component.m_Meshes.size(); ++i)
             {
                 ImGui::PushID(static_cast<int>(i));
 
-                auto& name = component.m_Names[i];
+                auto& mesh = component.m_Meshes[i];
 
-                gui::utils::InputText("Name", name, ImGuiInputTextFlags_ReadOnly);
+                gui::utils::InputText("Name", mesh.m_Name, ImGuiInputTextFlags_ReadOnly);
                 ImGui::SameLine();
                 RenderContextMenuButton("Select mesh..", "MeshSelectionPopup");
-                RenderMeshSelectionContextMenu(m_ResourceManagerService, name);
+                RenderMeshSelectionContextMenu(m_ResourceManagerService, mesh);
 
                 ImGui::SameLine();
                 if (ImGui::SmallButton("Remove"))
@@ -331,12 +338,12 @@ namespace gce
             ImGui::Dummy(ImVec2(0.0f, 10.0f));
             if (ImGui::Button("Add mesh"))
             {
-                component.m_Names.push_back("Engine_CubeMesh");
+                component.m_Meshes.emplace_back("Engine_CubeMesh");
             }
 
             if (deletingIndex > -1)
             {
-                component.m_Names.erase(component.m_Names.begin() + deletingIndex);
+                component.m_Meshes.erase(component.m_Meshes.begin() + deletingIndex);
             }
 
             ImGui::PopID();
@@ -350,21 +357,21 @@ namespace gce
             auto& component = registry.get<MaterialComponent>(selectedEntity);
             ImGui::PushID("Material Component");
 
-            ImGui::Text("Material count: %d", static_cast<int>(component.m_Names.size()));
+            ImGui::Text("Material count: %d", static_cast<int>(component.m_Materials.size()));
             ImGui::Dummy(ImVec2(0.0f, 10.0f));
             ImGui::Separator();
 
             int deletingIndex = -1;
-            for (size_t i = 0; i < component.m_Names.size(); ++i)
+            for (size_t i = 0; i < component.m_Materials.size(); ++i)
             {
                 ImGui::PushID(static_cast<int>(i));
 
-                auto& name = component.m_Names[i];
+                auto& material = component.m_Materials[i];
 
-                gui::utils::InputText("Name", name, ImGuiInputTextFlags_ReadOnly);
+                gui::utils::InputText("Name", material.m_Name, ImGuiInputTextFlags_ReadOnly);
                 ImGui::SameLine();
                 RenderContextMenuButton("Select material..", "MaterialSelectionPopup");
-                RenderMaterialSelectionContextMenu(m_ResourceManagerService, name);
+                RenderMaterialSelectionContextMenu(m_ResourceManagerService, material);
 
                 ImGui::SameLine();
                 if (ImGui::SmallButton("Remove"))
@@ -379,12 +386,12 @@ namespace gce
             ImGui::Dummy(ImVec2(0.0f, 10.0f));
             if (ImGui::Button("Add material"))
             {
-                component.m_Names.push_back("Engine_DefaultMaterial");
+                component.m_Materials.emplace_back("Engine_DefaultMaterial");
             }
 
             if (deletingIndex > -1)
             {
-                component.m_Names.erase(component.m_Names.begin() + deletingIndex);
+                component.m_Materials.erase(component.m_Materials.begin() + deletingIndex);
             }
 
             ImGui::PopID();

@@ -1,26 +1,26 @@
 #pragma once
 
-#include <string>
 #include <vector>
+
+#include "Core/gceResourceReference.h"
 
 namespace gce
 {
     struct MaterialComponent
     {
         public:
-            MaterialComponent() : m_Names({"Engine_DefaultMaterial"})
+            MaterialComponent() : m_Materials({{"Engine_DefaultMaterial"}})
             {
             }
 
-            MaterialComponent(size_t size) : m_Names(size)
-            {
-
-            }
-
-            MaterialComponent(const std::string& name) : m_Names({name})
+            MaterialComponent(size_t size) : m_Materials(size)
             {
             }
 
-            std::vector<std::string> m_Names;
+            MaterialComponent(const std::string& name) : m_Materials({name})
+            {
+            }
+
+            std::vector<ResourceReference> m_Materials;
     };
 }  // namespace gce
