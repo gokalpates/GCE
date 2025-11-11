@@ -89,6 +89,7 @@
  "Include/Rendering/gceNullRenderer.h"
  "Include/Rendering/gceDefaultRenderer.h"
  "Include/Rendering/gceShadingModel.h"
+ "Include/Rendering/gceRenderingUtilities.h"
  "Include/Rendering/Pipeline/gceUnlitTexturedPipeline.h"
  "Include/Rendering/Pipeline/gceUnlitColoredPipeline.h"
 

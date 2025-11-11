@@ -1,8 +1,12 @@
 #include "Scene/gceSceneSerializer.h"
 
+#include "Rendering/gceRenderingUtilities.h"
 #include "Scene/Component/gceIdentifierComponent.h"
 #include "Scene/Component/gceHierarchyComponent.h"
 #include "Scene/Component/gceTransformComponent.h"
+#include "Scene/Component/gceMeshComponent.h"
+#include "Scene/Component/gceMaterialComponent.h"
+#include "Scene/Component/gceRendererComponent.h"
 
 namespace gce
 {
@@ -97,6 +101,113 @@ namespace gce
 
                 json["LocalScale"] = {transformComponent.m_LocalScale.x, transformComponent.m_LocalScale.y,
                                       transformComponent.m_LocalScale.z};
+            },
+
+            [](const nlohmann::json& json) -> bool { return false; },
+
+            [](entt::registry& registry, entt::entity entity, const nlohmann::json& json) {
+
+            }};
+
+        m_ComponentSerializers["MeshComponent"] = {
+            [](const entt::registry& registry, entt::entity entity) -> bool { return registry.any_of<MeshComponent>(entity); },
+
+            [](const entt::registry& registry, entt::entity entity, nlohmann::json& json)
+            {
+                const auto& meshComponent = registry.get<MeshComponent>(entity);
+
+                for (auto& meshReference : meshComponent.m_Meshes)
+                {
+                    nlohmann::json meshReferenceJson;
+
+                    meshReferenceJson["Name"] = meshReference.m_Name;
+                    if (meshReference.m_Source.has_value())
+                    {
+                        meshReferenceJson["Source"] = meshReference.m_Source.value();
+                    }
+
+                    json["Meshes"].push_back(meshReferenceJson);
+                }
+            },
+
+            [](const nlohmann::json& json) -> bool { return false; },
+
+            [](entt::registry& registry, entt::entity entity, const nlohmann::json& json) {
+
+            }};
+
+        m_ComponentSerializers["MaterialComponent"] = {
+            [](const entt::registry& registry, entt::entity entity) -> bool
+            { return registry.any_of<MaterialComponent>(entity); },
+
+            [](const entt::registry& registry, entt::entity entity, nlohmann::json& json)
+            {
+                const auto& materialComponent = registry.get<MaterialComponent>(entity);
+
+                for (auto& materialReference : materialComponent.m_Materials)
+                {
+                    nlohmann::json materialReferenceJson;
+
+                    materialReferenceJson["Name"] = materialReference.m_Name;
+                    if (materialReference.m_Source.has_value())
+                    {
+                        materialReferenceJson["Source"] = materialReference.m_Source.value();
+                    }
+
+                    json["Materials"].push_back(materialReferenceJson);
+                }
+            },
+
+            [](const nlohmann::json& json) -> bool { return false; },
+
+            [](entt::registry& registry, entt::entity entity, const nlohmann::json& json) {
+
+            }};
+
+        m_ComponentSerializers["MaterialComponent"] = {
+            [](const entt::registry& registry, entt::entity entity) -> bool
+            { return registry.any_of<MaterialComponent>(entity); },
+
+            [](const entt::registry& registry, entt::entity entity, nlohmann::json& json)
+            {
+                const auto& materialComponent = registry.get<MaterialComponent>(entity);
+
+                for (auto& materialReference : materialComponent.m_Materials)
+                {
+                    nlohmann::json materialReferenceJson;
+
+                    materialReferenceJson["Name"] = materialReference.m_Name;
+                    if (materialReference.m_Source.has_value())
+                    {
+                        materialReferenceJson["Source"] = materialReference.m_Source.value();
+                    }
+
+                    json["Materials"].push_back(materialReferenceJson);
+                }
+            },
+
+            [](const nlohmann::json& json) -> bool { return false; },
+
+            [](entt::registry& registry, entt::entity entity, const nlohmann::json& json) {
+
+            }};
+
+        m_ComponentSerializers["RendererComponent"] = {
+            [](const entt::registry& registry, entt::entity entity) -> bool
+            { return registry.any_of<RendererComponent>(entity); },
+
+            [](const entt::registry& registry, entt::entity entity, nlohmann::json& json)
+            {
+                const auto& rendererComponent = registry.get<RendererComponent>(entity);
+
+                for (auto& shadingModel : rendererComponent.m_ShadingModels)
+                {
+                    nlohmann::json shadingModelJson;
+
+                    shadingModelJson["Model"] = rendering::utils::GetShadingModelString(shadingModel);
+
+                    json["ShadingModels"].push_back(shadingModelJson);
+                }
             },
 
             [](const nlohmann::json& json) -> bool { return false; },
