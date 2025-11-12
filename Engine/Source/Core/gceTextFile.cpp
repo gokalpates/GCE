@@ -27,6 +27,18 @@ namespace gce
         return stream.good();
     }
 
+    bool TextFile::WriteToDisk(const std::filesystem::path& path)
+    {
+        std::ofstream stream(path, std::ios::out | std::ios::binary);
+        if (!stream)
+        {
+            return false;
+        }
+
+        stream.write(m_Text.data(), static_cast<std::streamsize>(m_Text.size()));
+        return stream.good();
+    }
+
     const std::string& TextFile::GetText() const
     {
         return m_Text;

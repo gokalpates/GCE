@@ -1,5 +1,7 @@
 #include "System/Test.h"
 
+#include <imgui.h>
+
 #include <Scene/Component/gceTransformComponent.h>
 #include <Scene/Component/gceMeshComponent.h>
 #include <Scene/Component/gceMaterialComponent.h>
@@ -15,7 +17,8 @@ namespace sandbox
           m_InputService(services.GetInputService()),
           m_AssetImporterService(services.GetAssetImporterService()),
           m_DialogService(services.GetDialogService()),
-          m_LoggerService(services.GetLoggerService())
+          m_LoggerService(services.GetLoggerService()),
+          m_PathService(services.GetPathService())
     {
     }
 
@@ -26,11 +29,11 @@ namespace sandbox
     void Test::Initialize()
     {
         CreateEntities();
-        TestSerialization();
     }
 
     void Test::Update()
     {
+        DrawGUI();
     }
 
     void Test::Shutdown()
@@ -58,14 +61,38 @@ namespace sandbox
         scene.SetEntityTransformDirty(platform);
     }
 
-    void Test::TestSerialization()
+    void Test::DrawGUI()
     {
+        ImGui::Begin("Test System GUI");
+
         auto& activeScene = m_SceneService.GetActiveScene();
-        gce::TextFile targetFile;
 
-        gce::SceneSerializer serializer;
-        serializer.Serialize(activeScene, targetFile);
+        if (ImGui::Button("Serialize scene"))
+        {
+            gce::SceneSerializer serializer;
+            serializer.Serialize(activeScene, m_SerializedText);
+        }
 
-        m_LoggerService.Info("Serialized json: {}", targetFile.GetText());
+        ImGui::SameLine();
+
+        if (ImGui::Button("Save to file"))
+        {
+            auto saveDirectory = m_DialogService.SaveFile(
+                "Save to", (m_PathService.GetProjectDirectory() / activeScene.GetName()).replace_extension("gce").string());
+            if (saveDirectory)
+            {
+                m_SerializedText.WriteToDisk(saveDirectory.value());
+            }
+        }
+
+        if (!m_SerializedText.GetText().empty())
+        {
+            ImGui::PushID("ID");
+            ImGui::InputTextMultiline("", m_SerializedText.GetText().data(), m_SerializedText.GetText().size() + 1u,
+                                      ImVec2(500, 1000), ImGuiInputTextFlags_ReadOnly);
+            ImGui::PopID();
+        }
+
+        ImGui::End();
     }
 }  // namespace sandbox

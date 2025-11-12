@@ -17,7 +17,7 @@ namespace sandbox
 
         private:
             void CreateEntities();
-            void TestSerialization();
+            void DrawGUI();
 
             gce::ResourceManagerService& m_ResourceManagerService;
             gce::SceneService& m_SceneService;
@@ -26,5 +26,8 @@ namespace sandbox
             gce::AssetImporterService& m_AssetImporterService;
             gce::DialogService& m_DialogService;
             gce::LoggerService& m_LoggerService;
+            gce::PathService& m_PathService;
+
+            gce::TextFile m_SerializedText;
     };
 }  // namespace sandbox
