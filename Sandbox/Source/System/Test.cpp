@@ -85,6 +85,29 @@ namespace sandbox
             }
         }
 
+        ImGui::SameLine();
+
+        if (ImGui::Button("Clear current scene"))
+        {
+            activeScene.Clear();
+        }
+
+        ImGui::SameLine();
+
+        if (ImGui::Button("Load from file"))
+        {
+            auto loadDirectory = m_DialogService.OpenFile("Load from", m_PathService.GetProjectDirectory().string());
+            if (loadDirectory)
+            {
+                m_SerializedText.LoadFromDisk(loadDirectory.value());
+
+                activeScene.Clear();
+
+                gce::SceneSerializer serializer;
+                serializer.Deserialize(activeScene, m_SerializedText);
+            }
+        }
+
         if (!m_SerializedText.GetText().empty())
         {
             ImGui::PushID("ID");
