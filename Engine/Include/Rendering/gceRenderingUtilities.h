@@ -23,6 +23,22 @@ namespace gce
                         return "None";
                 }
             }
+
+            inline ShadingModel GetShadingModelFromString(const std::string& string)
+            {
+                if (string == "UnlitTextured")
+                {
+                    return ShadingModel::UnlitTextured;
+                }
+                else if (string == "UnlitColored")
+                {
+                    return ShadingModel::UnlitColored;
+                }
+                else
+                {
+                    return ShadingModel::None;
+                }
+            }
         }  // namespace utils
     }      // namespace rendering
 

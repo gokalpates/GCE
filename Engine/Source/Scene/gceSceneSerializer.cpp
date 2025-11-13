@@ -31,7 +31,7 @@ namespace gce
         for (const auto& entity : entities)
         {
             nlohmann::json entityJson;
-            entityJson["Entity ID"] = entity;
+            entityJson["EntityID"] = entity;
 
             for (const auto& componentSerializer : m_ComponentSerializers)
             {
@@ -58,7 +58,7 @@ namespace gce
 
         for (auto& entityJson : mainJson["Entities"])
         {
-            entt::entity entity = registry.create(entityJson["Entity ID"]);
+            entt::entity entity = scene.CreateEntityFromSerializedID(entityJson["EntityID"]);
 
             for (auto& componentSerializer : m_ComponentSerializers)
             {
@@ -86,7 +86,7 @@ namespace gce
 
             [](entt::registry& registry, entt::entity entity, const nlohmann::json& json)
             {
-                auto& identifierComponentJson = json["IdentifierComponent"];
+                const auto& identifierComponentJson = json["IdentifierComponent"];
 
                 registry.emplace<IdentifierComponent>(entity, identifierComponentJson["Name"]);
             }};
@@ -97,14 +97,19 @@ namespace gce
             [](const entt::registry& registry, entt::entity entity, nlohmann::json& json)
             {
                 const auto& hierarchyComponent = registry.get<HierarchyComponent>(entity);
-                json["Parent"] = static_cast<uint32_t>(hierarchyComponent.m_Parent);
+
+                json["ParentID"] = static_cast<uint32_t>(hierarchyComponent.m_Parent);
                 json["DepthLevel"] = hierarchyComponent.m_DepthLevel;
             },
 
-            [](const nlohmann::json& json) -> bool { return false; },
+            [](const nlohmann::json& json) -> bool { return true; },
 
-            [](entt::registry& registry, entt::entity entity, const nlohmann::json& json) {
+            [](entt::registry& registry, entt::entity entity, const nlohmann::json& json)
+            {
+                const auto& hierarchyComponentJson = json["HierarchyComponent"];
 
+                registry.emplace<HierarchyComponent>(entity, hierarchyComponentJson["ParentID"],
+                                                     hierarchyComponentJson["DepthLevel"]);
             }};
 
         m_ComponentSerializers["TransformComponent"] = {
@@ -124,10 +129,25 @@ namespace gce
                                       transformComponent.m_LocalScale.z};
             },
 
-            [](const nlohmann::json& json) -> bool { return false; },
+            [](const nlohmann::json& json) -> bool { return true; },
 
-            [](entt::registry& registry, entt::entity entity, const nlohmann::json& json) {
+            [](entt::registry& registry, entt::entity entity, const nlohmann::json& json)
+            {
+                const auto& transformComponentJson = json["TransformComponent"];
 
+                const auto& localPositionJson = transformComponentJson["LocalPosition"];
+                auto position = glm::vec3(localPositionJson[0].get<float>(), localPositionJson[1].get<float>(),
+                                          localPositionJson[2].get<float>());
+
+                const auto& localRotationJson = transformComponentJson["LocalRotation"];
+                auto rotation = glm::vec3(localRotationJson[0].get<float>(), localRotationJson[1].get<float>(),
+                                          localRotationJson[2].get<float>());
+
+                const auto& localScaleJson = transformComponentJson["LocalScale"];
+                auto scale =
+                    glm::vec3(localScaleJson[0].get<float>(), localScaleJson[1].get<float>(), localScaleJson[2].get<float>());
+
+                registry.emplace<TransformComponent>(entity, position, rotation, scale);
             }};
 
         m_ComponentSerializers["MeshComponent"] = {
@@ -137,7 +157,7 @@ namespace gce
             {
                 const auto& meshComponent = registry.get<MeshComponent>(entity);
 
-                for (auto& meshReference : meshComponent.m_Meshes)
+                for (const auto& meshReference : meshComponent.m_Meshes)
                 {
                     nlohmann::json meshReferenceJson;
 
@@ -151,10 +171,29 @@ namespace gce
                 }
             },
 
-            [](const nlohmann::json& json) -> bool { return false; },
+            [](const nlohmann::json& json) -> bool { return json.contains("MeshComponent"); },
 
-            [](entt::registry& registry, entt::entity entity, const nlohmann::json& json) {
+            [](entt::registry& registry, entt::entity entity, const nlohmann::json& json)
+            {
+                const auto& meshComponentJson = json["MeshComponent"];
+                const auto& meshReferencesJson = meshComponentJson["Meshes"];
 
+                constexpr size_t defaultMeshCount = 0u;
+                auto& meshComponent = registry.emplace<MeshComponent>(entity, defaultMeshCount);
+
+                for (const auto& meshReferenceJson : meshReferencesJson)
+                {
+                    if (meshReferenceJson.contains("Source"))
+                    {
+                        meshComponent.m_Meshes.emplace_back(meshReferenceJson["Name"], meshReferenceJson["Source"]);
+                    }
+                    else
+                    {
+                        meshComponent.m_Meshes.emplace_back(meshReferenceJson["Name"]);
+                    }
+                }
+
+                meshComponent.m_Meshes.shrink_to_fit();
             }};
 
         m_ComponentSerializers["MaterialComponent"] = {
@@ -179,10 +218,30 @@ namespace gce
                 }
             },
 
-            [](const nlohmann::json& json) -> bool { return false; },
+            [](const nlohmann::json& json) -> bool { return json.contains("MaterialComponent"); },
 
-            [](entt::registry& registry, entt::entity entity, const nlohmann::json& json) {
+            [](entt::registry& registry, entt::entity entity, const nlohmann::json& json)
+            {
+                const auto& materialComponentJson = json["MaterialComponent"];
+                const auto& materialReferencesJson = materialComponentJson["Materials"];
 
+                constexpr size_t defaultMaterialCount = 0u;
+                auto& materialComponent = registry.emplace<MaterialComponent>(entity, defaultMaterialCount);
+
+                for (const auto& materialReferenceJson : materialReferencesJson)
+                {
+                    if (materialReferenceJson.contains("Source"))
+                    {
+                        materialComponent.m_Materials.emplace_back(materialReferenceJson["Name"],
+                                                                   materialReferenceJson["Source"]);
+                    }
+                    else
+                    {
+                        materialComponent.m_Materials.emplace_back(materialReferenceJson["Name"]);
+                    }
+                }
+
+                materialComponent.m_Materials.shrink_to_fit();
             }};
 
         m_ComponentSerializers["RendererComponent"] = {
@@ -203,10 +262,23 @@ namespace gce
                 }
             },
 
-            [](const nlohmann::json& json) -> bool { return false; },
+            [](const nlohmann::json& json) -> bool { return json.contains("RendererComponent"); },
 
-            [](entt::registry& registry, entt::entity entity, const nlohmann::json& json) {
+            [](entt::registry& registry, entt::entity entity, const nlohmann::json& json)
+            {
+                const auto& rendererComponentJson = json["RendererComponent"];
+                const auto& shadingModelsJson = rendererComponentJson["ShadingModels"];
 
+                constexpr size_t defaultShadingModelCount = 0u;
+                auto& rendererComponent = registry.emplace<RendererComponent>(entity, defaultShadingModelCount);
+
+                for (const auto& shadingModelJson : shadingModelsJson)
+                {
+                    rendererComponent.m_ShadingModels.emplace_back(
+                        rendering::utils::GetShadingModelFromString(shadingModelJson["Model"]));
+                }
+
+                rendererComponent.m_ShadingModels.shrink_to_fit();
             }};
     }
 }  // namespace gce
