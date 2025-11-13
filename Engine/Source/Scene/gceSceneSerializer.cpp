@@ -31,6 +31,7 @@ namespace gce
         for (const auto& entity : entities)
         {
             nlohmann::json entityJson;
+            entityJson["Entity ID"] = entity;
 
             for (const auto& componentSerializer : m_ComponentSerializers)
             {
@@ -57,7 +58,7 @@ namespace gce
 
         for (auto& entityJson : mainJson["Entities"])
         {
-            entt::entity entity = registry.create();
+            entt::entity entity = registry.create(entityJson["Entity ID"]);
 
             for (auto& componentSerializer : m_ComponentSerializers)
             {
@@ -77,7 +78,7 @@ namespace gce
             [](const entt::registry& registry, entt::entity entity, nlohmann::json& json)
             {
                 const auto& identifierComponent = registry.get<IdentifierComponent>(entity);
-                json["ID"] = static_cast<uint32_t>(entity);
+
                 json["Name"] = identifierComponent.m_Name;
             },
 
