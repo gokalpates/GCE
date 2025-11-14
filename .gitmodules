@@ -32,12 +32,12 @@
 [submodule "Engine/ThirdParty/volk"]
 	path = Engine/ThirdParty/volk
 	url = https://github.com/zeux/volk.git
-[submodule "Engine/ThirdParty/portable-file-dialog"]
-	path = Engine/ThirdParty/portable-file-dialog
-	url = https://github.com/samhocevar/portable-file-dialogs.git
 [submodule "Engine/ThirdParty/nlohmann"]
 	path = Engine/ThirdParty/nlohmann
 	url = https://github.com/nlohmann/json.git
 [submodule "Engine/ThirdParty/cli11"]
 	path = Engine/ThirdParty/cli11
 	url = https://github.com/CLIUtils/CLI11.git
+[submodule "Engine/ThirdParty/portable-file-dialogs"]
+	path = Engine/ThirdParty/portable-file-dialogs
+	url = https://github.com/gokalpates/portable-file-dialogs.git

@@ -207,7 +207,7 @@ target_link_libraries(Engine PUBLIC im3d-static-wrapper)
 add_subdirectory("ThirdParty/assimp")
 target_link_libraries(Engine PUBLIC assimp::assimp)
 
-add_subdirectory("ThirdParty/portable-file-dialog")
+add_subdirectory("ThirdParty/portable-file-dialogs")
 target_link_libraries(Engine PUBLIC portable_file_dialogs)
 
 add_subdirectory("ThirdParty/nlohmann")
