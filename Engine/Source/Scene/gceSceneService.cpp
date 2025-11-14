@@ -4,13 +4,13 @@
 
 namespace gce
 {
-    SceneService::SceneService(LoggerService& loggerService) : m_LoggerService(loggerService), m_IsSceneJustChanged(false)
+    SceneService::SceneService(LoggerService& loggerService) : m_LoggerService(loggerService)
     {
     }
 
     void SceneService::Initialize()
     {
-        constexpr std::string defaultSceneName = "Default Scene";
+        const std::string defaultSceneName = "Default Scene";
 
         CreateScene(defaultSceneName);
         SwitchScene(defaultSceneName);
@@ -18,8 +18,6 @@ namespace gce
 
     void SceneService::Update()
     {
-        m_IsSceneJustChanged = false;
-
         if (!m_PendingSceneName.has_value())
         {
             return;
@@ -29,25 +27,37 @@ namespace gce
 
         if (!HasScene(name))
         {
+            m_PendingSceneName.reset();
+
             m_LoggerService.Warning("Cannot switch to pending scene '{}'. Scene does not exist.", name);
             return;
         }
 
         m_ActiveSceneName = name;
         m_PendingSceneName.reset();
-        m_IsSceneJustChanged = true;
+
+        for (auto& listener : m_Listeners)
+        {
+            listener();
+        }
 
         m_LoggerService.Info("Switched to scene '{}'.", name);
     }
 
     void SceneService::Shutdown()
     {
+        m_Listeners.clear();
         m_Scenes.clear();
     }
 
     void SceneService::SetSceneSerializer(const SceneSerializer& serializer)
     {
         m_Serializer = serializer;
+    }
+
+    void SceneService::AddSceneChangeListener(const std::function<void()>& listener)
+    {
+        m_Listeners.push_back(listener);
     }
 
     Scene& SceneService::CreateScene(const std::string& name)
@@ -88,14 +98,20 @@ namespace gce
 
     bool SceneService::DestroyScene(const std::string& name)
     {
-        if (HasScene(name))
+        if (!HasScene(name))
         {
-            m_Scenes.erase(name);
-            return true;
+            m_LoggerService.Warning("Scene '{}' not found for deletion.", name);
+            return false;
         }
 
-        m_LoggerService.Warning("Scene '{}' not found for deletion.", name);
-        return false;
+        if (m_ActiveSceneName == name)
+        {
+            m_LoggerService.Warning("Cannot delete current active scene.");
+            return false;
+        }
+
+        m_Scenes.erase(name);
+        return true;
     }
 
     void SceneService::SwitchScene(const std::string& name)
@@ -103,6 +119,12 @@ namespace gce
         if (!HasScene(name))
         {
             m_LoggerService.Warning("Cannot switch to scene '{}'. Scene does not exist.", name);
+            return;
+        }
+
+        if (m_ActiveSceneName == name)
+        {
+            m_LoggerService.Warning("Cannot switch to current active scene.");
             return;
         }
 
