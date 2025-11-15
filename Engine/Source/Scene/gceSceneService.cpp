@@ -26,12 +26,23 @@ namespace gce
         m_ActiveSceneName = *m_PendingSceneName;
         m_PendingSceneName.reset();
 
+        for (auto& listener : m_Listeners)
+        {
+            listener();
+        }
+
         m_LoggerService.Info("Scene switched to {}", m_ActiveSceneName);
     }
 
     void SceneService::Shutdown()
     {
+        m_Listeners.clear();
         m_Scenes.clear();
+    }
+
+    void SceneService::AddSceneChangeListener(const std::function<void()>& onSceneChange)
+    {
+        m_Listeners.push_back(onSceneChange);
     }
 
     Scene& SceneService::CreateScene(const std::string& name)

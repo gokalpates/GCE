@@ -3,6 +3,7 @@
 #include <unordered_map>
 #include <memory>
 #include <optional>
+#include <vector>
 
 #include "Core/gceLoggerService.h"
 #include "Scene/gceScene.h"
@@ -18,6 +19,8 @@ namespace gce
             void Update();
             void Shutdown();
 
+            void AddSceneChangeListener(const std::function<void()>& onSceneChange);
+
             Scene& CreateScene(const std::string& name);
             bool HasScene(const std::string& name);
             Scene& GetScene(const std::string& name);
@@ -31,6 +34,8 @@ namespace gce
 
             std::string m_ActiveSceneName;
             std::optional<std::string> m_PendingSceneName;
+
             std::unordered_map<std::string, std::unique_ptr<Scene>> m_Scenes;
+            std::vector<std::function<void()>> m_Listeners;
     };
 }  // namespace gce
