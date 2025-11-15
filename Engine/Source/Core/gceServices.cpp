@@ -11,6 +11,7 @@ namespace gce
           m_ShaderService(m_LoggerService),
           m_ResourceManagerService(m_LoggerService, m_GraphicsService, m_PathService),
           m_GUIService(m_WindowService, m_GraphicsService),
+          m_SceneService(m_LoggerService),
           m_DebugDrawService(m_GraphicsService,
                              m_ShaderService,
                              m_StatisticsService,
@@ -31,10 +32,12 @@ namespace gce
         m_GraphicsService.Initialize();
         m_ShaderService.Initialize();
         m_GUIService.Initialize();
+        m_SceneService.Initialize();
     }
 
     void Services::Shutdown()
     {
+        m_SceneService.Shutdown();
         m_GUIService.Shutdown();
         m_ResourceManagerService.Shutdown();
         m_ShaderService.Shutdown();

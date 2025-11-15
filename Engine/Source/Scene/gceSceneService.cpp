@@ -13,7 +13,8 @@ namespace gce
         const std::string defaultSceneName = "Default Scene";
 
         CreateScene(defaultSceneName);
-        SwitchScene(defaultSceneName);
+        ScheduleSceneSwitch(defaultSceneName);
+        PerformSceneSwitch();
     }
 
     void SceneService::Update()
@@ -23,13 +24,7 @@ namespace gce
             return;
         }
 
-        m_ActiveSceneName = *m_PendingSceneName;
-        m_PendingSceneName.reset();
-
-        for (auto& listener : m_Listeners)
-        {
-            listener();
-        }
+        PerformSceneSwitch();
 
         m_LoggerService.Info("Scene switched to {}", m_ActiveSceneName);
     }
@@ -111,7 +106,7 @@ namespace gce
         return *m_Scenes.at(m_ActiveSceneName);
     }
 
-    void SceneService::SwitchScene(const std::string& name)
+    void SceneService::ScheduleSceneSwitch(const std::string& name)
     {
         if (!HasScene(name))
         {
@@ -128,5 +123,16 @@ namespace gce
         m_PendingSceneName = name;
 
         m_LoggerService.Info("Scene {} scheduled for switch.", name);
+    }
+
+    void SceneService::PerformSceneSwitch()
+    {
+        m_ActiveSceneName = *m_PendingSceneName;
+        m_PendingSceneName.reset();
+
+        for (auto& listener : m_Listeners)
+        {
+            listener();
+        }
     }
 }  // namespace gce

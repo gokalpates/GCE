@@ -22,6 +22,7 @@ namespace gce
           m_InputService(services.GetInputService()),
           m_GUIService(services.GetGUIService()),
           m_DebugDrawService(services.GetDebugDrawService()),
+          m_SceneService(services.GetSceneService()),
           m_Renderer(std::make_unique<NullRenderer>())
     {
         AddSystem(std::make_unique<DefaultResource>(services));
@@ -62,6 +63,8 @@ namespace gce
             m_InputService.PollEvents();
             m_GUIService.BeginFrame();
             m_DebugDrawService.BeginFrame();
+
+            m_SceneService.Update();
 
             for (auto& system : m_Systems)
             {
