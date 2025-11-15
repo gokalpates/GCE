@@ -18,66 +18,35 @@ namespace gce
 
     void SceneService::Update()
     {
-        if (!m_PendingSceneName.has_value())
+        if (!m_PendingSceneName)
         {
             return;
         }
 
-        const std::string name = m_PendingSceneName.value();
-
-        if (!HasScene(name))
-        {
-            m_PendingSceneName.reset();
-
-            m_LoggerService.Warning("Cannot switch to pending scene '{}'. Scene does not exist.", name);
-            return;
-        }
-
-        m_ActiveSceneName = name;
+        m_ActiveSceneName = *m_PendingSceneName;
         m_PendingSceneName.reset();
 
-        for (auto& listener : m_Listeners)
-        {
-            listener();
-        }
-
-        m_LoggerService.Info("Switched to scene '{}'.", name);
+        m_LoggerService.Info("Scene switched to {}", m_ActiveSceneName);
     }
 
     void SceneService::Shutdown()
     {
-        m_Listeners.clear();
         m_Scenes.clear();
-    }
-
-    void SceneService::SetSceneSerializer(const SceneSerializer& serializer)
-    {
-        m_Serializer = serializer;
-    }
-
-    void SceneService::AddSceneChangeListener(const std::function<void()>& listener)
-    {
-        m_Listeners.push_back(listener);
     }
 
     Scene& SceneService::CreateScene(const std::string& name)
     {
-        if (name.empty())
-        {
-            m_LoggerService.Error("Scene name cannot be empty.");
-            GCE_THROW_EXCEPTION;
-        }
-
         if (HasScene(name))
         {
-            m_LoggerService.Warning("Scene with name '{}' already exist.", name);
-            return m_Scenes.at(name);
+            m_LoggerService.Warning("Scene {} already exist.", name);
+            return *m_Scenes.at(name);
         }
 
-        auto& scene = m_Scenes[name];
-        scene.SetName(name);
+        auto scene = std::make_unique<Scene>();
+        scene->SetName(name);
 
-        return scene;
+        m_Scenes[name] = std::move(scene);
+        return *m_Scenes[name];
     }
 
     bool SceneService::HasScene(const std::string& name)
@@ -89,24 +58,30 @@ namespace gce
     {
         if (!HasScene(name))
         {
-            m_LoggerService.Error("Scene '{}' not found.", name);
+            m_LoggerService.Error("Scene {} does not exist.", name);
             GCE_THROW_EXCEPTION;
         }
 
-        return m_Scenes.at(name);
+        return *m_Scenes[name];
     }
 
     bool SceneService::DestroyScene(const std::string& name)
     {
-        if (!HasScene(name))
+        if (m_ActiveSceneName == name)
         {
-            m_LoggerService.Warning("Scene '{}' not found for deletion.", name);
+            m_LoggerService.Warning("Cannot destroy active scene.");
             return false;
         }
 
-        if (m_ActiveSceneName == name)
+        if (m_PendingSceneName && *m_PendingSceneName == name)
         {
-            m_LoggerService.Warning("Cannot delete current active scene.");
+            m_LoggerService.Warning("Cannot destroy pending scene.");
+            return false;
+        }
+
+        if (!HasScene(name))
+        {
+            m_LoggerService.Warning("Scene {} not found for deletion.", name);
             return false;
         }
 
@@ -114,27 +89,33 @@ namespace gce
         return true;
     }
 
+    Scene& SceneService::GetActiveScene()
+    {
+        if (m_ActiveSceneName.empty() || !HasScene(m_ActiveSceneName))
+        {
+            m_LoggerService.Error("No active scene found.");
+            GCE_THROW_EXCEPTION;
+        }
+
+        return *m_Scenes.at(m_ActiveSceneName);
+    }
+
     void SceneService::SwitchScene(const std::string& name)
     {
         if (!HasScene(name))
         {
-            m_LoggerService.Warning("Cannot switch to scene '{}'. Scene does not exist.", name);
+            m_LoggerService.Warning("Scene cannot switch to {}. Scene does not exist.", name);
             return;
         }
 
         if (m_ActiveSceneName == name)
         {
-            m_LoggerService.Warning("Cannot switch to current active scene.");
+            m_LoggerService.Warning("Cannot switch to current scene.");
             return;
         }
 
         m_PendingSceneName = name;
 
-        m_LoggerService.Info("Scene will switch to '{}' next frame.", name);
-    }
-
-    Scene& SceneService::GetActiveScene()
-    {
-        return m_Scenes.at(m_ActiveSceneName);
+        m_LoggerService.Info("Scene {} scheduled for switch.", name);
     }
 }  // namespace gce
