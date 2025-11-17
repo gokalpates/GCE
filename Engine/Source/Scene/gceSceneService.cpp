@@ -41,6 +41,42 @@ namespace gce
         m_Listeners.push_back(onSceneChange);
     }
 
+    void SceneService::SetSceneSerializer(const SceneSerializer& serializer)
+    {
+        m_SceneSerializer = serializer;
+    }
+
+    Scene& SceneService::LoadScene(const std::filesystem::path& path)
+    {
+        if (!m_PathService.IsInsideProjectDirectory(path))
+        {
+            m_LoggerService.Error("Scene {} is not under project directory.", path.string());
+            GCE_THROW_EXCEPTION;
+        }
+
+        const auto key = m_PathService.GetPathRelativeToProjectDirectory(path).value().string();
+
+        if (HasScene(key))
+        {
+            m_LoggerService.Warning("Scene {} already exist.", key);
+            return *m_Scenes[key];
+        }
+
+        auto scene = std::make_unique<Scene>();
+
+        TextFile sceneFile;
+        if (!sceneFile.LoadFromDisk(path))
+        {
+            m_LoggerService.Error("Scene {} could not loaded from file.", path.string());
+            GCE_THROW_EXCEPTION;
+        }
+
+        m_SceneSerializer.Deserialize(*scene, sceneFile);
+
+        m_Scenes[key] = std::move(scene);
+        return *m_Scenes[key];
+    }
+
     Scene& SceneService::CreateScene(const std::string& name)
     {
         if (HasScene(name))
@@ -54,6 +90,11 @@ namespace gce
 
         m_Scenes[name] = std::move(scene);
         return *m_Scenes[name];
+    }
+
+    bool SceneService::HasScene(const std::filesystem::path& path)
+    {
+        return m_Scenes.find(path.string()) != m_Scenes.end();
     }
 
     bool SceneService::HasScene(const std::string& name)

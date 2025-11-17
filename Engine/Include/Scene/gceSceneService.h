@@ -8,6 +8,7 @@
 #include "Core/gcePathService.h"
 #include "Core/gceLoggerService.h"
 #include "Scene/gceScene.h"
+#include "Scene/gceSceneSerializer.h"
 
 namespace gce
 {
@@ -21,8 +22,11 @@ namespace gce
             void Shutdown();
 
             void AddSceneChangeListener(const std::function<void()>& onSceneChange);
+            void SetSceneSerializer(const SceneSerializer& serializer);
 
+            Scene& LoadScene(const std::filesystem::path& path);
             Scene& CreateScene(const std::string& name);
+            bool HasScene(const std::filesystem::path& path);
             bool HasScene(const std::string& name);
             Scene& GetScene(const std::string& name);
             bool DestroyScene(const std::string& name);
@@ -35,6 +39,8 @@ namespace gce
 
             PathService& m_PathService;
             LoggerService& m_LoggerService;
+
+            SceneSerializer m_SceneSerializer;
 
             std::string m_ActiveSceneName;
             std::optional<std::string> m_PendingSceneName;
