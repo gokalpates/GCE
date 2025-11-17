@@ -25,6 +25,8 @@ namespace gce
             void SetSceneSerializer(const SceneSerializer& serializer);
 
             Scene& LoadScene(const std::filesystem::path& path);
+            bool SaveScene(const std::string& name, const std::filesystem::path& path);
+
             Scene& CreateScene(const std::string& name);
             bool HasScene(const std::filesystem::path& path);
             bool HasScene(const std::string& name);

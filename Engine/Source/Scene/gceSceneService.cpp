@@ -77,6 +77,34 @@ namespace gce
         return *m_Scenes[key];
     }
 
+    bool SceneService::SaveScene(const std::string& name, const std::filesystem::path& path)
+    {
+        if (!HasScene(name))
+        {
+            m_LoggerService.Warning("Scene {} does not exist.", name);
+            return false;
+        }
+
+        if (!m_PathService.IsInsideProjectDirectory(path))
+        {
+            m_LoggerService.Warning("Scene save path {} is not under project directory.", path.string());
+            return false;
+        }
+
+        auto& scene = GetScene(name);
+
+        TextFile file;
+        m_SceneSerializer.Serialize(scene, file);
+
+        if (!file.WriteToDisk(path))
+        {
+            m_LoggerService.Warning("Failed to save scene '{}' to '{}'.", name, path.string());
+            return false;
+        }
+
+        return true;
+    }
+
     Scene& SceneService::CreateScene(const std::string& name)
     {
         if (HasScene(name))
