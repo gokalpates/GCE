@@ -11,7 +11,9 @@
 namespace sandbox
 {
     Test::Test(gce::Services& services)
-        : m_SceneService(services.GetSceneService()), m_DialogService(services.GetDialogService())
+        : m_PathService(services.GetPathService()),
+          m_SceneService(services.GetSceneService()),
+          m_DialogService(services.GetDialogService())
     {
     }
 
@@ -58,7 +60,17 @@ namespace sandbox
     {
         ImGui::Begin("Test System GUI");
 
-        auto& activeScene = m_SceneService.GetActiveScene();
+        const auto& sceneName = m_SceneService.GetActiveSceneName();
+        ImGui::Text("Active scene name %s", sceneName.c_str());
+
+        if (ImGui::Button("Save"))
+        {
+            auto savingPath = m_DialogService.SaveFile("Save scene..", m_PathService.GetProjectDirectory().string());
+            if (savingPath)
+            {
+                m_SceneService.SaveScene(sceneName, *savingPath);
+            }
+        }
 
         ImGui::End();
     }

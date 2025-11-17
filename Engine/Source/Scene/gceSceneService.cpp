@@ -93,10 +93,10 @@ namespace gce
 
         auto& scene = GetScene(name);
 
-        TextFile file;
-        m_SceneSerializer.Serialize(scene, file);
+        TextFile sceneFile;
+        m_SceneSerializer.Serialize(scene, sceneFile);
 
-        if (!file.WriteToDisk(path))
+        if (!sceneFile.WriteToDisk(path))
         {
             m_LoggerService.Warning("Failed to save scene '{}' to '{}'.", name, path.string());
             return false;
