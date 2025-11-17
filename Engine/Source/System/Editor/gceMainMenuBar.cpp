@@ -9,9 +9,9 @@ namespace gce
 {
     MainMenuBar::MainMenuBar(Services& services)
         : m_DialogService(services.GetDialogService()),
-          m_ResourceManagerService(services.GetResourceManagerService()),
           m_AssetImporterService(services.GetAssetImporterService()),
-          m_PathService(services.GetPathService())
+          m_PathService(services.GetPathService()),
+          m_SceneService(services.GetSceneService())
     {
     }
 
@@ -31,14 +31,12 @@ namespace gce
             {
                 if (ImGui::MenuItem("Open"))
                 {
+                    OpenScene();
                 }
 
                 if (ImGui::MenuItem("Save"))
                 {
-                }
-
-                if (ImGui::MenuItem("Save as"))
-                {
+                    SaveScene();
                 }
 
                 ImGui::EndMenu();
@@ -66,6 +64,50 @@ namespace gce
 
     void MainMenuBar::Shutdown()
     {
+    }
+
+    void MainMenuBar::OpenScene()
+    {
+        auto projectDirectory = m_PathService.GetProjectDirectory().string();
+
+        auto openFile = m_DialogService.OpenFile("Open scene", projectDirectory);
+        if (!openFile)
+        {
+            return;
+        }
+
+        auto loadingPath = openFile.value();
+        if (!m_PathService.IsInsideProjectDirectory(loadingPath))
+        {
+            m_DialogService.Message("GCE", "Selected path is not under project path.");
+            return;
+        }
+
+        m_SceneService.LoadScene(loadingPath);
+
+        auto sceneName = m_PathService.GetPathRelativeToProjectDirectory(loadingPath).value().string();
+
+        m_SceneService.ScheduleSceneSwitch(sceneName);
+    }
+
+    void MainMenuBar::SaveScene()
+    {
+        auto projectDirectory = m_PathService.GetProjectDirectory().string();
+
+        auto saveFile = m_DialogService.SaveFile("Save scene", projectDirectory);
+        if (!saveFile)
+        {
+            return;
+        }
+
+        auto savingPath = saveFile.value();
+        if (!m_PathService.IsInsideProjectDirectory(savingPath))
+        {
+            m_DialogService.Message("GCE", "Selected path is not under project path.");
+            return;
+        }
+
+        m_SceneService.SaveScene(m_SceneService.GetActiveSceneName(), savingPath);
     }
 
     void MainMenuBar::ImportModel()

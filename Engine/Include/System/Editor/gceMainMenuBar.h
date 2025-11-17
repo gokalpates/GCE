@@ -16,11 +16,13 @@ namespace gce
             void Shutdown() override;
 
         private:
+            void OpenScene();
+            void SaveScene();
             void ImportModel();
 
             DialogService& m_DialogService;
-            ResourceManagerService& m_ResourceManagerService;
             AssetImporterService& m_AssetImporterService;
             PathService& m_PathService;
+            SceneService& m_SceneService;
     };
 }  // namespace gce
