@@ -5,6 +5,7 @@
 #include <optional>
 #include <vector>
 
+#include "Core/gcePathService.h"
 #include "Core/gceLoggerService.h"
 #include "Scene/gceScene.h"
 
@@ -13,7 +14,7 @@ namespace gce
     class SceneService
     {
         public:
-            SceneService(LoggerService& loggerService);
+            SceneService(PathService& pathService, LoggerService& loggerService);
 
             void Initialize();
             void Update();
@@ -32,6 +33,7 @@ namespace gce
         private:
             void PerformSceneSwitch();
 
+            PathService& m_PathService;
             LoggerService& m_LoggerService;
 
             std::string m_ActiveSceneName;

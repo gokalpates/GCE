@@ -4,7 +4,8 @@
 
 namespace gce
 {
-    SceneService::SceneService(LoggerService& loggerService) : m_LoggerService(loggerService)
+    SceneService::SceneService(PathService& pathService, LoggerService& loggerService)
+        : m_PathService(pathService), m_LoggerService(loggerService)
     {
     }
 
