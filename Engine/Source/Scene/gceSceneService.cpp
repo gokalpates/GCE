@@ -26,8 +26,6 @@ namespace gce
         }
 
         PerformSceneSwitch();
-
-        m_LoggerService.Info("Scene switched to {}", m_ActiveSceneName);
     }
 
     void SceneService::Shutdown()
@@ -209,5 +207,7 @@ namespace gce
         {
             listener();
         }
+
+        m_LoggerService.Info("Scene switched to {}", m_ActiveSceneName);
     }
 }  // namespace gce
