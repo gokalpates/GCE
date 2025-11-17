@@ -35,6 +35,7 @@ namespace gce
 
             Scene& GetActiveScene();
             const std::string& GetActiveSceneName() const;
+
             void ScheduleSceneSwitch(const std::string& name);
 
         private:
