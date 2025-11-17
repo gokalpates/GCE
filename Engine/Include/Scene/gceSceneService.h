@@ -34,6 +34,7 @@ namespace gce
             bool DestroyScene(const std::string& name);
 
             Scene& GetActiveScene();
+            const std::string& GetActiveSceneName() const;
             void ScheduleSceneSwitch(const std::string& name);
 
         private:

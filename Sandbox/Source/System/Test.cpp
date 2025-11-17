@@ -11,14 +11,7 @@
 namespace sandbox
 {
     Test::Test(gce::Services& services)
-        : m_ResourceManagerService(services.GetResourceManagerService()),
-          m_SceneService(services.GetSceneService()),
-          m_GraphicsService(services.GetGraphicsService()),
-          m_InputService(services.GetInputService()),
-          m_AssetImporterService(services.GetAssetImporterService()),
-          m_DialogService(services.GetDialogService()),
-          m_LoggerService(services.GetLoggerService()),
-          m_PathService(services.GetPathService())
+        : m_SceneService(services.GetSceneService()), m_DialogService(services.GetDialogService())
     {
     }
 
@@ -66,55 +59,6 @@ namespace sandbox
         ImGui::Begin("Test System GUI");
 
         auto& activeScene = m_SceneService.GetActiveScene();
-
-        if (ImGui::Button("Serialize scene"))
-        {
-            gce::SceneSerializer serializer;
-            serializer.Serialize(activeScene, m_SerializedText);
-        }
-
-        ImGui::SameLine();
-
-        if (ImGui::Button("Save to file"))
-        {
-            auto saveDirectory = m_DialogService.SaveFile(
-                "Save to", (m_PathService.GetProjectDirectory() / activeScene.GetName()).replace_extension("gce").string());
-            if (saveDirectory)
-            {
-                m_SerializedText.WriteToDisk(saveDirectory.value());
-            }
-        }
-
-        ImGui::SameLine();
-
-        if (ImGui::Button("Clear current scene"))
-        {
-            activeScene.Clear();
-        }
-
-        ImGui::SameLine();
-
-        if (ImGui::Button("Load from file"))
-        {
-            auto loadDirectory = m_DialogService.OpenFile("Load from", m_PathService.GetProjectDirectory().string());
-            if (loadDirectory)
-            {
-                m_SerializedText.LoadFromDisk(loadDirectory.value());
-
-                activeScene.Clear();
-
-                gce::SceneSerializer serializer;
-                serializer.Deserialize(activeScene, m_SerializedText);
-            }
-        }
-
-        if (!m_SerializedText.GetText().empty())
-        {
-            ImGui::PushID("ID");
-            ImGui::InputTextMultiline("", m_SerializedText.GetText().data(), m_SerializedText.GetText().size() + 1u,
-                                      ImVec2(500, 1000), ImGuiInputTextFlags_ReadOnly);
-            ImGui::PopID();
-        }
 
         ImGui::End();
     }

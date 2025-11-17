@@ -176,6 +176,11 @@ namespace gce
         return *m_Scenes.at(m_ActiveSceneName);
     }
 
+    const std::string& SceneService::GetActiveSceneName() const
+    {
+        return m_ActiveSceneName;
+    }
+
     void SceneService::ScheduleSceneSwitch(const std::string& name)
     {
         if (!HasScene(name))
