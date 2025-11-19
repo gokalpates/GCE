@@ -70,6 +70,8 @@ namespace gce
         Resource<Scene> scene;
         m_SceneSerializer.Deserialize(scene.Get(), sceneFile);
 
+        scene.SetSource(key);
+
         m_Scenes[key] = std::move(scene);
         return m_Scenes[key];
     }
