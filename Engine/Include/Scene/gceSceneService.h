@@ -5,6 +5,7 @@
 #include <optional>
 #include <vector>
 
+#include "Core/gceResource.h"
 #include "Core/gcePathService.h"
 #include "Core/gceLoggerService.h"
 #include "Scene/gceScene.h"
@@ -24,13 +25,13 @@ namespace gce
             void AddSceneChangeListener(const std::function<void()>& onSceneChange);
             void SetSceneSerializer(const SceneSerializer& serializer);
 
-            Scene& LoadScene(const std::filesystem::path& path);
+            Resource<Scene>& LoadScene(const std::filesystem::path& path);
             bool SaveScene(const std::string& name, const std::filesystem::path& path);
 
-            Scene& CreateScene(const std::string& name);
+            Resource<Scene>& CreateScene(const std::string& name);
             bool HasScene(const std::filesystem::path& path);
             bool HasScene(const std::string& name);
-            Scene& GetScene(const std::string& name);
+            Resource<Scene>& GetScene(const std::string& name);
             bool DestroyScene(const std::string& name);
 
             Scene& GetActiveScene();
@@ -49,7 +50,7 @@ namespace gce
             std::string m_ActiveSceneName;
             std::optional<std::string> m_PendingSceneName;
 
-            std::unordered_map<std::string, std::unique_ptr<Scene>> m_Scenes;
+            std::unordered_map<std::string, Resource<Scene>> m_Scenes;
             std::vector<std::function<void()>> m_Listeners;
     };
 }  // namespace gce

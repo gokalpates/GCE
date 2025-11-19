@@ -44,7 +44,7 @@ namespace gce
         m_SceneSerializer = serializer;
     }
 
-    Scene& SceneService::LoadScene(const std::filesystem::path& path)
+    Resource<Scene>& SceneService::LoadScene(const std::filesystem::path& path)
     {
         if (!m_PathService.IsInsideProjectDirectory(path))
         {
@@ -57,10 +57,8 @@ namespace gce
         if (HasScene(key))
         {
             m_LoggerService.Warning("Scene {} already exist.", key);
-            return *m_Scenes[key];
+            return m_Scenes[key];
         }
-
-        auto scene = std::make_unique<Scene>();
 
         TextFile sceneFile;
         if (!sceneFile.LoadFromDisk(path))
@@ -69,10 +67,11 @@ namespace gce
             GCE_THROW_EXCEPTION;
         }
 
-        m_SceneSerializer.Deserialize(*scene, sceneFile);
+        Resource<Scene> scene;
+        m_SceneSerializer.Deserialize(scene.Get(), sceneFile);
 
         m_Scenes[key] = std::move(scene);
-        return *m_Scenes[key];
+        return m_Scenes[key];
     }
 
     bool SceneService::SaveScene(const std::string& name, const std::filesystem::path& path)
@@ -92,7 +91,7 @@ namespace gce
         auto& scene = GetScene(name);
 
         TextFile sceneFile;
-        m_SceneSerializer.Serialize(scene, sceneFile);
+        m_SceneSerializer.Serialize(scene.Get(), sceneFile);
 
         if (!sceneFile.WriteToDisk(path))
         {
@@ -103,19 +102,19 @@ namespace gce
         return true;
     }
 
-    Scene& SceneService::CreateScene(const std::string& name)
+    Resource<Scene>& SceneService::CreateScene(const std::string& name)
     {
         if (HasScene(name))
         {
             m_LoggerService.Warning("Scene {} already exist.", name);
-            return *m_Scenes.at(name);
+            return m_Scenes[name];
         }
 
-        auto scene = std::make_unique<Scene>();
+        Resource<Scene> scene;
         scene->SetName(name);
 
         m_Scenes[name] = std::move(scene);
-        return *m_Scenes[name];
+        return m_Scenes[name];
     }
 
     bool SceneService::HasScene(const std::filesystem::path& path)
@@ -128,7 +127,7 @@ namespace gce
         return m_Scenes.find(name) != m_Scenes.end();
     }
 
-    Scene& SceneService::GetScene(const std::string& name)
+    Resource<Scene>& SceneService::GetScene(const std::string& name)
     {
         if (!HasScene(name))
         {
@@ -136,7 +135,7 @@ namespace gce
             GCE_THROW_EXCEPTION;
         }
 
-        return *m_Scenes[name];
+        return m_Scenes[name];
     }
 
     bool SceneService::DestroyScene(const std::string& name)
@@ -171,7 +170,7 @@ namespace gce
             GCE_THROW_EXCEPTION;
         }
 
-        return *m_Scenes.at(m_ActiveSceneName);
+        return m_Scenes[m_ActiveSceneName].Get();
     }
 
     const std::string& SceneService::GetActiveSceneName() const
