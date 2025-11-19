@@ -39,6 +39,11 @@ namespace gce
                     SaveScene();
                 }
 
+                if (ImGui::MenuItem("Save As"))
+                {
+                    SaveAsScene();
+                }
+
                 ImGui::EndMenu();
             }
 
@@ -91,6 +96,21 @@ namespace gce
     }
 
     void MainMenuBar::SaveScene()
+    {
+        const auto& activeSceneName = m_SceneService.GetActiveSceneName();
+        const auto& activeScene = m_SceneService.GetScene(activeSceneName);
+
+        if (!activeScene.IsExternal())
+        {
+            SaveAsScene();
+        }
+        else
+        {
+            m_SceneService.SaveScene(activeSceneName, activeScene.GetSource().value());
+        }
+    }
+
+    void MainMenuBar::SaveAsScene()
     {
         auto projectDirectory = m_PathService.GetProjectDirectory().string();
 

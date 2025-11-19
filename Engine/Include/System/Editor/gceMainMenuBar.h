@@ -18,6 +18,7 @@ namespace gce
         private:
             void OpenScene();
             void SaveScene();
+            void SaveAsScene();
             void ImportModel();
 
             DialogService& m_DialogService;
