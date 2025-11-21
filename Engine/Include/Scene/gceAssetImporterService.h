@@ -27,6 +27,9 @@ namespace gce
             entt::entity LoadModelFromFile(const std::filesystem::path& path, AssetLoadMode mode);
 
         private:
+            void LoadSceneResources();
+
+            //Model loading related functions.
             void LoadMeshes(const std::filesystem::path& path, const aiScene* scene);
             std::string GenerateResourceNameForMesh(const std::filesystem::path& path, const aiMesh* mesh, uint32_t meshIndex);
             void LoadMaterials(const std::filesystem::path& path, const aiScene* scene);

@@ -1,5 +1,7 @@
 #include "Scene/gceAssetImporterService.h"
 
+#include <unordered_set>
+
 #include "Core/gceCoreUtilities.h"
 #include "Core/gceMaterialKeys.h"
 #include "Scene/Component/gceTransformComponent.h"
@@ -24,10 +26,48 @@ namespace gce
 
     void AssetImporterService::Initialize()
     {
-        auto sceneResourceLoader = [this]() {
-            };
+        m_SceneService.AddSceneChangeListener([this]() { LoadSceneResources(); });
+    }
 
-        m_SceneService.AddSceneChangeListener(sceneResourceLoader);
+    void AssetImporterService::LoadSceneResources()
+    {
+        std::unordered_set<std::filesystem::path> resources;
+
+        auto& activeScene = m_SceneService.GetActiveScene();
+        auto& registry = activeScene.GetRegistry();
+
+        auto meshView = registry.view<MeshComponent>();
+        for (const auto& entity : meshView)
+        {
+            const auto& meshComponent = meshView.get<MeshComponent>(entity);
+
+            for (auto& mesh : meshComponent.m_Meshes)
+            {
+                if (mesh.m_Source)
+                {
+                    resources.insert(*mesh.m_Source);
+                }
+            }
+        }
+
+        auto materialView = registry.view<MaterialComponent>();
+        for (const auto& entity : materialView)
+        {
+            const auto& materialComponent = materialView.get<MaterialComponent>(entity);
+
+            for (const auto& material : materialComponent.m_Materials)
+            {
+                if (material.m_Source)
+                {
+                    resources.insert(*material.m_Source);
+                }
+            }
+        }
+
+        for (const auto& resource : resources)
+        {
+            LoadModelFromFile(m_PathService.Resolve(resource), AssetLoadMode::Resources);
+        }
     }
 
     entt::entity AssetImporterService::LoadModelFromFile(const std::filesystem::path& path, AssetLoadMode mode)
