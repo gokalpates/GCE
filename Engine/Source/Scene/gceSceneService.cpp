@@ -101,6 +101,8 @@ namespace gce
             return false;
         }
 
+        scene.SetSource(m_PathService.GetPathRelativeToProjectDirectory(path));
+
         return true;
     }
 
