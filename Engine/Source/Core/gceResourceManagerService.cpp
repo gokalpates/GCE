@@ -36,7 +36,6 @@ namespace gce
 
         if (HasTextFile(key))
         {
-            m_LoggerService.Warning("Text file {} already exists.", key);
             return m_TextFiles[key];
         }
 
@@ -65,7 +64,6 @@ namespace gce
 
         if (HasBinaryFile(key))
         {
-            m_LoggerService.Warning("Binary file {} already exists.", key);
             return m_BinaryFiles[key];
         }
 
@@ -96,7 +94,6 @@ namespace gce
 
         if (HasCpuImage(key))
         {
-            m_LoggerService.Warning("Cpu image with name '{}' already exist.", key);
             return m_CpuImages[key];
         }
 
@@ -121,7 +118,6 @@ namespace gce
     {
         if (HasCpuImage(name))
         {
-            m_LoggerService.Warning("Cpu image with name '{}' already exist.", name);
             return m_CpuImages[name];
         }
 
@@ -138,7 +134,6 @@ namespace gce
     {
         if (HasCpuMesh(name))
         {
-            m_LoggerService.Warning("Cpu mesh with name '{}' already exist.", name);
             return m_CpuMeshes[name];
         }
 
@@ -151,7 +146,6 @@ namespace gce
     {
         if (HasGpuImage(name))
         {
-            m_LoggerService.Warning("Gpu image with name '{}' already exist.", name);
             return m_GpuImages[name];
         }
 
@@ -172,7 +166,6 @@ namespace gce
     {
         if (HasGpuMesh(name))
         {
-            m_LoggerService.Warning("Gpu mesh with name '{}' already exist.", name);
             return m_GpuMeshes[name];
         }
 
@@ -197,7 +190,6 @@ namespace gce
     {
         if (HasMaterial(name))
         {
-            m_LoggerService.Warning("Material with name '{}' already exist.", name);
             return m_Materials[name];
         }
 
@@ -208,7 +200,6 @@ namespace gce
     {
         if (HasMaterial(name))
         {
-            m_LoggerService.Warning("Material with name '{}' already exist.", name);
             return m_Materials[name];
         }
 
@@ -373,6 +364,7 @@ namespace gce
             m_TextFiles.erase(path.string());
             return true;
         }
+
         m_LoggerService.Warning("Text file {} not found for deletion.", path.string());
         return false;
     }
@@ -389,6 +381,7 @@ namespace gce
             m_BinaryFiles.erase(path.string());
             return true;
         }
+
         m_LoggerService.Warning("Binary file {} not found for deletion.", path.string());
         return false;
     }
