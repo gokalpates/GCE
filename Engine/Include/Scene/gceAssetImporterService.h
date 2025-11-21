@@ -21,6 +21,8 @@ namespace gce
                                  GraphicsService& graphicsService,
                                  PathService& pathService);
 
+            void Initialize();
+
             entt::entity LoadModelFromFile(const std::filesystem::path& path);
 
         private:

@@ -22,6 +22,11 @@ namespace gce
     {
     }
 
+    void AssetImporterService::Initialize()
+    {
+
+    }
+
     entt::entity AssetImporterService::LoadModelFromFile(const std::filesystem::path& path)
     {
         constexpr uint32_t loadingFlags = aiProcess_JoinIdenticalVertices | aiProcess_Triangulate | aiProcess_GenSmoothNormals |
