@@ -102,6 +102,7 @@
  "Include/Scene/gceScene.h"
  "Include/Scene/gceSceneService.h"
  "Include/Scene/gceSceneUtilities.h"
+ "Include/Scene/gceAssetLoadMode.h"
  "Include/Scene/gceAssetImporterService.h"
  "Include/Scene/gceSceneSerializer.h"
  "Include/Scene/gceComponentSerializer.h"
