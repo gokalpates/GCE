@@ -147,10 +147,10 @@ namespace gce
             return;
         }
 
-        auto entity = m_AssetImporterService.LoadModelFromFile(loadingPath);
+        auto entity = m_AssetImporterService.LoadModelFromFile(loadingPath, AssetLoadMode::ResourcesAndEntities);
         if (entity == entt::null)
         {
-            m_DialogService.Message("GCE", "Could not load given model.");
+            m_DialogService.Message("GCE", "Could not import given model.");
             return;
         }
     }
