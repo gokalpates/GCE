@@ -12,6 +12,8 @@ namespace gce
             std::function<bool(const entt::registry&, entt::entity)> m_CanSerialize;
             std::function<void(const entt::registry&, entt::entity, nlohmann::json&)> m_Serialize;
 
+            std::function<void(const nlohmann::json&, std::vector<std::filesystem::path>&)> m_CollectResources;
+
             std::function<bool(const nlohmann::json&)> m_CanDeserialize;
             std::function<void(entt::registry&, entt::entity, const nlohmann::json&)> m_Deserialize;
     };

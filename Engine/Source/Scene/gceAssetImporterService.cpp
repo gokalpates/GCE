@@ -24,6 +24,10 @@ namespace gce
 
     void AssetImporterService::Initialize()
     {
+        auto sceneResourceLoader = [this]() {
+            };
+
+        m_SceneService.AddSceneChangeListener(sceneResourceLoader);
     }
 
     entt::entity AssetImporterService::LoadModelFromFile(const std::filesystem::path& path, AssetLoadMode mode)
