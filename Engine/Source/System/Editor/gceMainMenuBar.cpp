@@ -106,7 +106,7 @@ namespace gce
         }
         else
         {
-            m_SceneService.SaveScene(activeSceneName, activeScene.GetSource().value());
+            m_SceneService.SaveScene(activeSceneName, m_PathService.Resolve(activeScene.GetSource().value()));
         }
     }
 
