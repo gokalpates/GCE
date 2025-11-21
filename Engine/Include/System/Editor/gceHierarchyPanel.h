@@ -23,12 +23,14 @@ namespace gce
                                          bool isCurrentEntitySelected);
             void RenderEntityDragAndDropTarget(Scene& scene, entt::entity entity);
             void RenderWindowContextMenu(Scene& scene, entt::registry& registry);
+            void RenderSceneContextMenu();
 
             SceneService& m_SceneService;
             DebugDrawService& m_DebugDrawService;
 
             entt::entity m_DeletedEntity;
             bool m_IsRenamingEntity;
+            bool m_IsRenamingScene;
             std::string m_RenamingBuffer;
     };
 }  // namespace gce
