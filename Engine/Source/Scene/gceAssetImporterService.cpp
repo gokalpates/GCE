@@ -24,10 +24,9 @@ namespace gce
 
     void AssetImporterService::Initialize()
     {
-
     }
 
-    entt::entity AssetImporterService::LoadModelFromFile(const std::filesystem::path& path)
+    entt::entity AssetImporterService::LoadModelFromFile(const std::filesystem::path& path, AssetLoadMode mode)
     {
         constexpr uint32_t loadingFlags = aiProcess_JoinIdenticalVertices | aiProcess_Triangulate | aiProcess_GenSmoothNormals |
                                           aiProcess_ImproveCacheLocality;
@@ -45,10 +44,15 @@ namespace gce
         LoadMaterials(path, scene);
         LoadTextures();
 
-        auto& activeScene = m_SceneService.GetActiveScene();
-        auto& registry = activeScene.GetRegistry();
+        if (mode == AssetLoadMode::ResourcesAndEntities)
+        {
+            auto& activeScene = m_SceneService.GetActiveScene();
+            auto& registry = activeScene.GetRegistry();
 
-        return ProcessNode(path, activeScene, registry, scene, scene->mRootNode, entt::null);
+            return ProcessNode(path, activeScene, registry, scene, scene->mRootNode, entt::null);
+        }
+
+        return entt::null;
     }
 
     void AssetImporterService::LoadMeshes(const std::filesystem::path& path, const aiScene* scene)
