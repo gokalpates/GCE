@@ -252,11 +252,18 @@ namespace gce
         for (auto& texturePath : m_TexturePaths)
         {
             auto relativePath = m_PathService.GetPathRelativeToProjectDirectory(texturePath);
+            auto relativePathString = relativePath.value().string();
+
+            if (m_ResourceManagerService.HasGpuImage(relativePathString))
+            {
+                m_LoggerService.Warning("Gpu image '{}' already exist.", relativePathString);
+                continue;
+            }
 
             Resource<CpuImage> cpuImage(relativePath.value());
             cpuImage->LoadFromDisk(texturePath, true, 4);
 
-            auto& gpuImage = m_ResourceManagerService.CreateGpuImage(relativePath.value().string(), cpuImage, true);
+            auto& gpuImage = m_ResourceManagerService.CreateGpuImage(relativePathString, cpuImage, true);
             m_GraphicsService.UpdateImageBindlessDescriptorSet(gpuImage.Get());
         }
     }
