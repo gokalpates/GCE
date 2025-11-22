@@ -32,6 +32,7 @@ namespace gce
             bool HasScene(const std::filesystem::path& path);
             bool HasScene(const std::string& name);
             Resource<Scene>& GetScene(const std::string& name);
+            void GetSceneNames(std::vector<std::string>& names);
             bool DestroyScene(const std::string& name);
 
             Scene& GetActiveScene();

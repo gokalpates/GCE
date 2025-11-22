@@ -142,6 +142,16 @@ namespace gce
         return m_Scenes[name];
     }
 
+    void SceneService::GetSceneNames(std::vector<std::string>& names)
+    {
+        names.clear();
+        names.reserve(m_Scenes.size());
+        for (const auto& [name, scene] : m_Scenes)
+        {
+            names.push_back(name);
+        }
+    }
+
     bool SceneService::DestroyScene(const std::string& name)
     {
         if (m_ActiveSceneName == name)
