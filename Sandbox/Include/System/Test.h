@@ -16,11 +16,5 @@ namespace sandbox
             void Shutdown() override;
 
         private:
-            void CreateEntities();
-            void DrawGUI();
-
-            gce::PathService& m_PathService;
-            gce::SceneService& m_SceneService;
-            gce::DialogService& m_DialogService;
     };
 }  // namespace sandbox
