@@ -21,6 +21,8 @@ namespace gce
             void SaveAsScene();
             void ImportModel();
 
+            void RenderSceneContextMenu();
+
             DialogService& m_DialogService;
             AssetImporterService& m_AssetImporterService;
             PathService& m_PathService;

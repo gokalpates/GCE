@@ -65,13 +65,15 @@ namespace gce
             gui::utils::InputText("", projectDirectory, ImGuiInputTextFlags_ReadOnly);
             ImGui::PopID();
 
-            auto activeSceneName = m_SceneService.GetActiveSceneName();
+            auto activeSceneName = m_SceneService.GetActiveScene().GetName();
             textSize = ImGui::CalcTextSize(activeSceneName.c_str()).x + 10.f;
 
-            ImGui::PushID("SceneName");
+            ImGui::PushID("ActiveSceneName");
             ImGui::SetNextItemWidth(textSize);
             gui::utils::InputText("", activeSceneName, ImGuiInputTextFlags_ReadOnly);
             ImGui::PopID();
+
+            RenderSceneContextMenu();
 
             ImGui::EndMainMenuBar();
         }
@@ -162,6 +164,29 @@ namespace gce
         {
             m_DialogService.Message("GCE", "Could not import given model.");
             return;
+        }
+    }
+
+    void MainMenuBar::RenderSceneContextMenu()
+    {
+        if (ImGui::BeginPopupContextItem())
+        {
+            std::vector<std::string> sceneNames;
+            m_SceneService.GetSceneNames(sceneNames);
+
+            for (auto& sceneName : sceneNames)
+            {
+                const auto& scene = m_SceneService.GetScene(sceneName);
+
+                ImGui::PushID(sceneName.c_str());
+                if (ImGui::Selectable(scene->GetName().c_str()))
+                {
+                    m_SceneService.ScheduleSceneSwitch(sceneName);
+                }
+                ImGui::PopID();
+            }
+
+            ImGui::EndPopup();
         }
     }
 }  // namespace gce
