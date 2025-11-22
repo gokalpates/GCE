@@ -60,8 +60,18 @@ namespace gce
             auto projectDirectory = m_PathService.GetProjectDirectory().string();
             auto textSize = ImGui::CalcTextSize(projectDirectory.c_str()).x + 10.f;
 
+            ImGui::PushID("ProjectDirectory");
             ImGui::SetNextItemWidth(textSize);
             gui::utils::InputText("", projectDirectory, ImGuiInputTextFlags_ReadOnly);
+            ImGui::PopID();
+
+            auto activeSceneName = m_SceneService.GetActiveSceneName();
+            textSize = ImGui::CalcTextSize(activeSceneName.c_str()).x + 10.f;
+
+            ImGui::PushID("SceneName");
+            ImGui::SetNextItemWidth(textSize);
+            gui::utils::InputText("", activeSceneName, ImGuiInputTextFlags_ReadOnly);
+            ImGui::PopID();
 
             ImGui::EndMainMenuBar();
         }
