@@ -102,15 +102,15 @@ namespace gce
 
         m_SceneService.LoadScene(loadingPath);
 
-        auto sceneName = m_PathService.GetPathRelativeToProjectDirectory(loadingPath).value().string();
+        auto id = m_PathService.GetPathRelativeToProjectDirectory(loadingPath).value().string();
 
-        m_SceneService.ScheduleSceneSwitch(sceneName);
+        m_SceneService.ScheduleSceneSwitch(id);
     }
 
     void MainMenuBar::SaveScene()
     {
-        const auto& activeSceneName = m_SceneService.GetActiveSceneName();
-        const auto& activeScene = m_SceneService.GetScene(activeSceneName);
+        const auto& activeSceneID = m_SceneService.GetActiveSceneID();
+        const auto& activeScene = m_SceneService.GetScene(activeSceneID);
 
         if (!activeScene.IsExternal())
         {
@@ -118,7 +118,7 @@ namespace gce
         }
         else
         {
-            m_SceneService.SaveScene(activeSceneName, m_PathService.Resolve(activeScene.GetSource().value()));
+            m_SceneService.SaveScene(activeSceneID, m_PathService.Resolve(activeScene.GetSource().value()));
         }
     }
 
@@ -139,7 +139,7 @@ namespace gce
             return;
         }
 
-        m_SceneService.SaveScene(m_SceneService.GetActiveSceneName(), savingPath);
+        m_SceneService.SaveScene(m_SceneService.GetActiveSceneID(), savingPath);
     }
 
     void MainMenuBar::ImportModel()
@@ -171,17 +171,17 @@ namespace gce
     {
         if (ImGui::BeginPopupContextItem())
         {
-            std::vector<std::string> sceneNames;
-            m_SceneService.GetSceneNames(sceneNames);
+            std::vector<std::string> sceneIDs;
+            m_SceneService.GetSceneIDs(sceneIDs);
 
-            for (auto& sceneName : sceneNames)
+            for (auto& sceneID : sceneIDs)
             {
-                const auto& scene = m_SceneService.GetScene(sceneName);
+                const auto& scene = m_SceneService.GetScene(sceneID);
 
-                ImGui::PushID(sceneName.c_str());
+                ImGui::PushID(sceneID.c_str());
                 if (ImGui::Selectable(scene->GetName().c_str()))
                 {
-                    m_SceneService.ScheduleSceneSwitch(sceneName);
+                    m_SceneService.ScheduleSceneSwitch(sceneID);
                 }
                 ImGui::PopID();
             }

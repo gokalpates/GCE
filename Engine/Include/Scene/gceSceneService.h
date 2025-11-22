@@ -26,19 +26,19 @@ namespace gce
             void SetSceneSerializer(const SceneSerializer& serializer);
 
             Resource<Scene>& LoadScene(const std::filesystem::path& path);
-            bool SaveScene(const std::string& name, const std::filesystem::path& path);
+            bool SaveScene(const std::string& id, const std::filesystem::path& path);
 
-            Resource<Scene>& CreateScene(const std::string& name);
-            bool HasScene(const std::filesystem::path& path);
-            bool HasScene(const std::string& name);
-            Resource<Scene>& GetScene(const std::string& name);
-            void GetSceneNames(std::vector<std::string>& names);
-            bool DestroyScene(const std::string& name);
+            Resource<Scene>& CreateScene(const std::string& id);
+            bool HasScene(const std::filesystem::path& id);
+            bool HasScene(const std::string& id);
+            Resource<Scene>& GetScene(const std::string& id);
+            void GetSceneIDs(std::vector<std::string>& ids);
+            bool DestroyScene(const std::string& id);
 
             Scene& GetActiveScene();
-            const std::string& GetActiveSceneName() const;
+            const std::string& GetActiveSceneID() const;
 
-            void ScheduleSceneSwitch(const std::string& name);
+            void ScheduleSceneSwitch(const std::string& id);
 
         private:
             void PerformSceneSwitch();
@@ -48,8 +48,8 @@ namespace gce
 
             SceneSerializer m_SceneSerializer;
 
-            std::string m_ActiveSceneName;
-            std::optional<std::string> m_PendingSceneName;
+            std::string m_ActiveSceneID;
+            std::optional<std::string> m_PendingSceneID;
 
             std::unordered_map<std::string, Resource<Scene>> m_Scenes;
             std::vector<std::function<void()>> m_Listeners;

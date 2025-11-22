@@ -11,16 +11,16 @@ namespace gce
 
     void SceneService::Initialize()
     {
-        const std::string defaultSceneName = "Default Scene";
+        const std::string defaultSceneID = "Engine_DefaultScene";
 
-        CreateScene(defaultSceneName);
-        ScheduleSceneSwitch(defaultSceneName);
+        CreateScene(defaultSceneID);
+        ScheduleSceneSwitch(defaultSceneID);
         PerformSceneSwitch();
     }
 
     void SceneService::Update()
     {
-        if (!m_PendingSceneName)
+        if (!m_PendingSceneID)
         {
             return;
         }
@@ -52,12 +52,12 @@ namespace gce
             GCE_THROW_EXCEPTION;
         }
 
-        const auto key = m_PathService.GetPathRelativeToProjectDirectory(path).value().string();
+        const auto id = m_PathService.GetPathRelativeToProjectDirectory(path).value().string();
 
-        if (HasScene(key))
+        if (HasScene(id))
         {
-            m_LoggerService.Warning("Scene {} already exist.", key);
-            return m_Scenes[key];
+            m_LoggerService.Warning("Scene {} already exist.", id);
+            return m_Scenes[id];
         }
 
         TextFile sceneFile;
@@ -70,17 +70,17 @@ namespace gce
         Resource<Scene> scene;
         m_SceneSerializer.Deserialize(scene.Get(), sceneFile);
 
-        scene.SetSource(key);
+        scene.SetSource(id);
 
-        m_Scenes[key] = std::move(scene);
-        return m_Scenes[key];
+        m_Scenes[id] = std::move(scene);
+        return m_Scenes[id];
     }
 
-    bool SceneService::SaveScene(const std::string& name, const std::filesystem::path& path)
+    bool SceneService::SaveScene(const std::string& id, const std::filesystem::path& path)
     {
-        if (!HasScene(name))
+        if (!HasScene(id))
         {
-            m_LoggerService.Warning("Scene {} does not exist.", name);
+            m_LoggerService.Warning("Scene {} does not exist.", id);
             return false;
         }
 
@@ -90,14 +90,14 @@ namespace gce
             return false;
         }
 
-        auto& scene = GetScene(name);
+        auto& scene = GetScene(id);
 
         TextFile sceneFile;
         m_SceneSerializer.Serialize(scene.Get(), sceneFile);
 
         if (!sceneFile.WriteToDisk(path))
         {
-            m_LoggerService.Warning("Failed to save scene '{}' to '{}'.", name, path.string());
+            m_LoggerService.Warning("Failed to save scene '{}' to '{}'.", id, path.string());
             return false;
         }
 
@@ -106,121 +106,121 @@ namespace gce
         return true;
     }
 
-    Resource<Scene>& SceneService::CreateScene(const std::string& name)
+    Resource<Scene>& SceneService::CreateScene(const std::string& id)
     {
-        if (HasScene(name))
+        if (HasScene(id))
         {
-            m_LoggerService.Warning("Scene {} already exist.", name);
-            return m_Scenes[name];
+            m_LoggerService.Warning("Scene {} already exist.", id);
+            return m_Scenes[id];
         }
 
         Resource<Scene> scene;
-        scene->SetName(name);
+        scene->SetName(id);
 
-        m_Scenes[name] = std::move(scene);
-        return m_Scenes[name];
+        m_Scenes[id] = std::move(scene);
+        return m_Scenes[id];
     }
 
-    bool SceneService::HasScene(const std::filesystem::path& path)
+    bool SceneService::HasScene(const std::filesystem::path& id)
     {
-        return m_Scenes.find(path.string()) != m_Scenes.end();
+        return m_Scenes.find(id.string()) != m_Scenes.end();
     }
 
-    bool SceneService::HasScene(const std::string& name)
+    bool SceneService::HasScene(const std::string& id)
     {
-        return m_Scenes.find(name) != m_Scenes.end();
+        return m_Scenes.find(id) != m_Scenes.end();
     }
 
-    Resource<Scene>& SceneService::GetScene(const std::string& name)
+    Resource<Scene>& SceneService::GetScene(const std::string& id)
     {
-        if (!HasScene(name))
+        if (!HasScene(id))
         {
-            m_LoggerService.Error("Scene {} does not exist.", name);
+            m_LoggerService.Error("Scene {} does not exist.", id);
             GCE_THROW_EXCEPTION;
         }
 
-        return m_Scenes[name];
+        return m_Scenes[id];
     }
 
-    void SceneService::GetSceneNames(std::vector<std::string>& names)
+    void SceneService::GetSceneIDs(std::vector<std::string>& ids)
     {
-        names.clear();
-        names.reserve(m_Scenes.size());
-        for (const auto& [name, scene] : m_Scenes)
+        ids.clear();
+        ids.reserve(m_Scenes.size());
+        for (const auto& [id, scene] : m_Scenes)
         {
-            names.push_back(name);
+            ids.push_back(id);
         }
     }
 
-    bool SceneService::DestroyScene(const std::string& name)
+    bool SceneService::DestroyScene(const std::string& id)
     {
-        if (m_ActiveSceneName == name)
+        if (m_ActiveSceneID == id)
         {
             m_LoggerService.Warning("Cannot destroy active scene.");
             return false;
         }
 
-        if (m_PendingSceneName && *m_PendingSceneName == name)
+        if (m_PendingSceneID && *m_PendingSceneID == id)
         {
             m_LoggerService.Warning("Cannot destroy pending scene.");
             return false;
         }
 
-        if (!HasScene(name))
+        if (!HasScene(id))
         {
-            m_LoggerService.Warning("Scene {} not found for deletion.", name);
+            m_LoggerService.Warning("Scene {} not found for deletion.", id);
             return false;
         }
 
-        m_Scenes.erase(name);
+        m_Scenes.erase(id);
         return true;
     }
 
     Scene& SceneService::GetActiveScene()
     {
-        if (m_ActiveSceneName.empty() || !HasScene(m_ActiveSceneName))
+        if (m_ActiveSceneID.empty() || !HasScene(m_ActiveSceneID))
         {
             m_LoggerService.Error("No active scene found.");
             GCE_THROW_EXCEPTION;
         }
 
-        return m_Scenes[m_ActiveSceneName].Get();
+        return m_Scenes[m_ActiveSceneID].Get();
     }
 
-    const std::string& SceneService::GetActiveSceneName() const
+    const std::string& SceneService::GetActiveSceneID() const
     {
-        return m_ActiveSceneName;
+        return m_ActiveSceneID;
     }
 
-    void SceneService::ScheduleSceneSwitch(const std::string& name)
+    void SceneService::ScheduleSceneSwitch(const std::string& id)
     {
-        if (!HasScene(name))
+        if (!HasScene(id))
         {
-            m_LoggerService.Warning("Scene cannot switch to {}. Scene does not exist.", name);
+            m_LoggerService.Warning("Scene cannot switch to {}. Scene does not exist.", id);
             return;
         }
 
-        if (m_ActiveSceneName == name)
+        if (m_ActiveSceneID == id)
         {
             m_LoggerService.Warning("Cannot switch to current scene.");
             return;
         }
 
-        m_PendingSceneName = name;
+        m_PendingSceneID = id;
 
-        m_LoggerService.Info("Scene {} scheduled for switch.", name);
+        m_LoggerService.Info("Scene {} scheduled for switch.", id);
     }
 
     void SceneService::PerformSceneSwitch()
     {
-        m_ActiveSceneName = *m_PendingSceneName;
-        m_PendingSceneName.reset();
+        m_ActiveSceneID = *m_PendingSceneID;
+        m_PendingSceneID.reset();
 
         for (auto& listener : m_Listeners)
         {
             listener();
         }
 
-        m_LoggerService.Info("Scene switched to {}", m_ActiveSceneName);
+        m_LoggerService.Info("Scene switched to {}", m_ActiveSceneID);
     }
 }  // namespace gce
