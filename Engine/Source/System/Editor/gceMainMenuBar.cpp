@@ -63,21 +63,7 @@ namespace gce
                 ImGui::EndMenu();
             }
 
-            auto projectDirectory = m_PathService.GetProjectDirectory().string();
-            auto textSize = ImGui::CalcTextSize(projectDirectory.c_str()).x + 10.f;
-
-            ImGui::PushID("ProjectDirectory");
-            ImGui::SetNextItemWidth(textSize);
-            gui::utils::InputText("", projectDirectory, ImGuiInputTextFlags_ReadOnly);
-            ImGui::PopID();
-
-            auto activeSceneName = m_SceneService.GetActiveScene().GetName();
-            textSize = ImGui::CalcTextSize(activeSceneName.c_str()).x + 10.f;
-
-            ImGui::PushID("ActiveSceneName");
-            ImGui::SetNextItemWidth(textSize);
-            gui::utils::InputText("", activeSceneName, ImGuiInputTextFlags_ReadOnly);
-            ImGui::PopID();
+            DrawProjectDirectory();
 
             ImGui::EndMainMenuBar();
         }
@@ -177,6 +163,17 @@ namespace gce
             m_DialogService.Message("GCE", "Could not import given model.");
             return;
         }
+    }
+
+    void MainMenuBar::DrawProjectDirectory()
+    {
+        auto projectDirectory = m_PathService.GetProjectDirectory().string();
+        auto textSize = ImGui::CalcTextSize(projectDirectory.c_str()).x + 10.f;
+
+        ImGui::PushID("ProjectDirectory");
+        ImGui::SetNextItemWidth(textSize);
+        gui::utils::InputText("", projectDirectory, ImGuiInputTextFlags_ReadOnly);
+        ImGui::PopID();
     }
 
 }  // namespace gce
