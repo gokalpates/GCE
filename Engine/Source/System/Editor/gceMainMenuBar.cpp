@@ -12,9 +12,7 @@ namespace gce
           m_AssetImporterService(services.GetAssetImporterService()),
           m_PathService(services.GetPathService()),
           m_SceneService(services.GetSceneService()),
-          m_DebugDrawService(services.GetDebugDrawService()),
-          m_IsRenamingScene(false),
-          m_ClientSceneIndex(0u)
+          m_CreatedSceneIndex(0u)
     {
     }
 
@@ -81,12 +79,8 @@ namespace gce
             gui::utils::InputText("", activeSceneName, ImGuiInputTextFlags_ReadOnly);
             ImGui::PopID();
 
-            RenderSceneContextMenu();
-
             ImGui::EndMainMenuBar();
         }
-
-        RenderSceneRenamingContextMenu();
     }
 
     void MainMenuBar::Shutdown()
@@ -95,9 +89,7 @@ namespace gce
 
     void MainMenuBar::NewScene()
     {
-        auto newSceneID = "Client_Scene" + std::to_string(m_ClientSceneIndex);
-        m_ClientSceneIndex += 1u;
-        m_IsRenamingScene = true;
+        auto newSceneID = "New Scene " + std::to_string(m_CreatedSceneIndex);
 
         m_SceneService.CreateScene(newSceneID);
         m_SceneService.ScheduleSceneSwitch(newSceneID);
@@ -187,61 +179,4 @@ namespace gce
         }
     }
 
-    void MainMenuBar::RenderSceneContextMenu()
-    {
-        if (ImGui::BeginPopupContextItem())
-        {
-            std::vector<std::string> sceneIDs;
-            m_SceneService.GetSceneIDs(sceneIDs);
-
-            for (auto& sceneID : sceneIDs)
-            {
-                const auto& scene = m_SceneService.GetScene(sceneID);
-
-                ImGui::PushID(sceneID.c_str());
-                if (ImGui::Selectable(scene->GetName().c_str()))
-                {
-                    m_SceneService.ScheduleSceneSwitch(sceneID);
-                }
-                ImGui::PopID();
-            }
-
-            ImGui::EndPopup();
-        }
-    }
-
-    void MainMenuBar::RenderSceneRenamingContextMenu()
-    {
-        if (m_IsRenamingScene)
-        {
-            ImGui::OpenPopup("SceneRenamePopup");
-            m_IsRenamingScene = false;
-        }
-
-        if (ImGui::BeginPopup("SceneRenamePopup"))
-        {
-            ImGui::SetKeyboardFocusHere();
-
-            ImGui::PushID("Rename");
-            gui::utils::InputText("", m_RenamingBuffer);
-            ImGui::PopID();
-
-            if (ImGui::IsItemActivated())
-            {
-                m_DebugDrawService.SetInputEnabled(false);
-            }
-            if (ImGui::IsItemDeactivated())
-            {
-                m_DebugDrawService.SetInputEnabled(true);
-            }
-
-            if (ImGui::IsItemDeactivatedAfterEdit())
-            {
-                m_SceneService.GetActiveScene().SetName(m_RenamingBuffer);
-                ImGui::CloseCurrentPopup();
-            }
-
-            ImGui::EndPopup();
-        }
-    }
 }  // namespace gce
