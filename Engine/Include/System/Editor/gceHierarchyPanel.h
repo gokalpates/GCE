@@ -23,7 +23,6 @@ namespace gce
                                          bool isCurrentEntitySelected);
             void RenderEntityDragAndDropTarget(Scene& scene, entt::entity entity);
             void RenderWindowContextMenu(Scene& scene, entt::registry& registry);
-            void RenderSceneContextMenu();
 
             SceneService& m_SceneService;
             DebugDrawService& m_DebugDrawService;

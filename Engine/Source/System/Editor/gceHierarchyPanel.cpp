@@ -38,8 +38,6 @@ namespace gce
 
             ImGui::Text("Scene: %s", activeScene.GetName().c_str());
 
-            RenderSceneContextMenu();
-
             ImGui::Separator();
 
             if (view.empty())
@@ -224,51 +222,4 @@ namespace gce
         }
     }
 
-    void HierarchyPanel::RenderSceneContextMenu()
-    {
-        bool isRenamingScene = false;
-
-        if (ImGui::BeginPopupContextItem("SceneContextMenu"))
-        {
-            if (ImGui::Selectable("Rename"))
-            {
-                m_RenamingBuffer.clear();
-                isRenamingScene = true;
-            }
-
-            ImGui::EndPopup();
-        }
-
-        if (isRenamingScene)
-        {
-            ImGui::OpenPopup("SceneRenamePopup");
-            isRenamingScene = false;
-        }
-
-        if (ImGui::BeginPopup("SceneRenamePopup"))
-        {
-            ImGui::SetKeyboardFocusHere();
-
-            ImGui::PushID("Rename");
-            gui::utils::InputText("", m_RenamingBuffer);
-            ImGui::PopID();
-
-            if (ImGui::IsItemActivated())
-            {
-                m_DebugDrawService.SetInputEnabled(false);
-            }
-            if (ImGui::IsItemDeactivated())
-            {
-                m_DebugDrawService.SetInputEnabled(true);
-            }
-
-            if (ImGui::IsItemDeactivatedAfterEdit())
-            {
-                m_SceneService.GetActiveScene().SetName(m_RenamingBuffer);
-                ImGui::CloseCurrentPopup();
-            }
-
-            ImGui::EndPopup();
-        }
-    }
 }  // namespace gce
