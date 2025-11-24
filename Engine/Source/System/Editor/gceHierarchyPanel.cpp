@@ -36,10 +36,6 @@ namespace gce
 
             RenderWindowContextMenu(activeScene, registry);
 
-            ImGui::Text("Scene: %s", activeScene.GetName().c_str());
-
-            ImGui::Separator();
-
             if (view.empty())
             {
                 ImGui::Text("No entities found.");
