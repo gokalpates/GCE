@@ -65,7 +65,7 @@ namespace gce
             m_GUIService.BeginFrame();
             m_DebugDrawService.BeginFrame();
 
-            if (m_SceneService.ProcessSceneChanges())
+            if (m_SceneService.ProcessSceneChange())
             {
                 m_AssetImporterService.LoadSceneResources();
             }

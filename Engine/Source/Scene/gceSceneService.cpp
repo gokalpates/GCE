@@ -23,7 +23,7 @@ namespace gce
         m_Scenes.clear();
     }
 
-    bool SceneService::ProcessSceneChanges()
+    bool SceneService::ProcessSceneChange()
     {
         if (!m_PendingSceneID)
         {

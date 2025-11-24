@@ -21,7 +21,7 @@ namespace gce
             void Initialize();
             void Shutdown();
 
-            bool ProcessSceneChanges();
+            bool ProcessSceneChange();
 
             void SetSceneSerializer(const SceneSerializer& serializer);
             Resource<Scene>& LoadScene(const std::filesystem::path& path);
