@@ -31,7 +31,6 @@ namespace gce
         }
 
         PerformSceneSwitch();
-
         return true;
     }
 
