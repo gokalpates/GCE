@@ -200,10 +200,25 @@ namespace gce
                 {
                     m_SceneService.ScheduleSceneSwitch(sceneID);
                 }
+
+                if (ImGui::BeginPopupContextItem())
+                {
+                    if (ImGui::Selectable("Rename"))
+                    {
+                    }
+
+                    if (ImGui::Selectable("Delete"))
+                    {
+                        m_SceneService.DestroyScene(sceneID);
+                    }
+
+                    ImGui::EndPopup();
+                }
             }
 
             ImGui::EndCombo();
         }
+
         ImGui::PopID();
     }
 
