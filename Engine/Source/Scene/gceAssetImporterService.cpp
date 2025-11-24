@@ -24,11 +24,6 @@ namespace gce
     {
     }
 
-    void AssetImporterService::Initialize()
-    {
-        m_SceneService.AddSceneChangeListener([this]() { LoadSceneResources(); });
-    }
-
     void AssetImporterService::LoadSceneResources()
     {
         std::unordered_set<std::filesystem::path> resources;

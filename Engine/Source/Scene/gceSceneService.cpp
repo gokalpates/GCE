@@ -18,25 +18,20 @@ namespace gce
         PerformSceneSwitch();
     }
 
-    void SceneService::Update()
-    {
-        if (!m_PendingSceneID)
-        {
-            return;
-        }
-
-        PerformSceneSwitch();
-    }
-
     void SceneService::Shutdown()
     {
-        m_Listeners.clear();
         m_Scenes.clear();
     }
 
-    void SceneService::AddSceneChangeListener(const std::function<void()>& onSceneChange)
+    bool SceneService::ProcessSceneChange()
     {
-        m_Listeners.push_back(onSceneChange);
+        if (!m_PendingSceneID)
+        {
+            return false;
+        }
+
+        PerformSceneSwitch();
+        return true;
     }
 
     void SceneService::SetSceneSerializer(const SceneSerializer& serializer)
@@ -215,11 +210,6 @@ namespace gce
     {
         m_ActiveSceneID = *m_PendingSceneID;
         m_PendingSceneID.reset();
-
-        for (auto& listener : m_Listeners)
-        {
-            listener();
-        }
 
         m_LoggerService.Info("Scene switched to {}", m_ActiveSceneID);
     }
