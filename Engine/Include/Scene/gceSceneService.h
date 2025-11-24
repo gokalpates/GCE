@@ -28,9 +28,6 @@ namespace gce
             Resource<Scene>& LoadScene(const std::filesystem::path& path);
             bool SaveScene(const std::string& id, const std::filesystem::path& path);
 
-            //TODO: Look all scene api methods and switch scene names to ids. It will prevent ambiguity.
-            todo;
-
             Resource<Scene>& CreateScene(const std::string& id);
             bool HasScene(const std::filesystem::path& id);
             bool HasScene(const std::string& id);
