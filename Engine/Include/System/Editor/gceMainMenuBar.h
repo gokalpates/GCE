@@ -22,7 +22,8 @@ namespace gce
             void SaveAsScene();
             void ImportModel();
 
-            void DrawProjectDirectory();
+            void DrawProjectDirectoryTextBox();
+            void DrawSceneComboBox();
 
             DialogService& m_DialogService;
             AssetImporterService& m_AssetImporterService;

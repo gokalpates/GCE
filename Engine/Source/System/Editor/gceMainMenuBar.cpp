@@ -63,7 +63,8 @@ namespace gce
                 ImGui::EndMenu();
             }
 
-            DrawProjectDirectory();
+            DrawProjectDirectoryTextBox();
+            DrawSceneComboBox();
 
             ImGui::EndMainMenuBar();
         }
@@ -165,14 +166,44 @@ namespace gce
         }
     }
 
-    void MainMenuBar::DrawProjectDirectory()
+    void MainMenuBar::DrawProjectDirectoryTextBox()
     {
         auto projectDirectory = m_PathService.GetProjectDirectory().string();
         auto textSize = ImGui::CalcTextSize(projectDirectory.c_str()).x + 10.f;
 
         ImGui::PushID("ProjectDirectory");
         ImGui::SetNextItemWidth(textSize);
+
         gui::utils::InputText("", projectDirectory, ImGuiInputTextFlags_ReadOnly);
+
+        ImGui::PopID();
+    }
+
+    void MainMenuBar::DrawSceneComboBox()
+    {
+        std::vector<std::string> sceneIDs;
+        m_SceneService.GetSceneIDs(sceneIDs);
+
+        auto activeSceneName = m_SceneService.GetActiveScene().GetName();
+        auto textSize = ImGui::CalcTextSize(activeSceneName.c_str()).x + 40.f;
+
+        ImGui::PushID("SceneComboBox");
+
+        ImGui::SetNextItemWidth(textSize);
+        if (ImGui::BeginCombo("", activeSceneName.c_str()))
+        {
+            for (auto& sceneID : sceneIDs)
+            {
+                auto& scene = m_SceneService.GetScene(sceneID);
+
+                if (ImGui::Selectable(scene->GetName().c_str()))
+                {
+                    m_SceneService.ScheduleSceneSwitch(sceneID);
+                }
+            }
+
+            ImGui::EndCombo();
+        }
         ImGui::PopID();
     }
 
