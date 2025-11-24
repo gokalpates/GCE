@@ -9,6 +9,7 @@ namespace gce
     {
         public:
             bool LoadFromDisk(const std::filesystem::path& path);
+            bool WriteToDisk(const std::filesystem::path& path);
 
             const std::string& GetText() const;
             std::string& GetText();

@@ -16,11 +16,22 @@ namespace gce
             void Shutdown() override;
 
         private:
+            void NewScene();
+            void OpenScene();
+            void SaveScene();
+            void SaveAsScene();
             void ImportModel();
 
+            void DrawProjectDirectoryTextBox();
+            void DrawSceneComboBox();
+
             DialogService& m_DialogService;
-            ResourceManagerService& m_ResourceManagerService;
             AssetImporterService& m_AssetImporterService;
             PathService& m_PathService;
+            SceneService& m_SceneService;
+            DebugDrawService& m_DebugDrawService;
+
+            uint32_t m_CreatedSceneIndex;
+            std::string m_RenamingBuffer;
     };
 }  // namespace gce

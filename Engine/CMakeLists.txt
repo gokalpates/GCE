@@ -25,6 +25,7 @@
  "Include/Core/gceCommandLineArgumentParser.h"
  "Include/Core/gcePathService.h"
  "Include/Core/gceResource.h"
+ "Include/Core/gceResourceReference.h"
 
  "Source/Core/gceServices.cpp" 
  "Source/Core/gceLoggerService.cpp"
@@ -45,6 +46,7 @@
  "Source/Core/gceServiceConfiguration.cpp"
  "Source/Core/gceCommandLineArgumentParser.cpp"
  "Source/Core/gcePathService.cpp"
+ "Source/Core/gceResourceReference.cpp"
 
  # Graphics
  "Include/Graphics/gceGraphicsService.h"
@@ -87,6 +89,7 @@
  "Include/Rendering/gceNullRenderer.h"
  "Include/Rendering/gceDefaultRenderer.h"
  "Include/Rendering/gceShadingModel.h"
+ "Include/Rendering/gceRenderingUtilities.h"
  "Include/Rendering/Pipeline/gceUnlitTexturedPipeline.h"
  "Include/Rendering/Pipeline/gceUnlitColoredPipeline.h"
 
@@ -99,6 +102,7 @@
  "Include/Scene/gceScene.h"
  "Include/Scene/gceSceneService.h"
  "Include/Scene/gceSceneUtilities.h"
+ "Include/Scene/gceAssetLoadMode.h"
  "Include/Scene/gceAssetImporterService.h"
  "Include/Scene/gceSceneSerializer.h"
  "Include/Scene/gceComponentSerializer.h"

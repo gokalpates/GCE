@@ -13,6 +13,8 @@ namespace gce
         public:
             void Initialize();
 
+            void SetLevel(spdlog::level::level_enum level);
+
             template <typename... Args>
             void Error(spdlog::format_string_t<Args...> format, Args&&... args) const
             {

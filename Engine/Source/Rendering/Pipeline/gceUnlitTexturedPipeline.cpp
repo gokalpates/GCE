@@ -72,7 +72,7 @@ namespace gce
         const VkDeviceSize offset = 0ull;
         for (auto [entity, meshComponent, transformComponent, materialComponent, rendererComponent] : view.each())
         {
-            auto minimumSize = glm::min(glm::min(meshComponent.m_Names.size(), materialComponent.m_Names.size()),
+            auto minimumSize = glm::min(glm::min(meshComponent.m_Meshes.size(), materialComponent.m_Materials.size()),
                                         rendererComponent.m_ShadingModels.size());
 
             for (size_t i = 0; i < minimumSize; i++)
@@ -82,14 +82,15 @@ namespace gce
                     continue;
                 }
 
-                auto& gpuMesh = m_ResourceManagerService.GetGpuMesh(meshComponent.m_Names[i]).Get();
-                auto& material = m_ResourceManagerService.GetMaterial(materialComponent.m_Names[i]).Get();
+                auto& gpuMesh = m_ResourceManagerService.GetGpuMesh(meshComponent.m_Meshes[i].m_Name).Get();
+                auto& material = m_ResourceManagerService.GetMaterial(materialComponent.m_Materials[i].m_Name).Get();
                 if (!material.HasTexture(MaterialKeys::BaseColorMap))
                 {
                     continue;
                 }
 
-                auto& baseColorTexture = m_ResourceManagerService.GetGpuImage(material.GetTexture(MaterialKeys::BaseColorMap)).Get();
+                auto& baseColorTexture =
+                    m_ResourceManagerService.GetGpuImage(material.GetTexture(MaterialKeys::BaseColorMap)).Get();
 
                 vkCmdBindVertexBuffers(commandBuffer, 0u, 1u, &gpuMesh.m_VertexBuffer.m_Buffer, &offset);
                 vkCmdBindIndexBuffer(commandBuffer, gpuMesh.m_IndexBuffer.m_Buffer, offset, VK_INDEX_TYPE_UINT32);

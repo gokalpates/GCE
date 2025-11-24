@@ -28,7 +28,7 @@ namespace gce
     {
         if (!m_PathService.IsInsideProjectDirectory(path))
         {
-            m_LoggerService.Error("Text file {} is not under project directory.", path.string());
+            m_LoggerService.Error("Text file '{}' is not under project directory.", path.string());
             GCE_THROW_EXCEPTION;
         }
 
@@ -36,14 +36,14 @@ namespace gce
 
         if (HasTextFile(key))
         {
-            m_LoggerService.Warning("Text file {} already exists.", key);
+            m_LoggerService.Warning("Text file '{}' already exists.", key);
             return m_TextFiles[key];
         }
 
         Resource<TextFile> file;
         if (!file->LoadFromDisk(path))
         {
-            m_LoggerService.Error("Text file {} could not loaded.", key);
+            m_LoggerService.Error("Text file '{}' could not loaded.", key);
             GCE_THROW_EXCEPTION;
         }
 
@@ -57,7 +57,7 @@ namespace gce
     {
         if (!m_PathService.IsInsideProjectDirectory(path))
         {
-            m_LoggerService.Error("Binary file {} is not under project directory.", path.string());
+            m_LoggerService.Error("Binary file '{}' is not under project directory.", path.string());
             GCE_THROW_EXCEPTION;
         }
 
@@ -65,14 +65,14 @@ namespace gce
 
         if (HasBinaryFile(key))
         {
-            m_LoggerService.Warning("Binary file {} already exists.", key);
+            m_LoggerService.Warning("Binary file '{}' already exists.", key);
             return m_BinaryFiles[key];
         }
 
         Resource<BinaryFile> file;
         if (!file->LoadFromDisk(path))
         {
-            m_LoggerService.Error("Binary file {} could not loaded.", key);
+            m_LoggerService.Error("Binary file '{}' could not loaded.", key);
             GCE_THROW_EXCEPTION;
         }
 
@@ -88,7 +88,7 @@ namespace gce
     {
         if (!m_PathService.IsInsideProjectDirectory(path))
         {
-            m_LoggerService.Error("Cpu image {} is not under project directory.", path.string());
+            m_LoggerService.Error("Cpu image '{}' is not under project directory.", path.string());
             GCE_THROW_EXCEPTION;
         }
 
@@ -103,7 +103,7 @@ namespace gce
         Resource<CpuImage> image;
         if (!image->LoadFromDisk(path, flipVertically, forcedChannelCount))
         {
-            m_LoggerService.Error("Cpu image {} could not loaded.", key);
+            m_LoggerService.Error("Cpu image '{}' could not loaded.", key);
             GCE_THROW_EXCEPTION;
         }
 
@@ -260,7 +260,7 @@ namespace gce
     {
         if (!HasTextFile(path))
         {
-            m_LoggerService.Error("Could not find text file named: {}", path.string());
+            m_LoggerService.Error("Could not find text file: {}", path.string());
             GCE_THROW_EXCEPTION;
         }
         return m_TextFiles[path.string()];
@@ -270,7 +270,7 @@ namespace gce
     {
         if (!HasBinaryFile(path))
         {
-            m_LoggerService.Error("Could not find binary file named: {}", path.string());
+            m_LoggerService.Error("Could not find binary file: {}", path.string());
             GCE_THROW_EXCEPTION;
         }
         return m_BinaryFiles[path.string()];
@@ -280,7 +280,7 @@ namespace gce
     {
         if (!HasCpuImage(path))
         {
-            m_LoggerService.Error("Cpu image '{}' not found.", path.string());
+            m_LoggerService.Error("Could not find cpu image: {}", path.string());
             GCE_THROW_EXCEPTION;
         }
         return m_CpuImages[path.string()];
@@ -373,7 +373,8 @@ namespace gce
             m_TextFiles.erase(path.string());
             return true;
         }
-        m_LoggerService.Warning("Text file {} not found for deletion.", path.string());
+
+        m_LoggerService.Warning("Text file '{}' not found for deletion.", path.string());
         return false;
     }
 
@@ -389,7 +390,8 @@ namespace gce
             m_BinaryFiles.erase(path.string());
             return true;
         }
-        m_LoggerService.Warning("Binary file {} not found for deletion.", path.string());
+
+        m_LoggerService.Warning("Binary file '{}' not found for deletion.", path.string());
         return false;
     }
 

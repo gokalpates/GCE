@@ -13,4 +13,9 @@ namespace gce
 
         m_Logger = std::make_shared<spdlog::logger>("Logger", sinks.begin(), sinks.end());
     }
+
+    void LoggerService::SetLevel(spdlog::level::level_enum level)
+    {
+        m_Logger->set_level(level);
+    }
 }  // namespace gce

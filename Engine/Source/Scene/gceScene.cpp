@@ -116,6 +116,17 @@ namespace gce
         return entity;
     }
 
+    entt::entity Scene::CreateEntityFromSerializedID(entt::entity id)
+    {
+        auto entity = m_Registry.create(id);
+
+        SetEntityTransformDirty(entity);
+
+        m_IsHierarchyDirty = true;
+
+        return entity;
+    }
+
     entt::entity Scene::DuplicateEntity(entt::entity entity)
     {
         entt::entity duplicateRootEntity = entt::null;

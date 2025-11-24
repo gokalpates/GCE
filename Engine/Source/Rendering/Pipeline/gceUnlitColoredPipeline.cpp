@@ -74,7 +74,7 @@ namespace gce
         const VkDeviceSize offset = 0ull;
         for (auto [entity, meshComponent, transformComponent, materialComponent, rendererComponent] : view.each())
         {
-            auto minimumSize = glm::min(glm::min(meshComponent.m_Names.size(), materialComponent.m_Names.size()),
+            auto minimumSize = glm::min(glm::min(meshComponent.m_Meshes.size(), materialComponent.m_Materials.size()),
                                         rendererComponent.m_ShadingModels.size());
 
             for (size_t i = 0; i < minimumSize; i++)
@@ -84,8 +84,8 @@ namespace gce
                     continue;
                 }
 
-                auto& gpuMesh = m_ResourceManagerService.GetGpuMesh(meshComponent.m_Names.at(i)).Get();
-                auto& material = m_ResourceManagerService.GetMaterial(materialComponent.m_Names.at(i)).Get();
+                auto& gpuMesh = m_ResourceManagerService.GetGpuMesh(meshComponent.m_Meshes[i].m_Name).Get();
+                auto& material = m_ResourceManagerService.GetMaterial(materialComponent.m_Materials[i].m_Name).Get();
 
                 if (!material.HasProperty(MaterialKeys::BaseColorValue))
                 {

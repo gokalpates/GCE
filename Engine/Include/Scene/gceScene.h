@@ -17,7 +17,7 @@ namespace gce
             entt::registry& GetRegistry();
             const entt::registry& GetRegistry() const;
 
-            const std::span<const entt::entity> GetFirstDegreeChildren(entt::entity entity) const; 
+            const std::span<const entt::entity> GetFirstDegreeChildren(entt::entity entity) const;
             void DFSTraverse(entt::entity entity, const std::function<void(entt::entity)>& functor);
             void SetEntityTransformDirty(entt::entity entity);
 
@@ -25,6 +25,7 @@ namespace gce
             void RebuildHierarchy();
 
             entt::entity CreateEntity(const std::string& name);
+            entt::entity CreateEntityFromSerializedID(entt::entity id);
             entt::entity DuplicateEntity(entt::entity entity);
             void SetParentEntity(entt::entity child, entt::entity parent);
             void DestroyEntity(entt::entity entity);

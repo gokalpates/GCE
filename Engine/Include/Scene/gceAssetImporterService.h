@@ -4,11 +4,12 @@
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
 
+#include "Core/gcePathService.h"
 #include "Core/gceLoggerService.h"
 #include "Core/gceResourceManagerService.h"
 #include "Rendering/gceShadingModel.h"
 #include "Scene/gceSceneService.h"
-#include "Core/gcePathService.h"
+#include "Scene/gceAssetLoadMode.h"
 
 namespace gce
 {
@@ -21,9 +22,14 @@ namespace gce
                                  GraphicsService& graphicsService,
                                  PathService& pathService);
 
-            entt::entity LoadModelFromFile(const std::filesystem::path& path);
+            void Initialize();
+
+            entt::entity LoadModelFromFile(const std::filesystem::path& path, AssetLoadMode mode);
 
         private:
+            void LoadSceneResources();
+
+            //Model loading related functions.
             void LoadMeshes(const std::filesystem::path& path, const aiScene* scene);
             std::string GenerateResourceNameForMesh(const std::filesystem::path& path, const aiMesh* mesh, uint32_t meshIndex);
             void LoadMaterials(const std::filesystem::path& path, const aiScene* scene);

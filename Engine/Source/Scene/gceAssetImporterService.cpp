@@ -1,5 +1,7 @@
 #include "Scene/gceAssetImporterService.h"
 
+#include <unordered_set>
+
 #include "Core/gceCoreUtilities.h"
 #include "Core/gceMaterialKeys.h"
 #include "Scene/Component/gceTransformComponent.h"
@@ -22,7 +24,53 @@ namespace gce
     {
     }
 
-    entt::entity AssetImporterService::LoadModelFromFile(const std::filesystem::path& path)
+    void AssetImporterService::Initialize()
+    {
+        m_SceneService.AddSceneChangeListener([this]() { LoadSceneResources(); });
+    }
+
+    void AssetImporterService::LoadSceneResources()
+    {
+        std::unordered_set<std::filesystem::path> resources;
+
+        auto& activeScene = m_SceneService.GetActiveScene();
+        auto& registry = activeScene.GetRegistry();
+
+        auto meshView = registry.view<MeshComponent>();
+        for (const auto& entity : meshView)
+        {
+            const auto& meshComponent = meshView.get<MeshComponent>(entity);
+
+            for (auto& mesh : meshComponent.m_Meshes)
+            {
+                if (mesh.m_Source)
+                {
+                    resources.insert(*mesh.m_Source);
+                }
+            }
+        }
+
+        auto materialView = registry.view<MaterialComponent>();
+        for (const auto& entity : materialView)
+        {
+            const auto& materialComponent = materialView.get<MaterialComponent>(entity);
+
+            for (const auto& material : materialComponent.m_Materials)
+            {
+                if (material.m_Source)
+                {
+                    resources.insert(*material.m_Source);
+                }
+            }
+        }
+
+        for (const auto& resource : resources)
+        {
+            LoadModelFromFile(m_PathService.Resolve(resource), AssetLoadMode::Resources);
+        }
+    }
+
+    entt::entity AssetImporterService::LoadModelFromFile(const std::filesystem::path& path, AssetLoadMode mode)
     {
         constexpr uint32_t loadingFlags = aiProcess_JoinIdenticalVertices | aiProcess_Triangulate | aiProcess_GenSmoothNormals |
                                           aiProcess_ImproveCacheLocality;
@@ -40,10 +88,15 @@ namespace gce
         LoadMaterials(path, scene);
         LoadTextures();
 
-        auto& activeScene = m_SceneService.GetActiveScene();
-        auto& registry = activeScene.GetRegistry();
+        if (mode == AssetLoadMode::ResourcesAndEntities)
+        {
+            auto& activeScene = m_SceneService.GetActiveScene();
+            auto& registry = activeScene.GetRegistry();
 
-        return ProcessNode(path, activeScene, registry, scene, scene->mRootNode, entt::null);
+            return ProcessNode(path, activeScene, registry, scene, scene->mRootNode, entt::null);
+        }
+
+        return entt::null;
     }
 
     void AssetImporterService::LoadMeshes(const std::filesystem::path& path, const aiScene* scene)
@@ -199,11 +252,18 @@ namespace gce
         for (auto& texturePath : m_TexturePaths)
         {
             auto relativePath = m_PathService.GetPathRelativeToProjectDirectory(texturePath);
+            auto relativePathString = relativePath.value().string();
+
+            if (m_ResourceManagerService.HasGpuImage(relativePathString))
+            {
+                m_LoggerService.Warning("Gpu image '{}' already exist.", relativePathString);
+                continue;
+            }
 
             Resource<CpuImage> cpuImage(relativePath.value());
             cpuImage->LoadFromDisk(texturePath, true, 4);
 
-            auto& gpuImage = m_ResourceManagerService.CreateGpuImage(relativePath.value().string(), cpuImage, true);
+            auto& gpuImage = m_ResourceManagerService.CreateGpuImage(relativePathString, cpuImage, true);
             m_GraphicsService.UpdateImageBindlessDescriptorSet(gpuImage.Get());
         }
     }
@@ -215,6 +275,8 @@ namespace gce
                                                    const aiNode* node,
                                                    entt::entity parent)
     {
+        auto sourcePath = m_PathService.GetPathRelativeToProjectDirectory(path);
+
         std::string entityName = node->mName.C_Str();
         if (parent == entt::null)
         {
@@ -246,7 +308,8 @@ namespace gce
         {
             const aiMesh* mesh = scene->mMeshes[node->mMeshes[i]];
             auto& meshComponent = registry.get<MeshComponent>(entity);
-            meshComponent.m_Names[i] = GenerateResourceNameForMesh(path, mesh, node->mMeshes[i]);
+            meshComponent.m_Meshes[i].m_Name = GenerateResourceNameForMesh(path, mesh, node->mMeshes[i]);
+            meshComponent.m_Meshes[i].m_Source = sourcePath;
 
             const aiMaterial* material = scene->mMaterials[mesh->mMaterialIndex];
             auto& materialComponent = registry.get<MaterialComponent>(entity);
@@ -254,12 +317,14 @@ namespace gce
 
             if (material->GetName().length <= 0u)
             {
-                materialComponent.m_Names[i] = "Engine_DefaultMaterial";
+                materialComponent.m_Materials[i].m_Name = "Engine_DefaultMaterial";
+                materialComponent.m_Materials[i].m_Source = sourcePath;
                 rendererComponent.m_ShadingModels[i] = ShadingModel::UnlitTextured;
             }
             else
             {
-                materialComponent.m_Names[i] = GenerateResourceNameForMaterial(path, material, mesh->mMaterialIndex);
+                materialComponent.m_Materials[i].m_Name = GenerateResourceNameForMaterial(path, material, mesh->mMaterialIndex);
+                materialComponent.m_Materials[i].m_Source = sourcePath;
                 rendererComponent.m_ShadingModels[i] = m_ShadingModels[mesh->mMaterialIndex];
             }
         }

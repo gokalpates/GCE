@@ -13,8 +13,7 @@ namespace gce
     HierarchyPanel::HierarchyPanel(Services& services)
         : m_SceneService(services.GetSceneService()),
           m_DebugDrawService(services.GetDebugDrawService()),
-          m_DeletedEntity(entt::null),
-          m_IsRenamingEntity(false)
+          m_DeletedEntity(entt::null)
     {
     }
 
@@ -36,9 +35,6 @@ namespace gce
             auto view = registry.view<HierarchyComponent>();
 
             RenderWindowContextMenu(activeScene, registry);
-
-            ImGui::Text("Scene: %s", activeScene.GetName().c_str());
-            ImGui::Separator();
 
             if (view.empty())
             {
@@ -120,6 +116,8 @@ namespace gce
                                                  entt::entity entity,
                                                  bool isCurrentEntitySelected)
     {
+        bool isRenamingEntity = false;
+
         if (ImGui::BeginPopupContextItem())
         {
             if (ImGui::Selectable("Add"))
@@ -131,7 +129,7 @@ namespace gce
             if (ImGui::Selectable("Rename"))
             {
                 m_RenamingBuffer = registry.get<IdentifierComponent>(entity).m_Name;
-                m_IsRenamingEntity = true;
+                isRenamingEntity = true;
             }
 
             if (ImGui::Selectable("Destroy"))
@@ -150,13 +148,13 @@ namespace gce
             ImGui::EndPopup();
         }
 
-        if (isCurrentEntitySelected && m_IsRenamingEntity)
+        if (isCurrentEntitySelected && isRenamingEntity)
         {
-            ImGui::OpenPopup("RenamePopup");
-            m_IsRenamingEntity = false;
+            ImGui::OpenPopup("EntityRenamePopup");
+            isRenamingEntity = false;
         }
 
-        if (ImGui::BeginPopup("RenamePopup"))
+        if (ImGui::BeginPopup("EntityRenamePopup"))
         {
             ImGui::SetKeyboardFocusHere();
 
@@ -219,4 +217,5 @@ namespace gce
             ImGui::EndPopup();
         }
     }
+
 }  // namespace gce

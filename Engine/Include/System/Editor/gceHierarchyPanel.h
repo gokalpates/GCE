@@ -28,7 +28,6 @@ namespace gce
             DebugDrawService& m_DebugDrawService;
 
             entt::entity m_DeletedEntity;
-            bool m_IsRenamingEntity;
             std::string m_RenamingBuffer;
     };
 }  // namespace gce

@@ -30,6 +30,7 @@ namespace gce
             InputService& m_InputService;
             GUIService& m_GUIService;
             DebugDrawService& m_DebugDrawService;
+            SceneService& m_SceneService;
 
             std::unique_ptr<IRenderer> m_Renderer;
             std::vector<std::unique_ptr<ISystem>> m_Systems;

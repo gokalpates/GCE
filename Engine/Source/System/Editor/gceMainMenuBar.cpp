@@ -9,9 +9,11 @@ namespace gce
 {
     MainMenuBar::MainMenuBar(Services& services)
         : m_DialogService(services.GetDialogService()),
-          m_ResourceManagerService(services.GetResourceManagerService()),
           m_AssetImporterService(services.GetAssetImporterService()),
-          m_PathService(services.GetPathService())
+          m_PathService(services.GetPathService()),
+          m_SceneService(services.GetSceneService()),
+          m_DebugDrawService(services.GetDebugDrawService()),
+          m_CreatedSceneIndex(0u)
     {
     }
 
@@ -29,16 +31,24 @@ namespace gce
         {
             if (ImGui::BeginMenu("File"))
             {
+                if (ImGui::MenuItem("New"))
+                {
+                    NewScene();
+                }
+
                 if (ImGui::MenuItem("Open"))
                 {
+                    OpenScene();
                 }
 
                 if (ImGui::MenuItem("Save"))
                 {
+                    SaveScene();
                 }
 
-                if (ImGui::MenuItem("Save as"))
+                if (ImGui::MenuItem("Save As"))
                 {
+                    SaveAsScene();
                 }
 
                 ImGui::EndMenu();
@@ -54,11 +64,8 @@ namespace gce
                 ImGui::EndMenu();
             }
 
-            auto projectDirectory = m_PathService.GetProjectDirectory().string();
-            auto textSize = ImGui::CalcTextSize(projectDirectory.c_str()).x + 10.f;
-
-            ImGui::SetNextItemWidth(textSize);
-            gui::utils::InputText("", projectDirectory, ImGuiInputTextFlags_ReadOnly);
+            DrawProjectDirectoryTextBox();
+            DrawSceneComboBox();
 
             ImGui::EndMainMenuBar();
         }
@@ -66,6 +73,73 @@ namespace gce
 
     void MainMenuBar::Shutdown()
     {
+    }
+
+    void MainMenuBar::NewScene()
+    {
+        auto newSceneID = "New Scene " + std::to_string(m_CreatedSceneIndex);
+
+        m_SceneService.CreateScene(newSceneID);
+        m_SceneService.ScheduleSceneSwitch(newSceneID);
+    }
+
+    void MainMenuBar::OpenScene()
+    {
+        auto projectDirectory = m_PathService.GetProjectDirectory().string();
+
+        auto openFile = m_DialogService.OpenFile("Open scene", projectDirectory);
+        if (!openFile)
+        {
+            return;
+        }
+
+        auto loadingPath = openFile.value();
+        if (!m_PathService.IsInsideProjectDirectory(loadingPath))
+        {
+            m_DialogService.Message("GCE", "Selected path is not under project path.");
+            return;
+        }
+
+        m_SceneService.LoadScene(loadingPath);
+
+        auto id = m_PathService.GetPathRelativeToProjectDirectory(loadingPath).value().string();
+
+        m_SceneService.ScheduleSceneSwitch(id);
+    }
+
+    void MainMenuBar::SaveScene()
+    {
+        const auto& activeSceneID = m_SceneService.GetActiveSceneID();
+        const auto& activeScene = m_SceneService.GetScene(activeSceneID);
+
+        if (!activeScene.IsExternal())
+        {
+            SaveAsScene();
+        }
+        else
+        {
+            m_SceneService.SaveScene(activeSceneID, m_PathService.Resolve(activeScene.GetSource().value()));
+        }
+    }
+
+    void MainMenuBar::SaveAsScene()
+    {
+        auto projectDirectory = m_PathService.GetProjectDirectory().string();
+
+        auto saveFile = m_DialogService.SaveFile("Save scene", projectDirectory);
+        if (!saveFile)
+        {
+            return;
+        }
+
+        auto savingPath = saveFile.value();
+        if (!m_PathService.IsInsideProjectDirectory(savingPath))
+        {
+            m_DialogService.Message("GCE", "Selected path is not under project path.");
+            return;
+        }
+
+        m_SceneService.SaveScene(m_SceneService.GetActiveSceneID(), savingPath);
     }
 
     void MainMenuBar::ImportModel()
@@ -85,11 +159,106 @@ namespace gce
             return;
         }
 
-        auto entity = m_AssetImporterService.LoadModelFromFile(loadingPath);
+        auto entity = m_AssetImporterService.LoadModelFromFile(loadingPath, AssetLoadMode::ResourcesAndEntities);
         if (entity == entt::null)
         {
-            m_DialogService.Message("GCE", "Could not load given model.");
+            m_DialogService.Message("GCE", "Could not import given model.");
             return;
         }
     }
+
+    void MainMenuBar::DrawProjectDirectoryTextBox()
+    {
+        auto projectDirectory = m_PathService.GetProjectDirectory().string();
+        auto textSize = ImGui::CalcTextSize(projectDirectory.c_str()).x + 10.f;
+
+        ImGui::PushID("ProjectDirectory");
+        ImGui::SetNextItemWidth(textSize);
+
+        gui::utils::InputText("", projectDirectory, ImGuiInputTextFlags_ReadOnly);
+
+        ImGui::PopID();
+    }
+
+    void MainMenuBar::DrawSceneComboBox()
+    {
+        bool isRenamingScene = false;
+
+        std::vector<std::string> sceneIDs;
+        m_SceneService.GetSceneIDs(sceneIDs);
+
+        auto& activeScene = m_SceneService.GetActiveScene();
+        auto activeSceneName = activeScene.GetName();
+        auto textSize = ImGui::CalcTextSize(activeSceneName.c_str()).x + 40.f;
+
+        ImGui::PushID("SceneComboBox");
+
+        ImGui::SetNextItemWidth(textSize);
+        if (ImGui::BeginCombo("", activeSceneName.c_str()))
+        {
+            for (auto& sceneID : sceneIDs)
+            {
+                auto& scene = m_SceneService.GetScene(sceneID);
+
+                ImGui::PushID(sceneID.c_str());
+                if (ImGui::Selectable(scene->GetName().c_str()))
+                {
+                    m_SceneService.ScheduleSceneSwitch(sceneID);
+                }
+                ImGui::PopID();
+
+                if (ImGui::BeginPopupContextItem())
+                {
+                    if (ImGui::Selectable("Rename"))
+                    {
+                        isRenamingScene = true;
+                    }
+
+                    if (ImGui::Selectable("Delete"))
+                    {
+                        m_SceneService.DestroyScene(sceneID);
+                    }
+
+                    ImGui::EndPopup();
+                }
+            }
+
+            ImGui::EndCombo();
+        }
+
+        if (isRenamingScene)
+        {
+            ImGui::OpenPopup("RenameScenePopup");
+            isRenamingScene = false;
+        }
+
+        if (ImGui::BeginPopup("RenameScenePopup"))
+        {
+            ImGui::SetKeyboardFocusHere();
+
+            ImGui::PushID("Rename");
+            gui::utils::InputText("", m_RenamingBuffer);
+            ImGui::PopID();
+
+            if (ImGui::IsItemActivated())
+            {
+                m_DebugDrawService.SetInputEnabled(false);
+            }
+            if (ImGui::IsItemDeactivated())
+            {
+                m_DebugDrawService.SetInputEnabled(true);
+            }
+
+            if (ImGui::IsItemDeactivatedAfterEdit())
+            {
+                activeScene.SetName(m_RenamingBuffer);
+                ImGui::CloseCurrentPopup();
+            }
+
+            ImGui::EndPopup();
+        }
+
+        ImGui::PopID();
+    }
+
 }  // namespace gce
