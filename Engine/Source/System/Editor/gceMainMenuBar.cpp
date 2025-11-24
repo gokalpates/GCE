@@ -11,7 +11,10 @@ namespace gce
         : m_DialogService(services.GetDialogService()),
           m_AssetImporterService(services.GetAssetImporterService()),
           m_PathService(services.GetPathService()),
-          m_SceneService(services.GetSceneService())
+          m_SceneService(services.GetSceneService()),
+          m_DebugDrawService(services.GetDebugDrawService()),
+          m_IsRenamingScene(false),
+          m_ClientSceneIndex(0u)
     {
     }
 
@@ -29,6 +32,11 @@ namespace gce
         {
             if (ImGui::BeginMenu("File"))
             {
+                if (ImGui::MenuItem("New"))
+                {
+                    NewScene();
+                }
+
                 if (ImGui::MenuItem("Open"))
                 {
                     OpenScene();
@@ -77,10 +85,22 @@ namespace gce
 
             ImGui::EndMainMenuBar();
         }
+
+        RenderSceneRenamingContextMenu();
     }
 
     void MainMenuBar::Shutdown()
     {
+    }
+
+    void MainMenuBar::NewScene()
+    {
+        auto newSceneID = "Client_Scene" + std::to_string(m_ClientSceneIndex);
+        m_ClientSceneIndex += 1u;
+        m_IsRenamingScene = true;
+
+        m_SceneService.CreateScene(newSceneID);
+        m_SceneService.ScheduleSceneSwitch(newSceneID);
     }
 
     void MainMenuBar::OpenScene()
@@ -184,6 +204,41 @@ namespace gce
                     m_SceneService.ScheduleSceneSwitch(sceneID);
                 }
                 ImGui::PopID();
+            }
+
+            ImGui::EndPopup();
+        }
+    }
+
+    void MainMenuBar::RenderSceneRenamingContextMenu()
+    {
+        if (m_IsRenamingScene)
+        {
+            ImGui::OpenPopup("SceneRenamePopup");
+            m_IsRenamingScene = false;
+        }
+
+        if (ImGui::BeginPopup("SceneRenamePopup"))
+        {
+            ImGui::SetKeyboardFocusHere();
+
+            ImGui::PushID("Rename");
+            gui::utils::InputText("", m_RenamingBuffer);
+            ImGui::PopID();
+
+            if (ImGui::IsItemActivated())
+            {
+                m_DebugDrawService.SetInputEnabled(false);
+            }
+            if (ImGui::IsItemDeactivated())
+            {
+                m_DebugDrawService.SetInputEnabled(true);
+            }
+
+            if (ImGui::IsItemDeactivatedAfterEdit())
+            {
+                m_SceneService.GetActiveScene().SetName(m_RenamingBuffer);
+                ImGui::CloseCurrentPopup();
             }
 
             ImGui::EndPopup();
