@@ -19,12 +19,11 @@ namespace gce
             SceneService(PathService& pathService, LoggerService& loggerService);
 
             void Initialize();
-            void Update();
             void Shutdown();
 
-            void AddSceneChangeListener(const std::function<void()>& onSceneChange);
-            void SetSceneSerializer(const SceneSerializer& serializer);
+            bool ProcessSceneChanges();
 
+            void SetSceneSerializer(const SceneSerializer& serializer);
             Resource<Scene>& LoadScene(const std::filesystem::path& path);
             bool SaveScene(const std::string& id, const std::filesystem::path& path);
 
@@ -52,6 +51,5 @@ namespace gce
             std::optional<std::string> m_PendingSceneID;
 
             std::unordered_map<std::string, Resource<Scene>> m_Scenes;
-            std::vector<std::function<void()>> m_Listeners;
     };
 }  // namespace gce

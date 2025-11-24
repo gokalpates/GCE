@@ -33,7 +33,6 @@ namespace gce
         m_ShaderService.Initialize();
         m_GUIService.Initialize();
         m_SceneService.Initialize();
-        m_AssetImporterService.Initialize();
     }
 
     void Services::Shutdown()

@@ -23,6 +23,7 @@ namespace gce
           m_GUIService(services.GetGUIService()),
           m_DebugDrawService(services.GetDebugDrawService()),
           m_SceneService(services.GetSceneService()),
+          m_AssetImporterService(services.GetAssetImporterService()),
           m_Renderer(std::make_unique<NullRenderer>())
     {
         AddSystem(std::make_unique<DefaultResource>(services));
@@ -32,7 +33,7 @@ namespace gce
         AddSystem(std::make_unique<ComponentInspectorPanel>(services));
         AddSystem(std::make_unique<EditorGizmo>(services));
         AddSystem(std::make_unique<StatisticsPanel>(services));
-        //AddSystem(std::make_unique<DemoWindow>());
+        // AddSystem(std::make_unique<DemoWindow>());
         AddSystem(std::make_unique<Transform>(services));
     }
 
@@ -64,7 +65,10 @@ namespace gce
             m_GUIService.BeginFrame();
             m_DebugDrawService.BeginFrame();
 
-            m_SceneService.Update();
+            if (m_SceneService.ProcessSceneChanges())
+            {
+                m_AssetImporterService.LoadSceneResources();
+            }
 
             for (auto& system : m_Systems)
             {

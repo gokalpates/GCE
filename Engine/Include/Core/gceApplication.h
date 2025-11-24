@@ -31,6 +31,7 @@ namespace gce
             GUIService& m_GUIService;
             DebugDrawService& m_DebugDrawService;
             SceneService& m_SceneService;
+            AssetImporterService& m_AssetImporterService;
 
             std::unique_ptr<IRenderer> m_Renderer;
             std::vector<std::unique_ptr<ISystem>> m_Systems;
