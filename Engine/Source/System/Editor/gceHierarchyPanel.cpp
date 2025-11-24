@@ -13,9 +13,7 @@ namespace gce
     HierarchyPanel::HierarchyPanel(Services& services)
         : m_SceneService(services.GetSceneService()),
           m_DebugDrawService(services.GetDebugDrawService()),
-          m_DeletedEntity(entt::null),
-          m_IsRenamingEntity(false),
-          m_IsRenamingScene(false)
+          m_DeletedEntity(entt::null)
     {
     }
 
@@ -124,6 +122,8 @@ namespace gce
                                                  entt::entity entity,
                                                  bool isCurrentEntitySelected)
     {
+        bool isRenamingEntity = false;
+
         if (ImGui::BeginPopupContextItem())
         {
             if (ImGui::Selectable("Add"))
@@ -135,7 +135,7 @@ namespace gce
             if (ImGui::Selectable("Rename"))
             {
                 m_RenamingBuffer = registry.get<IdentifierComponent>(entity).m_Name;
-                m_IsRenamingEntity = true;
+                isRenamingEntity = true;
             }
 
             if (ImGui::Selectable("Destroy"))
@@ -154,10 +154,10 @@ namespace gce
             ImGui::EndPopup();
         }
 
-        if (isCurrentEntitySelected && m_IsRenamingEntity)
+        if (isCurrentEntitySelected && isRenamingEntity)
         {
             ImGui::OpenPopup("EntityRenamePopup");
-            m_IsRenamingEntity = false;
+            isRenamingEntity = false;
         }
 
         if (ImGui::BeginPopup("EntityRenamePopup"))
@@ -226,21 +226,23 @@ namespace gce
 
     void HierarchyPanel::RenderSceneContextMenu()
     {
+        bool isRenamingScene = false;
+
         if (ImGui::BeginPopupContextItem("SceneContextMenu"))
         {
             if (ImGui::Selectable("Rename"))
             {
                 m_RenamingBuffer.clear();
-                m_IsRenamingScene = true;
+                isRenamingScene = true;
             }
 
             ImGui::EndPopup();
         }
 
-        if (m_IsRenamingScene)
+        if (isRenamingScene)
         {
             ImGui::OpenPopup("SceneRenamePopup");
-            m_IsRenamingScene = false;
+            isRenamingScene = false;
         }
 
         if (ImGui::BeginPopup("SceneRenamePopup"))
