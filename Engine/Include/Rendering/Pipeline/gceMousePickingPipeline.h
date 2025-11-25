@@ -7,22 +7,16 @@ namespace gce
     class MousePickingPipeline
     {
         public:
-            MousePickingPipeline(Services& services, uint32_t framesInFlightCount);
+            MousePickingPipeline(Services& services);
 
             void Initialize();
-            void Draw(const VkCommandBuffer& commandBuffer, uint32_t currentFrame);
             void Shutdown();
+            
+            void Draw(const VkCommandBuffer& commandBuffer, uint32_t currentFrame);
 
         private:
-            void CheckFormatSupport();
-
             GraphicsService& m_GraphicsService;
             ShaderService& m_ShaderService;
             LoggerService& m_LoggerService;
-
-            const uint32_t m_FramesInFlightCount;
-
-            NGpuImage m_MousePickingPassIDAttachments;
-            NGpuImage m_MousePickingPassDepthAttachments;
     };
 }  // namespace gce
