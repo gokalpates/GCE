@@ -4,24 +4,25 @@
 
 namespace gce
 {
-    MousePickingPipeline::MousePickingPipeline(Services& services)
+    MousePickingPipeline::MousePickingPipeline(Services& services, uint32_t framesInFlightCount)
         : m_GraphicsService(services.GetGraphicsService()),
           m_ShaderService(services.GetShaderService()),
-          m_LoggerService(services.GetLoggerService())
+          m_LoggerService(services.GetLoggerService()),
+          m_FramesInFlightCount(framesInFlightCount)
     {
     }
 
-    void MousePickingPipeline::Initialize(uint32_t framesInFlightCount)
+    void MousePickingPipeline::Initialize()
     {
         CheckFormatSupport();
 
         m_MousePickingPassIDAttachments = m_GraphicsService.CreateNGpuImage(
-            framesInFlightCount, 1u, 1u, VK_FORMAT_R32_UINT, 1u,
+            m_FramesInFlightCount, 1u, 1u, VK_FORMAT_R32_UINT, 1u,
             VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT, VK_IMAGE_ASPECT_COLOR_BIT,
             "Image_MousePickingPassIDAttachment", "ImageView_MousePickingPassIDAttachment");
 
         m_MousePickingPassDepthAttachments = m_GraphicsService.CreateNGpuImage(
-            framesInFlightCount, 1u, 1u, VK_FORMAT_D32_SFLOAT, 1U, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
+            m_FramesInFlightCount, 1u, 1u, VK_FORMAT_D32_SFLOAT, 1U, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
             VK_IMAGE_ASPECT_DEPTH_BIT, "Image_MousePickingPassDepthAttachment", "ImageView_MousePickingPassDepthAttachment");
     }
 

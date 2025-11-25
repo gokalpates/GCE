@@ -21,6 +21,7 @@ namespace gce
           m_IsFrameDoneFences({}),
           m_IsImageAcquiredSemaphores({}),
           m_IsRenderingDoneSemaphores({}),
+          m_MousePickingPipeline(services, m_FramesInFlightCount),
           m_UnlitTexturedPipeline(services, m_FramesInFlightCount),
           m_UnlitColoredPipeline(services, m_FramesInFlightCount)
 
@@ -35,7 +36,7 @@ namespace gce
         CreateFramePrimitives();
         CreateFrameSynchronizationPrimitives();
 
-        m_MousePickingPipeline.Initialize(m_FramesInFlightCount);
+        m_MousePickingPipeline.Initialize();
 
         CreateForwardPassColorAttachments();
         CreateForwardPassDepthAttachments();
