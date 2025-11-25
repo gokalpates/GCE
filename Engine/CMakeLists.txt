@@ -92,11 +92,13 @@
  "Include/Rendering/gceRenderingUtilities.h"
  "Include/Rendering/Pipeline/gceUnlitTexturedPipeline.h"
  "Include/Rendering/Pipeline/gceUnlitColoredPipeline.h"
+ "Include/Rendering/Pipeline/gceMousePickingPipeline.h"
 
  "Source/Rendering/gceNullRenderer.cpp"
  "Source/Rendering/gceDefaultRenderer.cpp"
  "Source/Rendering/Pipeline/gceUnlitTexturedPipeline.cpp"
  "Source/Rendering/Pipeline/gceUnlitColoredPipeline.cpp"
+ "Source/Rendering/Pipeline/gceMousePickingPipeline.cpp"
 
  # Scene
  "Include/Scene/gceScene.h"
