@@ -620,7 +620,7 @@ namespace gce
 
     void GraphicsService::ExecuteQueuedDeletionOperations()
     {
-        if (!m_DeletionQueue.IsDelayAmountExplicitlySet())
+        if (!m_DeletionQueue.IsDeletionDelayAmountExplicitlySet())
         {
             m_LoggerService.Warning(
                 "Deletion queue's delay frame amount is not set explicitly, which may lead to undefined behavior or GPU "
@@ -630,9 +630,9 @@ namespace gce
         m_DeletionQueue.ExecuteQueuedDeletionOperations();
     }
 
-    void GraphicsService::SetDelayAmountInFrames(uint32_t delayAmountInFrames)
+    void GraphicsService::SetDeletionDelayAmountInFrames(uint32_t delayAmountInFrames)
     {
-        m_DeletionQueue.SetDelayAmountInFrames(delayAmountInFrames);
+        m_DeletionQueue.SetDeletionDelayAmountInFrames(delayAmountInFrames);
     }
 
     void GraphicsService::QueueBufferDeletion(GpuBuffer& gpuBuffer)

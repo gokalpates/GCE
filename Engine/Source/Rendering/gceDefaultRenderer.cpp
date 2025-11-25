@@ -30,7 +30,7 @@ namespace gce
 
     void DefaultRenderer::Initialize()
     {
-        m_GraphicsService.SetDelayAmountInFrames(2u * m_FramesInFlightCount);
+        m_GraphicsService.SetDeletionDelayAmountInFrames(2u * m_FramesInFlightCount);
 
         CreateRenderingPrimitives();
 

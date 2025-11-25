@@ -62,12 +62,12 @@ namespace gce
         nGpuImage.Clear();
     }
 
-    bool GpuDeletionQueue::IsDelayAmountExplicitlySet() const
+    bool GpuDeletionQueue::IsDeletionDelayAmountExplicitlySet() const
     {
         return m_IsDelayAmountExplicitlySet;
     }
 
-    void GpuDeletionQueue::SetDelayAmountInFrames(uint32_t delayAmountInFrames)
+    void GpuDeletionQueue::SetDeletionDelayAmountInFrames(uint32_t delayAmountInFrames)
     {
         m_DelayAmountInFrames = delayAmountInFrames;
         m_IsDelayAmountExplicitlySet = true;

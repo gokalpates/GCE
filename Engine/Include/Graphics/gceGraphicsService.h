@@ -117,7 +117,7 @@ namespace gce
 
             // Deletion queue related methods.
             void ExecuteQueuedDeletionOperations();
-            void SetDelayAmountInFrames(uint32_t delayAmountInFrames);
+            void SetDeletionDelayAmountInFrames(uint32_t delayAmountInFrames);
             void QueueBufferDeletion(GpuBuffer& gpuBuffer);
             void QueueNBufferDeletion(NGpuBuffer& nGpuBuffer);
             void QueueImageDeletion(GpuImage& gpuImage);
