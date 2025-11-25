@@ -35,6 +35,8 @@ namespace gce
         CreateFramePrimitives();
         CreateFrameSynchronizationPrimitives();
 
+        m_MousePickingPipeline.Initialize(m_FramesInFlightCount);
+
         CreateForwardPassColorAttachments();
         CreateForwardPassDepthAttachments();
 
@@ -109,6 +111,8 @@ namespace gce
 
         DestroyForwardPassDepthAttachments();
         DestroyForwardPassColorAttachments();
+
+        m_MousePickingPipeline.Shutdown();
 
         DestroyFrameSynchronizationPrimitives();
         DestroyFramePrimitives();
@@ -240,7 +244,9 @@ namespace gce
         {
             m_GraphicsService.BeginCommandLabel(commandBuffer, "Mouse Picking Pass", glm::vec4(1.f, 0.5f, 1.f, 1.f));
 
-
+            {
+                m_MousePickingPipeline.Draw(commandBuffer, m_CurrentFrame);
+            }
 
             m_GraphicsService.EndCommandLabel(commandBuffer);
         }

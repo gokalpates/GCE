@@ -4,6 +4,7 @@
 #include "Rendering/gceIRenderer.h"
 #include "Rendering/Pipeline/gceUnlitTexturedPipeline.h"
 #include "Rendering/Pipeline/gceUnlitColoredPipeline.h"
+#include "Rendering/Pipeline/gceMousePickingPipeline.h"
 
 namespace gce
 {
@@ -67,6 +68,7 @@ namespace gce
             NGpuImage m_ForwardPassColorAttachments;
             NGpuImage m_ForwardPassDepthAttachments;
 
+            MousePickingPipeline m_MousePickingPipeline;
             UnlitTexturedPipeline m_UnlitTexturedPipeline;
             UnlitColoredPipeline m_UnlitColoredPipeline;
     };
