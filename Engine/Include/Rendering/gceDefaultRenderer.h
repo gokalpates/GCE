@@ -29,10 +29,17 @@ namespace gce
 
             void RecreateSwapchain();
 
+            // Command buffer recoding methods.
             void RecordCommandBuffer();
+
+            void BarrierBeforeMousePickingPass();
+            void BeginMousePickingPass();
+            void EndMousePickingPass();
+
             void BarrierBeforeForwardPass();
             void BeginForwardPass();
             void EndForwardPass();
+
             void BarrierBeforeSwapchainCopyPass();
             void BarrierAfterSwapchainCopyPass();
 

@@ -234,31 +234,21 @@ namespace gce
         commandBufferBeginInfo.pNext = nullptr;
         commandBufferBeginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
         commandBufferBeginInfo.pInheritanceInfo = nullptr;
+
         vkBeginCommandBuffer(commandBuffer, &commandBufferBeginInfo);
-
-        // Set viewport.
-        VkViewport viewport = {};
-        viewport.x = 0.f;
-        viewport.y = static_cast<float>(extent.height);
-        viewport.width = static_cast<float>(extent.width);
-        viewport.height = -static_cast<float>(extent.height);
-        viewport.minDepth = 0.f;
-        viewport.maxDepth = 1.f;
-        vkCmdSetViewportWithCount(commandBuffer, 1u, &viewport);
-
-        // Set scissor.
-        VkRect2D scissor = {};
-        scissor.offset = {0, 0};
-        scissor.extent = extent;
-        vkCmdSetScissorWithCount(commandBuffer, 1u, &scissor);
 
         // Mouse picking pass.
         {
             m_GraphicsService.BeginCommandLabel(commandBuffer, "Mouse Picking Pass", glm::vec4(1.f, 0.5f, 1.f, 1.f));
 
+            BarrierBeforeMousePickingPass();
+            BeginMousePickingPass();
+
             {
                 m_MousePickingPipeline.Draw(commandBuffer, m_CurrentFrame);
             }
+
+            EndMousePickingPass();
 
             m_GraphicsService.EndCommandLabel(commandBuffer);
         }
@@ -317,6 +307,84 @@ namespace gce
         vkEndCommandBuffer(commandBuffer);
     }
 
+    void DefaultRenderer::BarrierBeforeMousePickingPass()
+    {
+        m_GraphicsService.InsertImageMemoryBarrier(
+            m_MainCommandBuffers[m_CurrentFrame], m_MousePickingPassIDAttachments[m_CurrentFrame].m_Image,
+            VK_IMAGE_ASPECT_COLOR_BIT, 0u, 1u, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
+            VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, 0u, VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT);
+
+        m_GraphicsService.InsertImageMemoryBarrier(
+            m_MainCommandBuffers[m_CurrentFrame], m_MousePickingPassDepthAttachments[m_CurrentFrame].m_Image,
+            VK_IMAGE_ASPECT_DEPTH_BIT, 0u, 1u, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT,
+            VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL, 0u,
+            VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT);
+    }
+
+    void DefaultRenderer::BeginMousePickingPass()
+    {
+        auto& commandBuffer = m_MainCommandBuffers[m_CurrentFrame];
+
+        VkRenderingAttachmentInfo colorAttachment = {};
+        colorAttachment.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
+        colorAttachment.pNext = nullptr;
+        colorAttachment.imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+        colorAttachment.imageView = m_MousePickingPassIDAttachments[m_CurrentFrame].m_FullImageView;
+        colorAttachment.resolveMode = VK_RESOLVE_MODE_NONE;
+        colorAttachment.resolveImageLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+        colorAttachment.resolveImageView = nullptr;
+        colorAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+        colorAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+        colorAttachment.clearValue.color.uint32[0] = entt::null;
+
+        VkRenderingAttachmentInfo depthAttachment = {};
+        depthAttachment.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
+        depthAttachment.pNext = nullptr;
+        depthAttachment.imageLayout = VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL;
+        depthAttachment.imageView = m_MousePickingPassDepthAttachments[m_CurrentFrame].m_FullImageView;
+        depthAttachment.resolveMode = VK_RESOLVE_MODE_NONE;
+        depthAttachment.resolveImageLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+        depthAttachment.resolveImageView = nullptr;
+        depthAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+        depthAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+        depthAttachment.clearValue.depthStencil = {1.f, 0u};
+
+        VkRenderingInfo renderingInfo = {};
+        renderingInfo.sType = VK_STRUCTURE_TYPE_RENDERING_INFO;
+        renderingInfo.pNext = nullptr;
+        renderingInfo.flags = 0u;
+        renderingInfo.layerCount = 1u;
+        renderingInfo.colorAttachmentCount = 1u;
+        renderingInfo.pColorAttachments = &colorAttachment;
+        renderingInfo.pDepthAttachment = &depthAttachment;
+        renderingInfo.pStencilAttachment = nullptr;
+        renderingInfo.renderArea.offset = {0, 0};
+        renderingInfo.renderArea.extent = {1, 1};
+
+        vkCmdBeginRendering(commandBuffer, &renderingInfo);
+
+        VkViewport viewport = {};
+        viewport.x = 0.f;
+        viewport.y = 1.f;
+        viewport.width = 1.f;
+        viewport.height = -1.f;
+        viewport.minDepth = 0.f;
+        viewport.maxDepth = 1.f;
+
+        vkCmdSetViewportWithCount(commandBuffer, 1u, &viewport);
+
+        VkRect2D scissor = {};
+        scissor.offset = {0, 0};
+        scissor.extent = {1, 1};
+
+        vkCmdSetScissorWithCount(commandBuffer, 1u, &scissor);
+    }
+
+    void DefaultRenderer::EndMousePickingPass()
+    {
+        vkCmdEndRendering(m_MainCommandBuffers[m_CurrentFrame]);
+    }
+
     void DefaultRenderer::BarrierBeforeForwardPass()
     {
         m_GraphicsService.InsertImageMemoryBarrier(
@@ -333,6 +401,9 @@ namespace gce
 
     void DefaultRenderer::BeginForwardPass()
     {
+        auto& commandBuffer = m_MainCommandBuffers[m_CurrentFrame];
+        auto extent = m_GraphicsService.GetSwapchainExtent();
+
         VkRenderingAttachmentInfo colorAttachment = {};
         colorAttachment.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
         colorAttachment.pNext = nullptr;
@@ -357,8 +428,6 @@ namespace gce
         depthAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
         depthAttachment.clearValue.depthStencil = {1.f, 0u};
 
-        auto extent = m_GraphicsService.GetSwapchainExtent();
-
         VkRenderingInfo renderingInfo = {};
         renderingInfo.sType = VK_STRUCTURE_TYPE_RENDERING_INFO;
         renderingInfo.pNext = nullptr;
@@ -371,7 +440,23 @@ namespace gce
         renderingInfo.renderArea.offset = {0, 0};
         renderingInfo.renderArea.extent = extent;
 
-        vkCmdBeginRendering(m_MainCommandBuffers[m_CurrentFrame], &renderingInfo);
+        vkCmdBeginRendering(commandBuffer, &renderingInfo);
+
+        VkViewport viewport = {};
+        viewport.x = 0.f;
+        viewport.y = static_cast<float>(extent.height);
+        viewport.width = static_cast<float>(extent.width);
+        viewport.height = -static_cast<float>(extent.height);
+        viewport.minDepth = 0.f;
+        viewport.maxDepth = 1.f;
+
+        vkCmdSetViewportWithCount(commandBuffer, 1u, &viewport);
+
+        VkRect2D scissor = {};
+        scissor.offset = {0, 0};
+        scissor.extent = extent;
+
+        vkCmdSetScissorWithCount(commandBuffer, 1u, &scissor);
     }
 
     void DefaultRenderer::EndForwardPass()
