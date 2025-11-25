@@ -123,14 +123,14 @@ namespace gce
         if (!m_GraphicsService.IsFormatSupported(VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_TILING_OPTIMAL,
                                                  VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BIT))
         {
-            m_LoggerService.Error("Selected GPU does not support required color attachment format.");
+            m_LoggerService.Error("Selected GPU does not support required forward pass color attachment format.");
             GCE_THROW_EXCEPTION;
         }
 
         if (!m_GraphicsService.IsFormatSupported(VK_FORMAT_D32_SFLOAT, VK_IMAGE_TILING_OPTIMAL,
-                                                 VK_FORMAT_FEATURE_2_DEPTH_STENCIL_ATTACHMENT_BIT))
+                                                 VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT))
         {
-            m_LoggerService.Error("Selected GPU does not support required depth attachment format.");
+            m_LoggerService.Error("Selected GPU does not support required forward pass depth attachment format.");
             GCE_THROW_EXCEPTION;
         }
     }

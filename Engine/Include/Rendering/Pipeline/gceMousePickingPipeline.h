@@ -14,5 +14,13 @@ namespace gce
             void Shutdown();
 
         private:
+            void CheckFormatSupport();
+
+            GraphicsService& m_GraphicsService;
+            ShaderService& m_ShaderService;
+            LoggerService& m_LoggerService;
+
+            NGpuImage m_MousePickingPassIDAttachments;
+            NGpuImage m_MousePickingPassDepthAttachments;
     };
 }  // namespace gce
