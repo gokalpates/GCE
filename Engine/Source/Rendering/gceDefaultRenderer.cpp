@@ -236,6 +236,15 @@ namespace gce
 
         auto& commandBuffer = m_MainCommandBuffers[m_CurrentFrame];
 
+        // Mouse picking pass.
+        {
+            m_GraphicsService.BeginCommandLabel(commandBuffer, "Mouse Picking Pass", glm::vec4(1.f, 0.5f, 1.f, 1.f));
+
+
+
+            m_GraphicsService.EndCommandLabel(commandBuffer);
+        }
+
         // Forward pass.
         {
             m_GraphicsService.BeginCommandLabel(commandBuffer, "Forward Pass", glm::vec4(0.f, 1.f, 1.f, 1.f));
