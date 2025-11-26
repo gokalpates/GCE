@@ -37,7 +37,7 @@ namespace gce
         CreateMousePickingPassAttachments();
         CreateForwardPassAttachments();
 
-        m_MousePickingPipeline.Initialize();
+        m_MousePickingPipeline.Initialize(m_FramesInFlightCount);
         m_UnlitTexturedPipeline.Initialize(m_FramesInFlightCount);
         m_UnlitColoredPipeline.Initialize(m_FramesInFlightCount);
         m_DebugDrawService.Initialize(VK_FORMAT_R8G8B8A8_UNORM, VK_FORMAT_D32_SFLOAT, m_FramesInFlightCount);
@@ -185,7 +185,7 @@ namespace gce
 
     void DefaultRenderer::CreateMousePickingPassAttachments()
     {
-        if (!m_GraphicsService.IsFormatSupported(VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_TILING_OPTIMAL,
+        if (!m_GraphicsService.IsFormatSupported(VK_FORMAT_R32_UINT, VK_IMAGE_TILING_OPTIMAL,
                                                  VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BIT))
         {
             m_LoggerService.Error("Selected GPU does not support required mouse picking pass id attachment format.");
