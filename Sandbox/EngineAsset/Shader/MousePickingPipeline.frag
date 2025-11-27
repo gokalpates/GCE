@@ -7,9 +7,6 @@ layout(push_constant) uniform MousePickingPushConstant
     uint PickingUniformBufferIndex;
 } PushConstant;
 
-layout (location = 0) out uint identifier;
-
 void main()
 {
-    identifier = PushConstant.Identifier;
 }

@@ -185,24 +185,12 @@ namespace gce
 
     void DefaultRenderer::CreateMousePickingPassAttachments()
     {
-        if (!m_GraphicsService.IsFormatSupported(VK_FORMAT_R32_UINT, VK_IMAGE_TILING_OPTIMAL,
-                                                 VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BIT))
-        {
-            m_LoggerService.Error("Selected GPU does not support required mouse picking pass id attachment format.");
-            GCE_THROW_EXCEPTION;
-        }
-
         if (!m_GraphicsService.IsFormatSupported(VK_FORMAT_D32_SFLOAT, VK_IMAGE_TILING_OPTIMAL,
                                                  VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT))
         {
             m_LoggerService.Error("Selected GPU does not support required mouse picking pass depth attachment format.");
             GCE_THROW_EXCEPTION;
         }
-
-        m_MousePickingPassIDAttachments = m_GraphicsService.CreateNGpuImage(
-            m_FramesInFlightCount, 1u, 1u, VK_FORMAT_R32_UINT, 1u,
-            VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT, VK_IMAGE_ASPECT_COLOR_BIT,
-            "Image_MousePickingPassIDAttachment", "ImageView_MousePickingPassIDAttachment");
 
         m_MousePickingPassDepthAttachments = m_GraphicsService.CreateNGpuImage(
             m_FramesInFlightCount, 1u, 1u, VK_FORMAT_D32_SFLOAT, 1U, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
@@ -212,7 +200,6 @@ namespace gce
     void DefaultRenderer::DestroyMousePickingPassAttachments()
     {
         m_GraphicsService.QueueNImageDeletion(m_MousePickingPassDepthAttachments);
-        m_GraphicsService.QueueNImageDeletion(m_MousePickingPassIDAttachments);
     }
 
     void DefaultRenderer::RecreateSwapchain()
@@ -310,11 +297,6 @@ namespace gce
     void DefaultRenderer::BarrierBeforeMousePickingPass()
     {
         m_GraphicsService.InsertImageMemoryBarrier(
-            m_MainCommandBuffers[m_CurrentFrame], m_MousePickingPassIDAttachments[m_CurrentFrame].m_Image,
-            VK_IMAGE_ASPECT_COLOR_BIT, 0u, 1u, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
-            VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, 0u, VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT);
-
-        m_GraphicsService.InsertImageMemoryBarrier(
             m_MainCommandBuffers[m_CurrentFrame], m_MousePickingPassDepthAttachments[m_CurrentFrame].m_Image,
             VK_IMAGE_ASPECT_DEPTH_BIT, 0u, 1u, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT,
             VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL, 0u,
@@ -324,18 +306,6 @@ namespace gce
     void DefaultRenderer::BeginMousePickingPass()
     {
         auto& commandBuffer = m_MainCommandBuffers[m_CurrentFrame];
-
-        VkRenderingAttachmentInfo colorAttachment = {};
-        colorAttachment.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
-        colorAttachment.pNext = nullptr;
-        colorAttachment.imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
-        colorAttachment.imageView = m_MousePickingPassIDAttachments[m_CurrentFrame].m_FullImageView;
-        colorAttachment.resolveMode = VK_RESOLVE_MODE_NONE;
-        colorAttachment.resolveImageLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-        colorAttachment.resolveImageView = nullptr;
-        colorAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
-        colorAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
-        colorAttachment.clearValue.color.uint32[0] = entt::null;
 
         VkRenderingAttachmentInfo depthAttachment = {};
         depthAttachment.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
@@ -354,8 +324,8 @@ namespace gce
         renderingInfo.pNext = nullptr;
         renderingInfo.flags = 0u;
         renderingInfo.layerCount = 1u;
-        renderingInfo.colorAttachmentCount = 1u;
-        renderingInfo.pColorAttachments = &colorAttachment;
+        renderingInfo.colorAttachmentCount = 0u;
+        renderingInfo.pColorAttachments = nullptr;
         renderingInfo.pDepthAttachment = &depthAttachment;
         renderingInfo.pStencilAttachment = nullptr;
         renderingInfo.renderArea.offset = {0, 0};

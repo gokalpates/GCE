@@ -2,6 +2,8 @@
 
 #include "Core/gceException.h"
 #include "Graphics/gceGraphicsPipelineBuilder.h"
+#include "Scene/Component/gceTransformComponent.h"
+#include "Scene/Component/gceMeshComponent.h"
 
 namespace gce
 {
@@ -10,11 +12,17 @@ namespace gce
             glm::mat4 m_Pick;
     };
 
+    struct PickingResultStorageBuffer
+    {
+            uint32_t m_SelectedIdentifier;
+    };
+
     struct PushConstantData
     {
             glm::mat4 m_Model;
             uint32_t m_Identifier;
             uint32_t m_PickingUniformBufferIndex;
+            uint32_t m_PickingResultStorageBufferIndex;
     };
 
     MousePickingPipeline::MousePickingPipeline(Services& services)
@@ -23,6 +31,8 @@ namespace gce
           m_LoggerService(services.GetLoggerService()),
           m_PathService(services.GetPathService()),
           m_CameraService(services.GetCameraService()),
+          m_SceneService(services.GetSceneService()),
+          m_ResourceManagerService(services.GetResourceManagerService()),
           m_PipelineLayout(VK_NULL_HANDLE),
           m_Pipeline(VK_NULL_HANDLE)
     {
@@ -32,18 +42,31 @@ namespace gce
     {
         CreatePipelineLayout();
         CreatePipeline();
-        CreatePickingUniformBuffers(framesInFlightCount);
+        CreateBuffers(framesInFlightCount);
     }
 
     void MousePickingPipeline::Shutdown()
     {
-        DestroyPickingUniformBuffers();
+        DestroyBuffers();
         DestroyPipeline();
         DestroyPipelineLayout();
     }
 
     void MousePickingPipeline::Draw(const VkCommandBuffer& commandBuffer, uint32_t currentFrame)
     {
+        ReadPickingResultStorageBuffers(currentFrame);
+
+        auto& activeScene = m_SceneService.GetActiveScene();
+        auto& registry = activeScene.GetRegistry();
+
+        auto view = registry.view<MeshComponent, TransformComponent>();
+        if (view.begin() == view.end())
+        {
+            return;
+        }
+
+        m_GraphicsService.BeginCommandLabel(commandBuffer, "Mouse Picking Pipeline", glm::vec4(1.f, 0.35f, 0.75f, 1.f));
+
         vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, m_Pipeline);
 
         auto bindlessDescriptorSet = m_GraphicsService.GetBindlessDescriptorSet();
@@ -51,6 +74,31 @@ namespace gce
                                 &bindlessDescriptorSet, 0u, nullptr);
 
         UpdatePickingUniformBuffers(currentFrame);
+
+        const VkDeviceSize offset = 0ull;
+        for (auto [entity, meshComponet, transformComponent] : view.each())
+        {
+            for (size_t i = 0; i < meshComponet.m_Meshes.size(); i++)
+            {
+                auto& gpuMesh = m_ResourceManagerService.GetGpuMesh(meshComponet.m_Meshes[i].m_Name).Get();
+
+                vkCmdBindVertexBuffers(commandBuffer, 0u, 1u, &gpuMesh.m_VertexBuffer.m_Buffer, &offset);
+                vkCmdBindIndexBuffer(commandBuffer, gpuMesh.m_IndexBuffer.m_Buffer, offset, VK_INDEX_TYPE_UINT32);
+
+                PushConstantData pushConstantData{};
+                pushConstantData.m_Model = transformComponent.m_GlobalTransform;
+                pushConstantData.m_Identifier = static_cast<uint32_t>(entity);
+                pushConstantData.m_PickingUniformBufferIndex =
+                    static_cast<uint32_t>(m_PickingUniformBuffers[currentFrame].m_Handle);
+                pushConstantData.m_PickingResultStorageBufferIndex =
+                    static_cast<uint32_t>(m_PickingResultStorageBuffers[currentFrame].m_Handle);
+
+                vkCmdPushConstants(commandBuffer, m_PipelineLayout, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT,
+                                   0U, sizeof(PushConstantData), &pushConstantData);
+
+                vkCmdDrawIndexed(commandBuffer, gpuMesh.m_IndexCount, 1u, 0u, 0, 0u);
+            }
+        }
     }
 
     void MousePickingPipeline::CreatePipelineLayout()
@@ -82,13 +130,11 @@ namespace gce
 
     void MousePickingPipeline::CreatePipeline()
     {
-        VkFormat colorAttachmentFormat = VK_FORMAT_R32_UINT;
-
         VkPipelineRenderingCreateInfo renderingInfo = {};
         renderingInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO;
         renderingInfo.pNext = nullptr;
-        renderingInfo.colorAttachmentCount = 1u;
-        renderingInfo.pColorAttachmentFormats = &colorAttachmentFormat;
+        renderingInfo.colorAttachmentCount = 0u;
+        renderingInfo.pColorAttachmentFormats = nullptr;
         renderingInfo.depthAttachmentFormat = VK_FORMAT_D32_SFLOAT;
         renderingInfo.stencilAttachmentFormat = VK_FORMAT_UNDEFINED;
         renderingInfo.viewMask = 0u;
@@ -127,10 +173,6 @@ namespace gce
         attributes[0u].offset = 0u;
         attributes[0u].format = VK_FORMAT_R32G32B32_SFLOAT;
 
-        VkPipelineColorBlendAttachmentState colorBlendState = {};
-        colorBlendState.colorWriteMask = VK_COLOR_COMPONENT_R_BIT;
-        colorBlendState.blendEnable = VK_FALSE;
-
         std::vector<VkDynamicState> dynamicStates = {VK_DYNAMIC_STATE_VIEWPORT_WITH_COUNT, VK_DYNAMIC_STATE_SCISSOR_WITH_COUNT};
 
         GraphicsPipelineBuilder builder;
@@ -138,7 +180,6 @@ namespace gce
         builder.SetShaderStages(shaderStages);
         builder.SetVertexInputState(bindings, attributes);
         builder.SetDepthStencilState(true, true, false);
-        builder.SetColorBlendAttachment(colorBlendState);
         builder.SetDynamicState(dynamicStates);
         builder.SetPipelineLayout(m_PipelineLayout);
 
@@ -153,19 +194,24 @@ namespace gce
         m_GraphicsService.DestroyGraphicsPipeline(m_Pipeline);
     }
 
-    void MousePickingPipeline::CreatePickingUniformBuffers(uint32_t framesInFlightCount)
+    void MousePickingPipeline::CreateBuffers(uint32_t framesInFlightCount)
     {
         m_PickingUniformBuffers = m_GraphicsService.CreateNUniformBuffer(framesInFlightCount, sizeof(PickingUniformBuffer),
                                                                          "UniformBuffer_MousePickingPipelinePicking");
 
-        for (uint32_t i = 0; i < m_PickingUniformBuffers.Size(); i++)
+        m_PickingResultStorageBuffers = m_GraphicsService.CreateNStorageBuffer(
+            framesInFlightCount, sizeof(PickingResultStorageBuffer), "StorageBuffer_MousePickingPipelinePickingResult");
+
+        for (uint32_t i = 0; i < framesInFlightCount; i++)
         {
             m_GraphicsService.UpdateUniformBufferBindlessDescriptorSet(m_PickingUniformBuffers[i]);
+            m_GraphicsService.UpdateStorageBufferBindlessDescriptorSet(m_PickingResultStorageBuffers[i]);
         }
     }
 
-    void MousePickingPipeline::DestroyPickingUniformBuffers()
+    void MousePickingPipeline::DestroyBuffers()
     {
+        m_GraphicsService.QueueNBufferDeletion(m_PickingResultStorageBuffers);
         m_GraphicsService.QueueNBufferDeletion(m_PickingUniformBuffers);
     }
 
@@ -177,5 +223,13 @@ namespace gce
         auto& currentPickingUniformBuffer = m_PickingUniformBuffers[currentFrame];
         std::memcpy(currentPickingUniformBuffer.m_AllocationInfo.pMappedData, &pickingUniformBuffer,
                     sizeof(PickingUniformBuffer));
+    }
+
+    void MousePickingPipeline::ReadPickingResultStorageBuffers(uint32_t currentFrame)
+    {
+        entt::entity selectedIdentifier = entt::null;
+
+        std::memcpy(&selectedIdentifier, m_PickingResultStorageBuffers[currentFrame].m_AllocationInfo.pMappedData,
+                    sizeof(PickingResultStorageBuffer));
     }
 }  // namespace gce
