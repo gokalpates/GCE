@@ -1369,7 +1369,6 @@ namespace gce
         VkPhysicalDeviceFeatures requestedDeviceFeatures = {};
         requestedDeviceFeatures.samplerAnisotropy = VK_TRUE;
         requestedDeviceFeatures.geometryShader = VK_TRUE;
-        requestedDeviceFeatures.fragmentStoresAndAtomics = VK_TRUE;
 
         VkPhysicalDeviceDescriptorIndexingFeatures descriptorIndexingFeatures = {};
         descriptorIndexingFeatures.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_INDEXING_FEATURES;
@@ -1939,8 +1938,7 @@ namespace gce
             return false;
         }
 
-        if (!deviceFeatures.features.samplerAnisotropy && !deviceFeatures.features.geometryShader &&
-            !deviceFeatures.features.fragmentStoresAndAtomics)
+        if (!deviceFeatures.features.samplerAnisotropy && !deviceFeatures.features.geometryShader)
         {
             return false;
         }

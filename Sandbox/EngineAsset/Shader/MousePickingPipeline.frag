@@ -16,5 +16,5 @@ layout (set = 0, binding = 0) buffer BindlessPickingResultBuffer
 
 void main()
 {
-    BindlessStorageBuffers[PushConstant.PickingResultStorageBufferIndex].SelectedIdentifier = 23;
+atomicExchange(BindlessStorageBuffers[PushConstant.PickingResultStorageBufferIndex].SelectedIdentifier, 31);
 }
