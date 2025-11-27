@@ -22,6 +22,7 @@ namespace gce
           m_ShaderService(services.GetShaderService()),
           m_LoggerService(services.GetLoggerService()),
           m_PathService(services.GetPathService()),
+          m_CameraService(services.GetCameraService()),
           m_PipelineLayout(VK_NULL_HANDLE),
           m_Pipeline(VK_NULL_HANDLE)
     {
@@ -43,6 +44,13 @@ namespace gce
 
     void MousePickingPipeline::Draw(const VkCommandBuffer& commandBuffer, uint32_t currentFrame)
     {
+        vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, m_Pipeline);
+
+        auto bindlessDescriptorSet = m_GraphicsService.GetBindlessDescriptorSet();
+        vkCmdBindDescriptorSets(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, m_PipelineLayout, 0u, 1u,
+                                &bindlessDescriptorSet, 0u, nullptr);
+
+        UpdatePickingUniformBuffers(currentFrame);
     }
 
     void MousePickingPipeline::CreatePipelineLayout()
@@ -159,5 +167,15 @@ namespace gce
     void MousePickingPipeline::DestroyPickingUniformBuffers()
     {
         m_GraphicsService.QueueNBufferDeletion(m_PickingUniformBuffers);
+    }
+
+    void MousePickingPipeline::UpdatePickingUniformBuffers(uint32_t currentFrame)
+    {
+        PickingUniformBuffer pickingUniformBuffer{};
+        pickingUniformBuffer.m_Pick = m_CameraService.GetProjectionMatrix() * m_CameraService.GetViewMatrix();
+
+        auto& currentPickingUniformBuffer = m_PickingUniformBuffers[currentFrame];
+        std::memcpy(currentPickingUniformBuffer.m_AllocationInfo.pMappedData, &pickingUniformBuffer,
+                    sizeof(PickingUniformBuffer));
     }
 }  // namespace gce

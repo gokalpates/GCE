@@ -21,11 +21,13 @@ namespace gce
             void DestroyPipeline();
             void CreatePickingUniformBuffers(uint32_t framesInFlightCount);
             void DestroyPickingUniformBuffers();
+            void UpdatePickingUniformBuffers(uint32_t currentFrame);
 
             GraphicsService& m_GraphicsService;
             ShaderService& m_ShaderService;
             LoggerService& m_LoggerService;
             PathService& m_PathService;
+            CameraService& m_CameraService;
 
             VkPipelineLayout m_PipelineLayout;
             VkPipeline m_Pipeline;
