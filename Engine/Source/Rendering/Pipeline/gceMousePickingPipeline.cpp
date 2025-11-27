@@ -202,10 +202,16 @@ namespace gce
         m_PickingResultStorageBuffers = m_GraphicsService.CreateNStorageBuffer(
             framesInFlightCount, sizeof(PickingResultStorageBuffer), "StorageBuffer_MousePickingPipelinePickingResult");
 
+        PickingResultStorageBuffer storageBuffer{};
+        storageBuffer.m_SelectedIdentifier = entt::null;
+
         for (uint32_t i = 0; i < framesInFlightCount; i++)
         {
             m_GraphicsService.UpdateUniformBufferBindlessDescriptorSet(m_PickingUniformBuffers[i]);
             m_GraphicsService.UpdateStorageBufferBindlessDescriptorSet(m_PickingResultStorageBuffers[i]);
+
+            std::memcpy(&m_PickingResultStorageBuffers[i].m_AllocationInfo.pMappedData, &storageBuffer,
+                        sizeof(PickingResultStorageBuffer));
         }
     }
 
@@ -227,9 +233,10 @@ namespace gce
 
     void MousePickingPipeline::ReadPickingResultStorageBuffers(uint32_t currentFrame)
     {
-        entt::entity selectedIdentifier = entt::null;
+        PickingResultStorageBuffer resultStorageBuffer{};
+        resultStorageBuffer.m_SelectedIdentifier = 15;
 
-        std::memcpy(&selectedIdentifier, m_PickingResultStorageBuffers[currentFrame].m_AllocationInfo.pMappedData,
+        std::memcpy(&resultStorageBuffer, &m_PickingResultStorageBuffers[currentFrame].m_AllocationInfo.pMappedData,
                     sizeof(PickingResultStorageBuffer));
     }
 }  // namespace gce
