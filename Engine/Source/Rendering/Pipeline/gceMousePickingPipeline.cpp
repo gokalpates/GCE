@@ -87,7 +87,7 @@ namespace gce
                     static_cast<uint32_t>(m_PickingUniformBuffers[currentFrame].m_Handle);
 
                 vkCmdPushConstants(commandBuffer, m_PipelineLayout, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT,
-                                   0U, sizeof(PushConstantData), &pushConstantData);
+                                   0u, sizeof(PushConstantData), &pushConstantData);
 
                 vkCmdDrawIndexed(commandBuffer, gpuMesh.m_IndexCount, 1u, 0u, 0, 0u);
             }
