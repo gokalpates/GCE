@@ -100,7 +100,16 @@ namespace gce
                                         const GpuImage& srcAttachment,
                                         uint32_t currentFrame)
     {
-        m_GraphicsService.CopyGpuImageToGpuBuffer(commandBuffer, srcAttachment, m_PickingReadbackBuffers[currentFrame]);
+        auto& readbackBuffer = m_PickingReadbackBuffers[currentFrame];
+
+        // CPU can safely read the current frame's readback buffer once the GPU has finished this frame (fence signaled).
+        // In multi-frame-in-flight setups, value read correspond to a frame that finished framesInFlight frames earlier.
+        const uint32_t* mappedData = reinterpret_cast<const uint32_t*>(readbackBuffer.m_AllocationInfo.pMappedData);
+        uint32_t pickedEntity = static_cast<uint32_t>(mappedData[0]);
+
+        m_LoggerService.Info("Picked entity is: {}", pickedEntity);
+
+        m_GraphicsService.CopyGpuImageToGpuBuffer(commandBuffer, srcAttachment, readbackBuffer);
     }
 
     void MousePickingPipeline::CreatePipelineLayout()
