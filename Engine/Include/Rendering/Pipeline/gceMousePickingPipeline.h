@@ -22,6 +22,8 @@ namespace gce
             void CreateUniformBuffers(uint32_t framesInFlightCount);
             void DestroyUniformBuffers();
             void UpdatePickingUniformBuffers(uint32_t currentFrame);
+            void CreateReadbackBuffers(uint32_t framesInFlightCount);
+            void DestroyReadbackBuffers();
 
             GraphicsService& m_GraphicsService;
             ShaderService& m_ShaderService;
@@ -36,5 +38,6 @@ namespace gce
             VkPipeline m_Pipeline;
 
             NGpuBuffer m_PickingUniformBuffers;
+            NGpuBuffer m_PickingReadbackBuffers;
     };
 }  // namespace gce

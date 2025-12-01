@@ -151,6 +151,10 @@ namespace gce
                                         const GpuImage& srcGpuImage,
                                         const GpuImage& dstGpuImage) const;
 
+            void CopyGpuImageToGpuBuffer(const VkCommandBuffer& commandBuffer,
+                                         const GpuImage& srcGpuImage,
+                                         const GpuBuffer& dstGpuBuffer) const;
+
             // Image view management.
             VkImageView CreateImageView(const VkImage& image,
                                         VkFormat format,

@@ -228,4 +228,12 @@ namespace gce
         std::memcpy(currentPickingUniformBuffer.m_AllocationInfo.pMappedData, &pickingUniformBuffer,
                     sizeof(PickingUniformBuffer));
     }
+
+    void MousePickingPipeline::CreateReadbackBuffers(uint32_t framesInFlightCount)
+    {
+    }
+
+    void MousePickingPipeline::DestroyReadbackBuffers()
+    {
+    }
 }  // namespace gce
