@@ -231,9 +231,24 @@ namespace gce
 
     void MousePickingPipeline::CreateReadbackBuffers(uint32_t framesInFlightCount)
     {
+        m_PickingReadbackBuffers.Resize(framesInFlightCount);
+
+        for (uint32_t i = 0; i < framesInFlightCount; i++)
+        {
+            m_PickingReadbackBuffers[i] = m_GraphicsService.CreateGpuBuffer(
+                sizeof(entt::entity), VK_BUFFER_USAGE_TRANSFER_DST_BIT,
+                VMA_ALLOCATION_CREATE_HOST_ACCESS_RANDOM_BIT | VMA_ALLOCATION_CREATE_MAPPED_BIT,
+                "Buffer_MousePickingPipelineReadbackBuffer" + std::to_string(i));
+        }
     }
 
     void MousePickingPipeline::DestroyReadbackBuffers()
     {
+        for (uint32_t i = 0; i < m_PickingReadbackBuffers.Size(); i++)
+        {
+            m_GraphicsService.QueueBufferDeletion(m_PickingReadbackBuffers[i]);
+        }
+
+        m_PickingReadbackBuffers.Clear();
     }
 }  // namespace gce
