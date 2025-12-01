@@ -40,10 +40,12 @@ namespace gce
         CreatePipelineLayout();
         CreatePipeline();
         CreateUniformBuffers(framesInFlightCount);
+        CreateReadbackBuffers(framesInFlightCount);
     }
 
     void MousePickingPipeline::Shutdown()
     {
+        DestroyReadbackBuffers();
         DestroyUniformBuffers();
         DestroyPipeline();
         DestroyPipelineLayout();
