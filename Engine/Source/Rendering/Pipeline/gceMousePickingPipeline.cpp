@@ -107,8 +107,6 @@ namespace gce
         const uint32_t* mappedData = reinterpret_cast<const uint32_t*>(readbackBuffer.m_AllocationInfo.pMappedData);
         uint32_t pickedEntity = static_cast<uint32_t>(mappedData[0]);
 
-        m_LoggerService.Info("Picked entity is: {}", pickedEntity);
-
         m_GraphicsService.CopyGpuImageToGpuBuffer(commandBuffer, srcAttachment, readbackBuffer);
     }
 
