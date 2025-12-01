@@ -19,10 +19,9 @@ namespace gce
             void DestroyPipelineLayout();
             void CreatePipeline();
             void DestroyPipeline();
-            void CreateBuffers(uint32_t framesInFlightCount);
-            void DestroyBuffers();
+            void CreateUniformBuffers(uint32_t framesInFlightCount);
+            void DestroyUniformBuffers();
             void UpdatePickingUniformBuffers(uint32_t currentFrame);
-            void ReadPickingResultStorageBuffers(uint32_t currentFrame);
 
             GraphicsService& m_GraphicsService;
             ShaderService& m_ShaderService;
@@ -36,6 +35,5 @@ namespace gce
             VkPipeline m_Pipeline;
 
             NGpuBuffer m_PickingUniformBuffers;
-            NGpuBuffer m_PickingResultStorageBuffers;
     };
 }  // namespace gce

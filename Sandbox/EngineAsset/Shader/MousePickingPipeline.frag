@@ -5,16 +5,11 @@ layout(push_constant) uniform MousePickingPushConstant
     mat4 Model;
     uint Identifier;
     uint PickingUniformBufferIndex;
-    uint PickingResultStorageBufferIndex;
 } PushConstant;
 
-layout (set = 0, binding = 0) buffer BindlessPickingResultBuffer
-{
-    uint SelectedIdentifier;
-} BindlessStorageBuffers[];
-
+layout(location = 0) out uint fragIdentifier;
 
 void main()
 {
-atomicExchange(BindlessStorageBuffers[PushConstant.PickingResultStorageBufferIndex].SelectedIdentifier, 31);
+    fragIdentifier = PushConstant.Identifier;
 }

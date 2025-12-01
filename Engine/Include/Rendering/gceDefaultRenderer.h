@@ -63,6 +63,7 @@ namespace gce
             std::vector<VkSemaphore> m_IsImageAcquiredSemaphores;
             std::vector<VkSemaphore> m_IsRenderingDoneSemaphores;
 
+            NGpuImage m_MousePickingPassIDAttachments;
             NGpuImage m_MousePickingPassDepthAttachments;
             NGpuImage m_ForwardPassColorAttachments;
             NGpuImage m_ForwardPassDepthAttachments;
