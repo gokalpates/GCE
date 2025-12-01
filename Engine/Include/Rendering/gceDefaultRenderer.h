@@ -32,9 +32,10 @@ namespace gce
             // Command buffer recoding methods.
             void RecordCommandBuffer();
 
-            void BarrierBeforeMousePickingPass();
-            void BeginMousePickingPass();
-            void EndMousePickingPass();
+            void BarrierBeforeMousePickingDrawPass();
+            void BeginMousePickingDrawPass();
+            void EndMousePickingDrawPass();
+            void BarrierBeforeMousePickingReadbackCopyPass();
 
             void BarrierBeforeForwardPass();
             void BeginForwardPass();

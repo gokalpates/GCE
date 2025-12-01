@@ -239,16 +239,25 @@ namespace gce
 
         // Mouse picking pass.
         {
-            m_GraphicsService.BeginCommandLabel(commandBuffer, "Mouse Picking Pass", glm::vec4(1.f, 0.5f, 1.f, 1.f));
+            m_GraphicsService.BeginCommandLabel(commandBuffer, "Mouse Picking Draw Pass", glm::vec4(1.f, 0.5f, 1.f, 1.f));
 
-            BarrierBeforeMousePickingPass();
-            BeginMousePickingPass();
+            BarrierBeforeMousePickingDrawPass();
+            BeginMousePickingDrawPass();
 
             {
                 m_MousePickingPipeline.Draw(commandBuffer, m_CurrentFrame);
             }
 
-            EndMousePickingPass();
+            EndMousePickingDrawPass();
+
+            m_GraphicsService.EndCommandLabel(commandBuffer);
+            m_GraphicsService.BeginCommandLabel(commandBuffer, "Mouse Picking Readback Copy Pass", glm::vec4(0.f, 1.f, 0.f, 1.f));
+
+            BarrierBeforeMousePickingReadbackCopyPass();
+
+            {
+                m_MousePickingPipeline.Readback(commandBuffer, m_MousePickingPassIDAttachments[m_CurrentFrame], m_CurrentFrame);
+            }
 
             m_GraphicsService.EndCommandLabel(commandBuffer);
         }
@@ -307,7 +316,7 @@ namespace gce
         vkEndCommandBuffer(commandBuffer);
     }
 
-    void DefaultRenderer::BarrierBeforeMousePickingPass()
+    void DefaultRenderer::BarrierBeforeMousePickingDrawPass()
     {
         auto& commandBuffer = m_MainCommandBuffers[m_CurrentFrame];
 
@@ -323,7 +332,7 @@ namespace gce
             VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT);
     }
 
-    void DefaultRenderer::BeginMousePickingPass()
+    void DefaultRenderer::BeginMousePickingDrawPass()
     {
         auto& commandBuffer = m_MainCommandBuffers[m_CurrentFrame];
 
@@ -382,9 +391,18 @@ namespace gce
         vkCmdSetScissorWithCount(commandBuffer, 1u, &scissor);
     }
 
-    void DefaultRenderer::EndMousePickingPass()
+    void DefaultRenderer::EndMousePickingDrawPass()
     {
         vkCmdEndRendering(m_MainCommandBuffers[m_CurrentFrame]);
+    }
+
+    void DefaultRenderer::BarrierBeforeMousePickingReadbackCopyPass()
+    {
+        m_GraphicsService.InsertImageMemoryBarrier(
+            m_MainCommandBuffers[m_CurrentFrame], m_MousePickingPassIDAttachments[m_CurrentFrame].m_Image,
+            VK_IMAGE_ASPECT_COLOR_BIT, 0u, 1u, VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT,
+            VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+            VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT, VK_ACCESS_TRANSFER_READ_BIT);
     }
 
     void DefaultRenderer::BarrierBeforeForwardPass()

@@ -96,6 +96,13 @@ namespace gce
         }
     }
 
+    void MousePickingPipeline::Readback(const VkCommandBuffer& commandBuffer,
+                                        const GpuImage& srcAttachment,
+                                        uint32_t currentFrame)
+    {
+        m_GraphicsService.CopyGpuImageToGpuBuffer(commandBuffer, srcAttachment, m_PickingReadbackBuffers[currentFrame]);
+    }
+
     void MousePickingPipeline::CreatePipelineLayout()
     {
         auto bindlessSetLayout = m_GraphicsService.GetBindlessDescriptorSetLayout();

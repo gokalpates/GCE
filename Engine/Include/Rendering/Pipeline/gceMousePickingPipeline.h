@@ -13,6 +13,7 @@ namespace gce
             void Shutdown();
 
             void Draw(const VkCommandBuffer& commandBuffer, uint32_t currentFrame);
+            void Readback(const VkCommandBuffer& commandBuffer, const GpuImage& srcAttachment, uint32_t currentFrame);
 
         private:
             void CreatePipelineLayout();
