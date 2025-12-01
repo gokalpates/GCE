@@ -94,6 +94,8 @@ namespace gce
                 vkCmdDrawIndexed(commandBuffer, gpuMesh.m_IndexCount, 1u, 0u, 0, 0u);
             }
         }
+
+        m_GraphicsService.EndCommandLabel(commandBuffer);
     }
 
     void MousePickingPipeline::Readback(const VkCommandBuffer& commandBuffer,
