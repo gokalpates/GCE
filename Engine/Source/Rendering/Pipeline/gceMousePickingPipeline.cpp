@@ -1,5 +1,7 @@
 #include "Rendering/Pipeline/gceMousePickingPipeline.h"
 
+#include <glm/gtc/matrix_transform.hpp>
+
 #include "Core/gceException.h"
 #include "Graphics/gceGraphicsPipelineBuilder.h"
 #include "Scene/Component/gceTransformComponent.h"
@@ -27,6 +29,7 @@ namespace gce
           m_CameraService(services.GetCameraService()),
           m_SceneService(services.GetSceneService()),
           m_ResourceManagerService(services.GetResourceManagerService()),
+          m_InputService(services.GetInputService()),
           m_PipelineLayout(VK_NULL_HANDLE),
           m_Pipeline(VK_NULL_HANDLE)
     {
@@ -209,8 +212,17 @@ namespace gce
 
     void MousePickingPipeline::UpdatePickingUniformBuffers(uint32_t currentFrame)
     {
+        auto swapchainExtent = m_GraphicsService.GetSwapchainExtent();
+        auto mousePosition = m_InputService.GetMousePosition();
+
+        glm::vec2 center(static_cast<float>(mousePosition.x), swapchainExtent.height - static_cast<float>(mousePosition.y));
+        glm::vec2 delta(1.f, 1.f);
+        glm::vec4 viewport(0.f, 0.f, swapchainExtent.width, swapchainExtent.height);
+
+        auto pickMatrix = glm::pickMatrix(center, delta, viewport);
+
         PickingUniformBuffer pickingUniformBuffer{};
-        pickingUniformBuffer.m_Pick = m_CameraService.GetProjectionMatrix() * m_CameraService.GetViewMatrix();
+        pickingUniformBuffer.m_Pick = pickMatrix * m_CameraService.GetProjectionMatrix() * m_CameraService.GetViewMatrix();
 
         auto& currentPickingUniformBuffer = m_PickingUniformBuffers[currentFrame];
         std::memcpy(currentPickingUniformBuffer.m_AllocationInfo.pMappedData, &pickingUniformBuffer,

@@ -30,6 +30,7 @@ namespace gce
             CameraService& m_CameraService;
             SceneService& m_SceneService;
             ResourceManagerService& m_ResourceManagerService;
+            InputService& m_InputService;
 
             VkPipelineLayout m_PipelineLayout;
             VkPipeline m_Pipeline;
