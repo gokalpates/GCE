@@ -242,11 +242,11 @@ namespace gce
 
             if (ImGui::IsItemActivated())
             {
-                m_StateService.Set<bool>("DebugDraw.InputEnabled", false);
+                m_StateService.Set<bool>("engine.debugdraw.inputenabled", false);
             }
             if (ImGui::IsItemDeactivated())
             {
-                m_StateService.Set<bool>("DebugDraw.InputEnabled", true);
+                m_StateService.Set<bool>("engine.debugdraw.inputenabled", true);
             }
 
             if (ImGui::IsItemDeactivatedAfterEdit())
