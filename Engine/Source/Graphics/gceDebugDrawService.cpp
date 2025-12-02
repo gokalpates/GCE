@@ -76,7 +76,7 @@ namespace gce
         appData.m_cursorRayOrigin = rayOrigin;
         appData.m_cursorRayDirection = rayDirection;
 
-        if (m_StateService.TryGet<bool>("engine.debugdraw.inputenabled").value_or(false))
+        if (m_StateService.TryGet<bool>("services.debugdraw.inputenabled").value_or(false))
         {
             appData.m_keyDown[Im3d::Action_Select] = m_InputService.IsMouseButtonPressed(GLFW_MOUSE_BUTTON_LEFT);
             appData.m_keyDown[Im3d::Action_Select] = m_InputService.IsMouseButtonPressed(GLFW_MOUSE_BUTTON_LEFT);
@@ -584,6 +584,6 @@ namespace gce
 
     void DebugDrawService::InitializeState()
     {
-        m_StateService.Set<bool>("engine.debugdraw.inputenabled", true);
+        m_StateService.Set<bool>("services.debugdraw.inputenabled", true);
     }
 }  // namespace gce
