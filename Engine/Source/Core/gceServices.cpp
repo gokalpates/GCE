@@ -19,7 +19,8 @@ namespace gce
                              m_CameraService,
                              m_InputService,
                              m_ResourceManagerService,
-                             m_PathService),
+                             m_PathService,
+                             m_StateService),
           m_AssetImporterService(m_LoggerService, m_ResourceManagerService, m_SceneService, m_GraphicsService, m_PathService)
     {
     }

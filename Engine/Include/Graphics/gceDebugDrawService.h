@@ -8,6 +8,7 @@
 #include "Core/gceInputService.h"
 #include "Core/gceResourceManagerService.h"
 #include "Core/gcePathService.h"
+#include "Core/gceStateService.h"
 #include "Graphics/gceGpuMesh.h"
 
 namespace gce
@@ -22,16 +23,14 @@ namespace gce
                              CameraService& cameraService,
                              InputService& inputService,
                              ResourceManagerService& resourceManagerService,
-                             PathService& pathService);
+                             PathService& pathService,
+                             StateService& stateService);
 
             void BeginFrame();
             void EndFrame();
 
             void Initialize(const VkFormat& colorFormat, const VkFormat& depthFormat, uint32_t framesInFlightCount);
             void Shutdown();
-
-            void SetInputEnabled(bool flag);
-            bool GetInputEnabled() const;
 
             void Draw(const VkCommandBuffer& commandBuffer, uint32_t currentFrame);
 
@@ -95,6 +94,7 @@ namespace gce
                                             const CpuBufferView& buffer);
 
             void SetStyle();
+            void SetState();
 
             GraphicsService& m_GraphicsService;
             ShaderService& m_ShaderService;
@@ -104,13 +104,12 @@ namespace gce
             InputService& m_InputService;
             ResourceManagerService& m_ResourceManagerService;
             PathService& m_PathService;
+            StateService& m_StateService;
 
             VkPipelineLayout m_CommonPipelineLayout;
             VkPipeline m_PointPipeline;
             VkPipeline m_LinePipeline;
             VkPipeline m_TrianglePipeline;
-
-            bool m_IsInputEnabled;
 
             std::vector<DynamicVertexBuffer> m_DynamicVertexBuffers;
 

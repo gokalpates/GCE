@@ -12,7 +12,7 @@ namespace gce
 {
     HierarchyPanel::HierarchyPanel(Services& services)
         : m_SceneService(services.GetSceneService()),
-          m_DebugDrawService(services.GetDebugDrawService()),
+          m_StateService(services.GetStateService()),
           m_DeletedEntity(entt::null)
     {
     }
@@ -164,11 +164,11 @@ namespace gce
 
             if (ImGui::IsItemActivated())
             {
-                m_DebugDrawService.SetInputEnabled(false);
+                m_StateService.Set<bool>("DebugDraw.InputEnabled", false);
             }
             if (ImGui::IsItemDeactivated())
             {
-                m_DebugDrawService.SetInputEnabled(true);
+                m_StateService.Set<bool>("DebugDraw.InputEnabled", true);
             }
 
             if (ImGui::IsItemDeactivatedAfterEdit())

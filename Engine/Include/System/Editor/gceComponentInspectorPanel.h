@@ -32,6 +32,6 @@ namespace gce
 
             SceneService& m_SceneService;
             ResourceManagerService& m_ResourceManagerService;
-            DebugDrawService& m_DebugDrawService;
+            StateService& m_StateService;
     };
 }  // namespace gce

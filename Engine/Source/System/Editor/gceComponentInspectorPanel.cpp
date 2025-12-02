@@ -194,7 +194,7 @@ namespace gce
     ComponentInspectorPanel::ComponentInspectorPanel(Services& services)
         : m_SceneService(services.GetSceneService()),
           m_ResourceManagerService(services.GetResourceManagerService()),
-          m_DebugDrawService(services.GetDebugDrawService())
+          m_StateService(services.GetStateService())
     {
     }
 
@@ -247,11 +247,11 @@ namespace gce
             gui::utils::InputText("Name", component.m_Name);
             if (ImGui::IsItemActivated())
             {
-                m_DebugDrawService.SetInputEnabled(false);
+                m_StateService.Set<bool>("DebugDraw.InputEnabled", false);
             }
             if (ImGui::IsItemDeactivated())
             {
-                m_DebugDrawService.SetInputEnabled(true);
+                m_StateService.Set<bool>("DebugDraw.InputEnabled", true);
             }
 
             ImGui::PopID();

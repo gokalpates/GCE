@@ -20,7 +20,8 @@ namespace gce
                                        CameraService& cameraService,
                                        InputService& inputService,
                                        ResourceManagerService& resourceManagerService,
-                                       PathService& pathService)
+                                       PathService& pathService,
+                                       StateService& stateService)
         : m_GraphicsService(graphicsService),
           m_ShaderService(shaderService),
           m_StatisticsService(statisticsService),
@@ -29,11 +30,11 @@ namespace gce
           m_InputService(inputService),
           m_ResourceManagerService(resourceManagerService),
           m_PathService(pathService),
+          m_StateService(stateService),
           m_CommonPipelineLayout(VK_NULL_HANDLE),
           m_PointPipeline(VK_NULL_HANDLE),
           m_LinePipeline(VK_NULL_HANDLE),
-          m_TrianglePipeline(VK_NULL_HANDLE),
-          m_IsInputEnabled(true)
+          m_TrianglePipeline(VK_NULL_HANDLE)
     {
     }
 
@@ -75,7 +76,7 @@ namespace gce
         appData.m_cursorRayOrigin = rayOrigin;
         appData.m_cursorRayDirection = rayDirection;
 
-        if (m_IsInputEnabled)
+        if (m_StateService.TryGet<bool>("DebugDraw.InputEnabled").value_or(false))
         {
             appData.m_keyDown[Im3d::Action_Select] = m_InputService.IsMouseButtonPressed(GLFW_MOUSE_BUTTON_LEFT);
             appData.m_keyDown[Im3d::Action_Select] = m_InputService.IsMouseButtonPressed(GLFW_MOUSE_BUTTON_LEFT);
@@ -107,6 +108,7 @@ namespace gce
         CreateDynamicVertexBuffers(framesInFlightCount);
 
         SetStyle();
+        SetState();
     }
 
     void DebugDrawService::Shutdown()
@@ -114,16 +116,6 @@ namespace gce
         DestroyDynamicVertexBuffers();
 
         DestroyPipelines();
-    }
-
-    void DebugDrawService::SetInputEnabled(bool flag)
-    {
-        m_IsInputEnabled = flag;
-    }
-
-    bool DebugDrawService::GetInputEnabled() const
-    {
-        return m_IsInputEnabled;
     }
 
     void DebugDrawService::Draw(const VkCommandBuffer& commandBuffer, uint32_t currentFrame)
@@ -588,5 +580,10 @@ namespace gce
         Im3d::Context& context = Im3d::GetContext();
         context.m_gizmoHeightPixels *= gizmoSizeMultiplier;
         context.m_gizmoSizePixels *= gizmoSizeMultiplier;
+    }
+
+    void DebugDrawService::SetState()
+    {
+        m_StateService.Set<bool>("DebugDraw.InputEnabled", true);
     }
 }  // namespace gce
