@@ -28,7 +28,6 @@ namespace gce
 
             GraphicsService& m_GraphicsService;
             ShaderService& m_ShaderService;
-            LoggerService& m_LoggerService;
             PathService& m_PathService;
             CameraService& m_CameraService;
             SceneService& m_SceneService;

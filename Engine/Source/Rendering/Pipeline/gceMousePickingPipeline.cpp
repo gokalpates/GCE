@@ -24,7 +24,6 @@ namespace gce
     MousePickingPipeline::MousePickingPipeline(Services& services)
         : m_GraphicsService(services.GetGraphicsService()),
           m_ShaderService(services.GetShaderService()),
-          m_LoggerService(services.GetLoggerService()),
           m_PathService(services.GetPathService()),
           m_CameraService(services.GetCameraService()),
           m_SceneService(services.GetSceneService()),
