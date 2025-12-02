@@ -15,6 +15,7 @@ namespace gce
 {
     Application::Application(Services& services)
         : m_Services(services),
+          m_StateService(services.GetStateService()),
           m_WindowService(services.GetWindowService()),
           m_ShaderService(services.GetShaderService()),
           m_ResourceManagerService(services.GetResourceManagerService()),
@@ -61,6 +62,7 @@ namespace gce
         {
             m_StatisticsService.BeginFrame();
 
+            m_StateService.Commit();
             m_InputService.PollEvents();
             m_GUIService.BeginFrame();
             m_DebugDrawService.BeginFrame();
