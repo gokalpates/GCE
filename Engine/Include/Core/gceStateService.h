@@ -17,10 +17,29 @@ namespace gce
             void Commit();
 
             template <typename T>
+            void Register(const std::string& key, const T& value)
+            {
+                static_assert(std::is_same_v<T, bool> || std::is_same_v<T, uint32_t> || std::is_same_v<T, float>,
+                              "State service only supports bool, uint32_t, float");
+
+                if (m_ActiveStates.find(key) != m_ActiveStates.end())
+                {
+                    return;
+                }
+
+                m_ActiveStates[key] = value;
+            }
+
+            template <typename T>
             void Set(const std::string& key, const T& value)
             {
                 static_assert(std::is_same_v<T, bool> || std::is_same_v<T, uint32_t> || std::is_same_v<T, float>,
                               "State service only supports bool, uint32_t, float");
+
+                if (m_ActiveStates.find(key) == m_ActiveStates.end())
+                {
+                    return;
+                }
 
                 m_PendingStates[key] = value;
             }
