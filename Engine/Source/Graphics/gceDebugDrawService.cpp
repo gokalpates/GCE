@@ -107,8 +107,8 @@ namespace gce
 
         CreateDynamicVertexBuffers(framesInFlightCount);
 
-        SetStyle();
-        SetState();
+        InitializeStyle();
+        InitializeState();
     }
 
     void DebugDrawService::Shutdown()
@@ -573,7 +573,7 @@ namespace gce
                     buffer.GetData(), buffer.GetSizeInBytes());
     }
 
-    void DebugDrawService::SetStyle()
+    void DebugDrawService::InitializeStyle()
     {
         const float gizmoSizeMultiplier = 1.5f;
 
@@ -582,7 +582,7 @@ namespace gce
         context.m_gizmoSizePixels *= gizmoSizeMultiplier;
     }
 
-    void DebugDrawService::SetState()
+    void DebugDrawService::InitializeState()
     {
         m_StateService.Set<bool>("engine.debugdraw.inputenabled", true);
     }

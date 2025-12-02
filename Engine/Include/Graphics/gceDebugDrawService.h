@@ -93,8 +93,8 @@ namespace gce
                                             uint64_t startingOffset,
                                             const CpuBufferView& buffer);
 
-            void SetStyle();
-            void SetState();
+            void InitializeStyle();
+            void InitializeState();
 
             GraphicsService& m_GraphicsService;
             ShaderService& m_ShaderService;
