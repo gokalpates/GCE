@@ -25,7 +25,7 @@ namespace gce
             void UpdatePickingUniformBuffers(uint32_t currentFrame);
             void CreateReadbackBuffers(uint32_t framesInFlightCount);
             void DestroyReadbackBuffers();
-            void InitializeState();
+            void RegisterState();
 
             GraphicsService& m_GraphicsService;
             ShaderService& m_ShaderService;

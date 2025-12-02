@@ -108,7 +108,7 @@ namespace gce
         CreateDynamicVertexBuffers(framesInFlightCount);
 
         InitializeStyle();
-        InitializeState();
+        RegisterState();
     }
 
     void DebugDrawService::Shutdown()
@@ -582,8 +582,8 @@ namespace gce
         context.m_gizmoSizePixels *= gizmoSizeMultiplier;
     }
 
-    void DebugDrawService::InitializeState()
+    void DebugDrawService::RegisterState()
     {
-        m_StateService.Set<bool>("services.debugdraw.inputenabled", true);
+        m_StateService.Register<bool>("services.debugdraw.inputenabled", true);
     }
 }  // namespace gce

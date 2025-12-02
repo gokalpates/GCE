@@ -94,7 +94,7 @@ namespace gce
                                             const CpuBufferView& buffer);
 
             void InitializeStyle();
-            void InitializeState();
+            void RegisterState();
 
             GraphicsService& m_GraphicsService;
             ShaderService& m_ShaderService;

@@ -42,7 +42,7 @@ namespace gce
         CreateUniformBuffers(framesInFlightCount);
         CreateReadbackBuffers(framesInFlightCount);
 
-        InitializeState();
+        RegisterState();
     }
 
     void MousePickingPipeline::Shutdown()
@@ -272,8 +272,8 @@ namespace gce
         m_PickingReadbackBuffers.Clear();
     }
 
-    void MousePickingPipeline::InitializeState()
+    void MousePickingPipeline::RegisterState()
     {
-        m_StateService.Set<uint32_t>("renderer.mousepicking.selected", entt::null);
+        m_StateService.Register<uint32_t>("renderer.mousepicking.selected", entt::null);
     }
 }  // namespace gce
