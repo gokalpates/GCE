@@ -27,6 +27,8 @@ namespace gce
             void CreateMousePickingPassAttachments();
             void DestroyMousePickingPassAttachments();
 
+            void RegisterStates();
+
             void RecreateSwapchain();
 
             // Command buffer recoding methods.
@@ -48,6 +50,7 @@ namespace gce
             LoggerService& m_LoggerService;
             GUIService& m_GUIService;
             DebugDrawService& m_DebugDrawService;
+            StateService& m_StateService;
 
             VkDevice m_Device;
             VkSwapchainKHR m_Swapchain;

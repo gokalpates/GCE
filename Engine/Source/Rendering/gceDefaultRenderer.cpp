@@ -9,6 +9,7 @@ namespace gce
           m_LoggerService(services.GetLoggerService()),
           m_GUIService(services.GetGUIService()),
           m_DebugDrawService(services.GetDebugDrawService()),
+          m_StateService(services.GetStateService()),
           m_Device(m_GraphicsService.GetLogicalDevice()),
           m_Swapchain(m_GraphicsService.GetSwapchain()),
           m_GraphicsQueue(m_GraphicsService.GetGraphicsQueue()),
@@ -215,6 +216,11 @@ namespace gce
         m_GraphicsService.QueueNImageDeletion(m_MousePickingPassIDAttachments);
     }
 
+    void DefaultRenderer::RegisterStates()
+    {
+        m_StateService.Register<bool>("renderer.mousepicking.enabled", true);
+    }
+
     void DefaultRenderer::RecreateSwapchain()
     {
         auto onDestroyResources = [this]() { DestroyForwardPassAttachments(); };
@@ -238,6 +244,7 @@ namespace gce
         vkBeginCommandBuffer(commandBuffer, &commandBufferBeginInfo);
 
         // Mouse picking pass.
+        if (m_StateService.TryGet<bool>("renderer.mousepicking.enabled").value_or(false))
         {
             m_GraphicsService.BeginCommandLabel(commandBuffer, "Mouse Picking Draw Pass", glm::vec4(1.f, 0.5f, 1.f, 1.f));
 
@@ -251,7 +258,8 @@ namespace gce
             EndMousePickingDrawPass();
 
             m_GraphicsService.EndCommandLabel(commandBuffer);
-            m_GraphicsService.BeginCommandLabel(commandBuffer, "Mouse Picking Readback Copy Pass", glm::vec4(0.f, 1.f, 0.f, 1.f));
+            m_GraphicsService.BeginCommandLabel(commandBuffer, "Mouse Picking Readback Copy Pass",
+                                                glm::vec4(0.f, 1.f, 0.f, 1.f));
 
             BarrierBeforeMousePickingReadbackCopyPass();
 
