@@ -29,6 +29,7 @@ namespace gce
           m_SceneService(services.GetSceneService()),
           m_ResourceManagerService(services.GetResourceManagerService()),
           m_InputService(services.GetInputService()),
+          m_StateService(services.GetStateService()),
           m_PipelineLayout(VK_NULL_HANDLE),
           m_Pipeline(VK_NULL_HANDLE)
     {
@@ -40,6 +41,8 @@ namespace gce
         CreatePipeline();
         CreateUniformBuffers(framesInFlightCount);
         CreateReadbackBuffers(framesInFlightCount);
+
+        InitializeState();
     }
 
     void MousePickingPipeline::Shutdown()
@@ -106,7 +109,7 @@ namespace gce
         // CPU can safely read the current frame's readback buffer once the GPU has finished this frame (fence signaled).
         // In multi-frame-in-flight setups, value read correspond to a frame that finished framesInFlight frames earlier.
         const uint32_t* mappedData = reinterpret_cast<const uint32_t*>(readbackBuffer.m_AllocationInfo.pMappedData);
-        entt::entity selectedEntity = static_cast<entt::entity>(mappedData[0]);
+        m_StateService.Set<uint32_t>("renderer.mousepicking.selected", mappedData[0]);
 
         m_GraphicsService.CopyGpuImageToGpuBuffer(commandBuffer, srcAttachment, readbackBuffer);
     }
@@ -267,5 +270,10 @@ namespace gce
         }
 
         m_PickingReadbackBuffers.Clear();
+    }
+
+    void MousePickingPipeline::InitializeState()
+    {
+        m_StateService.Set<uint32_t>("renderer.mousepicking.selected", entt::null);
     }
 }  // namespace gce
