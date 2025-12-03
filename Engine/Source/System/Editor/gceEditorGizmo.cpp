@@ -5,6 +5,7 @@
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/matrix_decompose.hpp>
 
+#include "Core/gceStateKeys.h"
 #include "Scene/gceSceneUtilities.h"
 #include "Scene/Component/gceEditorSelectedEntityTag.h"
 #include "Scene/Component/gceTransformComponent.h"
@@ -12,7 +13,8 @@
 
 namespace gce
 {
-    EditorGizmo::EditorGizmo(Services& services) : m_SceneService(services.GetSceneService())
+    EditorGizmo::EditorGizmo(Services& services)
+        : m_SceneService(services.GetSceneService()), m_StateService(services.GetStateService())
     {
     }
 
@@ -45,6 +47,15 @@ namespace gce
         {
             auto& parentTransformComponent = registry.get<TransformComponent>(hierarchyComponent.m_Parent);
             inverseMatrix = glm::inverse(parentTransformComponent.m_GlobalTransform);
+        }
+
+        if (Im3d::GetHotId())
+        {
+            m_StateService.Set<bool>(StateKeys::System::Common::MousePickingEnabled, false);
+        }
+        else
+        {
+            m_StateService.Set<bool>(StateKeys::System::Common::MousePickingEnabled, true);
         }
 
         if (Im3d::Gizmo("Editor Gizmo", glm::value_ptr(transformComponent.m_GlobalTransform)))

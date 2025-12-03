@@ -28,6 +28,7 @@
  "Include/Core/gceResourceReference.h"
  "Include/Core/gceStateService.h"
  "Include/Core/gceStateType.h"
+ "Include/Core/gceStateKeys.h"
 
  "Source/Core/gceServices.cpp" 
  "Source/Core/gceLoggerService.cpp"
@@ -130,6 +131,7 @@
  "Include/System/Common/gceTransform.h"
  "Include/System/Common/gceDefaultResource.h"
  "Include/System/Editor/gceHierarchyPanel.h"
+ "Include/System/Common/gceMousePicking.h"
  "Include/System/Editor/gceDemoWindow.h"
  "Include/System/Editor/gceComponentInspectorPanel.h"
  "Include/System/Editor/gceEditorCamera.h"
@@ -139,6 +141,7 @@
 
  "Source/System/Common/gceTransform.cpp"
  "Source/System/Common/gceDefaultResource.cpp"
+ "Source/System/Common/gceMousePicking.cpp"
  "Source/System/Editor/gceHierarchyPanel.cpp"
  "Source/System/Editor/gceDemoWindow.cpp"
  "Source/System/Editor/gceComponentInspectorPanel.cpp"

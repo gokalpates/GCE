@@ -2,6 +2,7 @@
 
 #include <imgui.h>
 
+#include "Core/gceStateKeys.h"
 #include "Core/gceResourceReference.h"
 #include "Core/gceMaterialKeys.h"
 #include "GUI/gceGUIUtilities.h"
@@ -247,11 +248,11 @@ namespace gce
             gui::utils::InputText("Name", component.m_Name);
             if (ImGui::IsItemActivated())
             {
-                m_StateService.Set<bool>("services.debugdraw.inputenabled", false);
+                m_StateService.Set<bool>(StateKeys::Service::DebugDrawInputEnabled, false);
             }
             if (ImGui::IsItemDeactivated())
             {
-                m_StateService.Set<bool>("services.debugdraw.inputenabled", true);
+                m_StateService.Set<bool>(StateKeys::Service::DebugDrawInputEnabled, true);
             }
 
             ImGui::PopID();

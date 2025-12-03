@@ -34,7 +34,6 @@ namespace gce
         m_GraphicsService.SetDeletionDelayAmountInFrames(2u * m_FramesInFlightCount);
 
         CreateRenderingPrimitives();
-
         CreateMousePickingPassAttachments();
         CreateForwardPassAttachments();
 
@@ -216,11 +215,6 @@ namespace gce
         m_GraphicsService.QueueNImageDeletion(m_MousePickingPassIDAttachments);
     }
 
-    void DefaultRenderer::RegisterStates()
-    {
-        m_StateService.Register<bool>("renderer.mousepicking.enabled", true);
-    }
-
     void DefaultRenderer::RecreateSwapchain()
     {
         auto onDestroyResources = [this]() { DestroyForwardPassAttachments(); };
@@ -244,7 +238,6 @@ namespace gce
         vkBeginCommandBuffer(commandBuffer, &commandBufferBeginInfo);
 
         // Mouse picking pass.
-        if (m_StateService.TryGet<bool>("renderer.mousepicking.enabled").value_or(false))
         {
             m_GraphicsService.BeginCommandLabel(commandBuffer, "Mouse Picking Draw Pass", glm::vec4(1.f, 0.5f, 1.f, 1.f));
 

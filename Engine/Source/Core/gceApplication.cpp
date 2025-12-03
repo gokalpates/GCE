@@ -10,6 +10,7 @@
 #include "System/Editor/gceMainMenuBar.h"
 #include "System/Common/gceTransform.h"
 #include "System/Common/gceDefaultResource.h"
+#include "System/Common/gceMousePicking.h"
 
 namespace gce
 {
@@ -32,6 +33,7 @@ namespace gce
         AddSystem(std::make_unique<EditorCamera>(services));
         AddSystem(std::make_unique<HierarchyPanel>(services));
         AddSystem(std::make_unique<ComponentInspectorPanel>(services));
+        AddSystem(std::make_unique<MousePicking>(services));
         AddSystem(std::make_unique<EditorGizmo>(services));
         AddSystem(std::make_unique<StatisticsPanel>(services));
         // AddSystem(std::make_unique<DemoWindow>());

@@ -3,6 +3,7 @@
 #include <im3d.h>
 #include <im3d_math.h>
 
+#include "Core/gceStateKeys.h"
 #include "Graphics/gceGraphicsPipelineBuilder.h"
 
 namespace gce
@@ -76,7 +77,7 @@ namespace gce
         appData.m_cursorRayOrigin = rayOrigin;
         appData.m_cursorRayDirection = rayDirection;
 
-        if (m_StateService.TryGet<bool>("services.debugdraw.inputenabled").value_or(false))
+        if (m_StateService.TryGet<bool>(StateKeys::Service::DebugDrawInputEnabled).value_or(false))
         {
             appData.m_keyDown[Im3d::Action_Select] = m_InputService.IsMouseButtonPressed(GLFW_MOUSE_BUTTON_LEFT);
             appData.m_keyDown[Im3d::Action_Select] = m_InputService.IsMouseButtonPressed(GLFW_MOUSE_BUTTON_LEFT);
@@ -584,6 +585,6 @@ namespace gce
 
     void DebugDrawService::RegisterState()
     {
-        m_StateService.Register<bool>("services.debugdraw.inputenabled", true);
+        m_StateService.Register<bool>(StateKeys::Service::DebugDrawInputEnabled, true);
     }
 }  // namespace gce

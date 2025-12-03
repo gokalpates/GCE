@@ -27,8 +27,6 @@ namespace gce
             void CreateMousePickingPassAttachments();
             void DestroyMousePickingPassAttachments();
 
-            void RegisterStates();
-
             void RecreateSwapchain();
 
             // Command buffer recoding methods.

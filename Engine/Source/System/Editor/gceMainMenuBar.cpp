@@ -2,6 +2,7 @@
 
 #include <imgui.h>
 
+#include "Core/gceStateKeys.h"
 #include "GUI/gceGUIUtilities.h"
 #include "Core/gceCoreUtilities.h"
 
@@ -242,11 +243,11 @@ namespace gce
 
             if (ImGui::IsItemActivated())
             {
-                m_StateService.Set<bool>("services.debugdraw.inputenabled", false);
+                m_StateService.Set<bool>(StateKeys::Service::DebugDrawInputEnabled, false);
             }
             if (ImGui::IsItemDeactivated())
             {
-                m_StateService.Set<bool>("services.debugdraw.inputenabled", true);
+                m_StateService.Set<bool>(StateKeys::Service::DebugDrawInputEnabled, true);
             }
 
             if (ImGui::IsItemDeactivatedAfterEdit())

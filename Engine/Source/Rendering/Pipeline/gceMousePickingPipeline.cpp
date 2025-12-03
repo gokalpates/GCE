@@ -3,6 +3,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 
 #include "Core/gceException.h"
+#include "Core/gceStateKeys.h"
 #include "Graphics/gceGraphicsPipelineBuilder.h"
 #include "Scene/Component/gceTransformComponent.h"
 #include "Scene/Component/gceMeshComponent.h"
@@ -109,7 +110,7 @@ namespace gce
         // CPU can safely read the current frame's readback buffer once the GPU has finished this frame (fence signaled).
         // In multi-frame-in-flight setups, value read correspond to a frame that finished framesInFlight frames earlier.
         const uint32_t* mappedData = reinterpret_cast<const uint32_t*>(readbackBuffer.m_AllocationInfo.pMappedData);
-        m_StateService.Set<uint32_t>("renderer.mousepicking.selected", mappedData[0]);
+        m_StateService.Set<uint32_t>(StateKeys::Renderer::MousePickingSelected, mappedData[0]);
 
         m_GraphicsService.CopyGpuImageToGpuBuffer(commandBuffer, srcAttachment, readbackBuffer);
     }
@@ -274,6 +275,6 @@ namespace gce
 
     void MousePickingPipeline::RegisterState()
     {
-        m_StateService.Register<uint32_t>("renderer.mousepicking.selected", entt::null);
+        m_StateService.Register<uint32_t>(StateKeys::Renderer::MousePickingSelected, entt::null);
     }
 }  // namespace gce
