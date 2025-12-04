@@ -29,7 +29,6 @@ namespace gce
             AssetImporterService& m_AssetImporterService;
             PathService& m_PathService;
             SceneService& m_SceneService;
-            StateService& m_StateService;
 
             uint32_t m_CreatedSceneIndex;
             std::string m_RenamingBuffer;

@@ -25,7 +25,6 @@ namespace gce
             void RenderWindowContextMenu(Scene& scene, entt::registry& registry);
 
             SceneService& m_SceneService;
-            StateService& m_StateService;
 
             entt::entity m_DeletedEntity;
             std::string m_RenamingBuffer;

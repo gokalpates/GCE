@@ -8,7 +8,6 @@
 #include "Core/gceInputService.h"
 #include "Core/gceResourceManagerService.h"
 #include "Core/gcePathService.h"
-#include "Core/gceStateService.h"
 #include "Graphics/gceGpuMesh.h"
 
 namespace gce
@@ -94,7 +93,6 @@ namespace gce
                                             const CpuBufferView& buffer);
 
             void InitializeStyle();
-            void RegisterState();
 
             GraphicsService& m_GraphicsService;
             ShaderService& m_ShaderService;
@@ -104,7 +102,6 @@ namespace gce
             InputService& m_InputService;
             ResourceManagerService& m_ResourceManagerService;
             PathService& m_PathService;
-            StateService& m_StateService;
 
             VkPipelineLayout m_CommonPipelineLayout;
             VkPipeline m_PointPipeline;

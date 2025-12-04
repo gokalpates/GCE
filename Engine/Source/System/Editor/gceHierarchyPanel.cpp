@@ -2,7 +2,6 @@
 
 #include <imgui.h>
 
-#include "Core/gceStateKeys.h"
 #include "Scene/gceSceneUtilities.h"
 #include "GUI/gceGUIUtilities.h"
 #include "Scene/Component/gceIdentifierComponent.h"
@@ -13,7 +12,6 @@ namespace gce
 {
     HierarchyPanel::HierarchyPanel(Services& services)
         : m_SceneService(services.GetSceneService()),
-          m_StateService(services.GetStateService()),
           m_DeletedEntity(entt::null)
     {
     }
@@ -162,15 +160,6 @@ namespace gce
             ImGui::PushID("Rename");
             gui::utils::InputText("", m_RenamingBuffer);
             ImGui::PopID();
-
-            if (ImGui::IsItemActivated())
-            {
-                m_StateService.Set<bool>(StateKeys::Service::DebugDrawInputEnabled, false);
-            }
-            if (ImGui::IsItemDeactivated())
-            {
-                m_StateService.Set<bool>(StateKeys::Service::DebugDrawInputEnabled, true);
-            }
 
             if (ImGui::IsItemDeactivatedAfterEdit())
             {

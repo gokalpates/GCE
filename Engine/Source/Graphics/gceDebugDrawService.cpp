@@ -1,9 +1,9 @@
 #include "Graphics/gceDebugDrawService.h"
 
+#include <imgui.h>
 #include <im3d.h>
 #include <im3d_math.h>
 
-#include "Core/gceStateKeys.h"
 #include "Graphics/gceGraphicsPipelineBuilder.h"
 
 namespace gce
@@ -31,7 +31,6 @@ namespace gce
           m_InputService(inputService),
           m_ResourceManagerService(resourceManagerService),
           m_PathService(pathService),
-          m_StateService(stateService),
           m_CommonPipelineLayout(VK_NULL_HANDLE),
           m_PointPipeline(VK_NULL_HANDLE),
           m_LinePipeline(VK_NULL_HANDLE),
@@ -77,7 +76,7 @@ namespace gce
         appData.m_cursorRayOrigin = rayOrigin;
         appData.m_cursorRayDirection = rayDirection;
 
-        if (m_StateService.TryGet<bool>(StateKeys::Service::DebugDrawInputEnabled).value_or(false))
+        if (!ImGui::IsAnyItemActive())
         {
             appData.m_keyDown[Im3d::Action_Select] = m_InputService.IsMouseButtonPressed(GLFW_MOUSE_BUTTON_LEFT);
             appData.m_keyDown[Im3d::Action_Select] = m_InputService.IsMouseButtonPressed(GLFW_MOUSE_BUTTON_LEFT);
@@ -109,7 +108,6 @@ namespace gce
         CreateDynamicVertexBuffers(framesInFlightCount);
 
         InitializeStyle();
-        RegisterState();
     }
 
     void DebugDrawService::Shutdown()
@@ -581,10 +579,5 @@ namespace gce
         Im3d::Context& context = Im3d::GetContext();
         context.m_gizmoHeightPixels *= gizmoSizeMultiplier;
         context.m_gizmoSizePixels *= gizmoSizeMultiplier;
-    }
-
-    void DebugDrawService::RegisterState()
-    {
-        m_StateService.Register<bool>(StateKeys::Service::DebugDrawInputEnabled, true);
     }
 }  // namespace gce

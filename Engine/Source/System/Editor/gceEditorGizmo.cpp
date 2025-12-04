@@ -5,7 +5,6 @@
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/matrix_decompose.hpp>
 
-#include "Core/gceStateKeys.h"
 #include "Scene/gceSceneUtilities.h"
 #include "Scene/Component/gceEditorSelectedEntityTag.h"
 #include "Scene/Component/gceTransformComponent.h"

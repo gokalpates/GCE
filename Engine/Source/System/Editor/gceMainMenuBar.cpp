@@ -2,7 +2,6 @@
 
 #include <imgui.h>
 
-#include "Core/gceStateKeys.h"
 #include "GUI/gceGUIUtilities.h"
 #include "Core/gceCoreUtilities.h"
 
@@ -13,7 +12,6 @@ namespace gce
           m_AssetImporterService(services.GetAssetImporterService()),
           m_PathService(services.GetPathService()),
           m_SceneService(services.GetSceneService()),
-          m_StateService(services.GetStateService()),
           m_CreatedSceneIndex(0u)
     {
     }
@@ -240,15 +238,6 @@ namespace gce
             ImGui::PushID("Rename");
             gui::utils::InputText("", m_RenamingBuffer);
             ImGui::PopID();
-
-            if (ImGui::IsItemActivated())
-            {
-                m_StateService.Set<bool>(StateKeys::Service::DebugDrawInputEnabled, false);
-            }
-            if (ImGui::IsItemDeactivated())
-            {
-                m_StateService.Set<bool>(StateKeys::Service::DebugDrawInputEnabled, true);
-            }
 
             if (ImGui::IsItemDeactivatedAfterEdit())
             {
