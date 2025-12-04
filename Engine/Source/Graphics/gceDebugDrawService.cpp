@@ -21,8 +21,7 @@ namespace gce
                                        CameraService& cameraService,
                                        InputService& inputService,
                                        ResourceManagerService& resourceManagerService,
-                                       PathService& pathService,
-                                       StateService& stateService)
+                                       PathService& pathService)
         : m_GraphicsService(graphicsService),
           m_ShaderService(shaderService),
           m_StatisticsService(statisticsService),

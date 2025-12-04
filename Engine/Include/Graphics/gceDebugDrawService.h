@@ -22,8 +22,7 @@ namespace gce
                              CameraService& cameraService,
                              InputService& inputService,
                              ResourceManagerService& resourceManagerService,
-                             PathService& pathService,
-                             StateService& stateService);
+                             PathService& pathService);
 
             void BeginFrame();
             void EndFrame();
