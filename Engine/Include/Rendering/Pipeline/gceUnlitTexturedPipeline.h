@@ -7,9 +7,9 @@ namespace gce
     class UnlitTexturedPipeline
     {
         public:
-            UnlitTexturedPipeline(Services& services, uint32_t framesInFlightCount);
+            UnlitTexturedPipeline(Services& services);
 
-            void Initialize();
+            void Initialize(uint32_t framesInFlightCount);
             void Shutdown();
 
             void Draw(const VkCommandBuffer& commandBuffer, uint32_t currentFrame);
@@ -19,7 +19,7 @@ namespace gce
             void DestroyPipelineLayout();
             void CreatePipeline();
             void DestroyPipeline();
-            void CreateCameraUniformBuffers();
+            void CreateCameraUniformBuffers(uint32_t framesInFlightCount);
             void DestroyCameraUniformBuffers();
             void UpdateCameraUniformBuffers(uint32_t currentFrame);
 
@@ -32,8 +32,6 @@ namespace gce
 
             VkPipelineLayout m_PipelineLayout;
             VkPipeline m_Pipeline;
-
-            const uint32_t m_FramesInFlightCount;
 
             NGpuBuffer m_CameraUniformBuffers;
     };

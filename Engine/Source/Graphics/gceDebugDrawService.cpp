@@ -1,5 +1,6 @@
 #include "Graphics/gceDebugDrawService.h"
 
+#include <imgui.h>
 #include <im3d.h>
 #include <im3d_math.h>
 
@@ -32,8 +33,7 @@ namespace gce
           m_CommonPipelineLayout(VK_NULL_HANDLE),
           m_PointPipeline(VK_NULL_HANDLE),
           m_LinePipeline(VK_NULL_HANDLE),
-          m_TrianglePipeline(VK_NULL_HANDLE),
-          m_IsInputEnabled(true)
+          m_TrianglePipeline(VK_NULL_HANDLE)
     {
     }
 
@@ -75,7 +75,7 @@ namespace gce
         appData.m_cursorRayOrigin = rayOrigin;
         appData.m_cursorRayDirection = rayDirection;
 
-        if (m_IsInputEnabled)
+        if (!ImGui::IsAnyItemActive())
         {
             appData.m_keyDown[Im3d::Action_Select] = m_InputService.IsMouseButtonPressed(GLFW_MOUSE_BUTTON_LEFT);
             appData.m_keyDown[Im3d::Action_Select] = m_InputService.IsMouseButtonPressed(GLFW_MOUSE_BUTTON_LEFT);
@@ -106,7 +106,7 @@ namespace gce
 
         CreateDynamicVertexBuffers(framesInFlightCount);
 
-        SetStyle();
+        InitializeStyle();
     }
 
     void DebugDrawService::Shutdown()
@@ -114,16 +114,6 @@ namespace gce
         DestroyDynamicVertexBuffers();
 
         DestroyPipelines();
-    }
-
-    void DebugDrawService::SetInputEnabled(bool flag)
-    {
-        m_IsInputEnabled = flag;
-    }
-
-    bool DebugDrawService::GetInputEnabled() const
-    {
-        return m_IsInputEnabled;
     }
 
     void DebugDrawService::Draw(const VkCommandBuffer& commandBuffer, uint32_t currentFrame)
@@ -581,7 +571,7 @@ namespace gce
                     buffer.GetData(), buffer.GetSizeInBytes());
     }
 
-    void DebugDrawService::SetStyle()
+    void DebugDrawService::InitializeStyle()
     {
         const float gizmoSizeMultiplier = 1.5f;
 

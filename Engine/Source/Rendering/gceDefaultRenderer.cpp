@@ -9,6 +9,7 @@ namespace gce
           m_LoggerService(services.GetLoggerService()),
           m_GUIService(services.GetGUIService()),
           m_DebugDrawService(services.GetDebugDrawService()),
+          m_StateService(services.GetStateService()),
           m_Device(m_GraphicsService.GetLogicalDevice()),
           m_Swapchain(m_GraphicsService.GetSwapchain()),
           m_GraphicsQueue(m_GraphicsService.GetGraphicsQueue()),
@@ -21,25 +22,24 @@ namespace gce
           m_IsFrameDoneFences({}),
           m_IsImageAcquiredSemaphores({}),
           m_IsRenderingDoneSemaphores({}),
-          m_UnlitTexturedPipeline(services, m_FramesInFlightCount),
-          m_UnlitColoredPipeline(services, m_FramesInFlightCount)
+          m_MousePickingPipeline(services),
+          m_UnlitTexturedPipeline(services),
+          m_UnlitColoredPipeline(services)
 
     {
     }
 
     void DefaultRenderer::Initialize()
     {
-        CheckFormatSupport();
-        m_GraphicsService.SetDelayAmountInFrames(2u * m_FramesInFlightCount);
+        m_GraphicsService.SetDeletionDelayAmountInFrames(2u * m_FramesInFlightCount);
 
-        CreateFramePrimitives();
-        CreateFrameSynchronizationPrimitives();
+        CreateRenderingPrimitives();
+        CreateMousePickingPassAttachments();
+        CreateForwardPassAttachments();
 
-        CreateForwardPassColorAttachments();
-        CreateForwardPassDepthAttachments();
-
-        m_UnlitTexturedPipeline.Initialize();
-        m_UnlitColoredPipeline.Initialize();
+        m_MousePickingPipeline.Initialize(m_FramesInFlightCount);
+        m_UnlitTexturedPipeline.Initialize(m_FramesInFlightCount);
+        m_UnlitColoredPipeline.Initialize(m_FramesInFlightCount);
         m_DebugDrawService.Initialize(VK_FORMAT_R8G8B8A8_UNORM, VK_FORMAT_D32_SFLOAT, m_FramesInFlightCount);
     }
 
@@ -106,54 +106,17 @@ namespace gce
         m_DebugDrawService.Shutdown();
         m_UnlitColoredPipeline.Shutdown();
         m_UnlitTexturedPipeline.Shutdown();
+        m_MousePickingPipeline.Shutdown();
 
-        DestroyForwardPassDepthAttachments();
-        DestroyForwardPassColorAttachments();
+        DestroyForwardPassAttachments();
+        DestroyMousePickingPassAttachments();
 
-        DestroyFrameSynchronizationPrimitives();
-        DestroyFramePrimitives();
+        DestroyRenderingPrimitives();
     }
 
-    void DefaultRenderer::CheckFormatSupport()
-    {
-        if (!m_GraphicsService.IsFormatSupported(VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_TILING_OPTIMAL,
-                                                 VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BIT))
-        {
-            m_LoggerService.Error("Selected GPU does not support required color attachment format.");
-            GCE_THROW_EXCEPTION;
-        }
-
-        if (!m_GraphicsService.IsFormatSupported(VK_FORMAT_D32_SFLOAT, VK_IMAGE_TILING_OPTIMAL,
-                                                 VK_FORMAT_FEATURE_2_DEPTH_STENCIL_ATTACHMENT_BIT))
-        {
-            m_LoggerService.Error("Selected GPU does not support required depth attachment format.");
-            GCE_THROW_EXCEPTION;
-        }
-    }
-
-    void DefaultRenderer::CreateFramePrimitives()
+    void DefaultRenderer::CreateRenderingPrimitives()
     {
         m_MainCommandBuffers.resize(m_FramesInFlightCount);
-
-        for (size_t i = 0; i < m_FramesInFlightCount; i++)
-        {
-            m_MainCommandBuffers[i] =
-                m_GraphicsService.AllocateCommandBuffer("CommandBuffer_MainCommandBuffer" + std::to_string(i));
-        }
-    }
-
-    void DefaultRenderer::DestroyFramePrimitives()
-    {
-        for (size_t i = 0; i < m_FramesInFlightCount; i++)
-        {
-            m_GraphicsService.FreeCommandBuffer(m_MainCommandBuffers[i]);
-        }
-
-        m_MainCommandBuffers.clear();
-    }
-
-    void DefaultRenderer::CreateFrameSynchronizationPrimitives()
-    {
         m_IsFrameDoneFences.resize(m_FramesInFlightCount);
         m_IsImageAcquiredSemaphores.resize(m_FramesInFlightCount);
         m_IsRenderingDoneSemaphores.resize(m_FramesInFlightCount);
@@ -162,44 +125,51 @@ namespace gce
         {
             std::string indexString = std::to_string(i);
 
+            m_MainCommandBuffers[i] = m_GraphicsService.AllocateCommandBuffer("CommandBuffer_MainCommandBuffer" + indexString);
             m_IsFrameDoneFences[i] = m_GraphicsService.CreateFence(true, "Fence_IsFrameDone" + indexString);
             m_IsImageAcquiredSemaphores[i] = m_GraphicsService.CreateSemaphore("Semaphore_IsImageAcquired" + indexString);
             m_IsRenderingDoneSemaphores[i] = m_GraphicsService.CreateSemaphore("Semaphore_IsRenderingDone" + indexString);
         }
     }
 
-    void DefaultRenderer::DestroyFrameSynchronizationPrimitives()
+    void DefaultRenderer::DestroyRenderingPrimitives()
     {
         for (size_t i = 0; i < m_FramesInFlightCount; i++)
         {
             m_GraphicsService.DestroySemaphore(m_IsRenderingDoneSemaphores[i]);
             m_GraphicsService.DestroySemaphore(m_IsImageAcquiredSemaphores[i]);
             m_GraphicsService.DestroyFence(m_IsFrameDoneFences[i]);
+            m_GraphicsService.FreeCommandBuffer(m_MainCommandBuffers[i]);
         }
 
         m_IsRenderingDoneSemaphores.clear();
         m_IsImageAcquiredSemaphores.clear();
         m_IsFrameDoneFences.clear();
+        m_MainCommandBuffers.clear();
     }
 
-    void DefaultRenderer::CreateForwardPassColorAttachments()
+    void DefaultRenderer::CreateForwardPassAttachments()
     {
+        if (!m_GraphicsService.IsFormatSupported(VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_TILING_OPTIMAL,
+                                                 VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BIT))
+        {
+            m_LoggerService.Error("Selected GPU does not support required forward pass color attachment format.");
+            GCE_THROW_EXCEPTION;
+        }
+
+        if (!m_GraphicsService.IsFormatSupported(VK_FORMAT_D32_SFLOAT, VK_IMAGE_TILING_OPTIMAL,
+                                                 VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT))
+        {
+            m_LoggerService.Error("Selected GPU does not support required forward pass depth attachment format.");
+            GCE_THROW_EXCEPTION;
+        }
+
         auto extent = m_GraphicsService.GetSwapchainExtent();
 
         m_ForwardPassColorAttachments = m_GraphicsService.CreateNGpuImage(
             m_FramesInFlightCount, extent.width, extent.height, VK_FORMAT_R8G8B8A8_UNORM, 1u,
             VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT, VK_IMAGE_ASPECT_COLOR_BIT,
             "Image_ForwardPassColorAttachment", "ImageView_ForwardPassColorAttachment");
-    }
-
-    void DefaultRenderer::DestroyForwardPassColorAttachments()
-    {
-        m_GraphicsService.QueueNImageDeletion(m_ForwardPassColorAttachments);
-    }
-
-    void DefaultRenderer::CreateForwardPassDepthAttachments()
-    {
-        auto extent = m_GraphicsService.GetSwapchainExtent();
 
         m_ForwardPassDepthAttachments =
             m_GraphicsService.CreateNGpuImage(m_FramesInFlightCount, extent.width, extent.height, VK_FORMAT_D32_SFLOAT, 1u,
@@ -207,34 +177,91 @@ namespace gce
                                               "Image_ForwardPassDepthAttachment", "ImageView_ForwardPassDepthAttachment");
     }
 
-    void DefaultRenderer::DestroyForwardPassDepthAttachments()
+    void DefaultRenderer::DestroyForwardPassAttachments()
     {
         m_GraphicsService.QueueNImageDeletion(m_ForwardPassDepthAttachments);
+        m_GraphicsService.QueueNImageDeletion(m_ForwardPassColorAttachments);
+    }
+
+    void DefaultRenderer::CreateMousePickingPassAttachments()
+    {
+        if (!m_GraphicsService.IsFormatSupported(VK_FORMAT_R32_UINT, VK_IMAGE_TILING_OPTIMAL,
+                                                 VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BIT))
+        {
+            m_LoggerService.Error("Selected GPU does not support required mouse picking pass identifier attachment format.");
+            GCE_THROW_EXCEPTION;
+        }
+
+        if (!m_GraphicsService.IsFormatSupported(VK_FORMAT_D32_SFLOAT, VK_IMAGE_TILING_OPTIMAL,
+                                                 VK_FORMAT_FEATURE_DEPTH_STENCIL_ATTACHMENT_BIT))
+        {
+            m_LoggerService.Error("Selected GPU does not support required mouse picking pass depth attachment format.");
+            GCE_THROW_EXCEPTION;
+        }
+
+        m_MousePickingPassIDAttachments = m_GraphicsService.CreateNGpuImage(
+            m_FramesInFlightCount, 1u, 1u, VK_FORMAT_R32_UINT, 1u,
+            VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT, VK_IMAGE_ASPECT_COLOR_BIT,
+            "Image_MousePickingPassIDAttachment", "ImageView_MousePickingPassIDAttachment");
+
+        m_MousePickingPassDepthAttachments = m_GraphicsService.CreateNGpuImage(
+            m_FramesInFlightCount, 1u, 1u, VK_FORMAT_D32_SFLOAT, 1U, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
+            VK_IMAGE_ASPECT_DEPTH_BIT, "Image_MousePickingPassDepthAttachment", "ImageView_MousePickingPassDepthAttachment");
+    }
+
+    void DefaultRenderer::DestroyMousePickingPassAttachments()
+    {
+        m_GraphicsService.QueueNImageDeletion(m_MousePickingPassDepthAttachments);
+        m_GraphicsService.QueueNImageDeletion(m_MousePickingPassIDAttachments);
     }
 
     void DefaultRenderer::RecreateSwapchain()
     {
-        auto onDestroyResources = [this]()
-        {
-            DestroyForwardPassDepthAttachments();
-            DestroyForwardPassColorAttachments();
-        };
-
-        auto onCreateResources = [this]()
-        {
-            CreateForwardPassColorAttachments();
-            CreateForwardPassDepthAttachments();
-        };
+        auto onDestroyResources = [this]() { DestroyForwardPassAttachments(); };
+        auto onCreateResources = [this]() { CreateForwardPassAttachments(); };
 
         m_Swapchain = m_GraphicsService.RecreateSwapchain(onDestroyResources, onCreateResources);
     }
 
     void DefaultRenderer::RecordCommandBuffer()
     {
-        BeginCommandBuffer();
-        SetViewportAndScissor();
-
         auto& commandBuffer = m_MainCommandBuffers[m_CurrentFrame];
+        auto extent = m_GraphicsService.GetSwapchainExtent();
+
+        // Begin command buffer.
+        VkCommandBufferBeginInfo commandBufferBeginInfo = {};
+        commandBufferBeginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+        commandBufferBeginInfo.pNext = nullptr;
+        commandBufferBeginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+        commandBufferBeginInfo.pInheritanceInfo = nullptr;
+
+        vkBeginCommandBuffer(commandBuffer, &commandBufferBeginInfo);
+
+        // Mouse picking pass.
+        {
+            m_GraphicsService.BeginCommandLabel(commandBuffer, "Mouse Picking Draw Pass", glm::vec4(1.f, 0.5f, 1.f, 1.f));
+
+            BarrierBeforeMousePickingDrawPass();
+            BeginMousePickingDrawPass();
+
+            {
+                m_MousePickingPipeline.Draw(commandBuffer, m_CurrentFrame);
+            }
+
+            EndMousePickingDrawPass();
+
+            m_GraphicsService.EndCommandLabel(commandBuffer);
+            m_GraphicsService.BeginCommandLabel(commandBuffer, "Mouse Picking Readback Copy Pass",
+                                                glm::vec4(0.f, 1.f, 0.f, 1.f));
+
+            BarrierBeforeMousePickingReadbackCopyPass();
+
+            {
+                m_MousePickingPipeline.Readback(commandBuffer, m_MousePickingPassIDAttachments[m_CurrentFrame], m_CurrentFrame);
+            }
+
+            m_GraphicsService.EndCommandLabel(commandBuffer);
+        }
 
         // Forward pass.
         {
@@ -260,7 +287,7 @@ namespace gce
 
             VkRect2D renderArea = {};
             renderArea.offset = {0, 0};
-            renderArea.extent = m_GraphicsService.GetSwapchainExtent();
+            renderArea.extent = extent;
 
             m_GUIService.BeginGUIPass(commandBuffer, m_ForwardPassColorAttachments[m_CurrentFrame], renderArea);
 
@@ -287,43 +314,96 @@ namespace gce
             m_GraphicsService.EndCommandLabel(commandBuffer);
         }
 
-        EndCommandBuffer();
+        vkEndCommandBuffer(commandBuffer);
     }
 
-    void DefaultRenderer::BeginCommandBuffer()
+    void DefaultRenderer::BarrierBeforeMousePickingDrawPass()
     {
-        VkCommandBufferBeginInfo commandBufferBeginInfo = {};
-        commandBufferBeginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
-        commandBufferBeginInfo.pNext = nullptr;
-        commandBufferBeginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
-        commandBufferBeginInfo.pInheritanceInfo = nullptr;
+        auto& commandBuffer = m_MainCommandBuffers[m_CurrentFrame];
 
-        vkBeginCommandBuffer(m_MainCommandBuffers[m_CurrentFrame], &commandBufferBeginInfo);
+        m_GraphicsService.InsertImageMemoryBarrier(
+            commandBuffer, m_MousePickingPassIDAttachments[m_CurrentFrame].m_Image, VK_IMAGE_ASPECT_COLOR_BIT, 0u, 1u,
+            VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT, VK_IMAGE_LAYOUT_UNDEFINED,
+            VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, 0u, VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT);
+
+        m_GraphicsService.InsertImageMemoryBarrier(
+            commandBuffer, m_MousePickingPassDepthAttachments[m_CurrentFrame].m_Image, VK_IMAGE_ASPECT_DEPTH_BIT, 0u, 1u,
+            VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT, VK_IMAGE_LAYOUT_UNDEFINED,
+            VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL, 0u,
+            VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT);
     }
 
-    void DefaultRenderer::EndCommandBuffer()
+    void DefaultRenderer::BeginMousePickingDrawPass()
     {
-        vkEndCommandBuffer(m_MainCommandBuffers[m_CurrentFrame]);
-    }
+        auto& commandBuffer = m_MainCommandBuffers[m_CurrentFrame];
 
-    void DefaultRenderer::SetViewportAndScissor()
-    {
-        auto extent = m_GraphicsService.GetSwapchainExtent();
+        VkRenderingAttachmentInfo colorAttachment = {};
+        colorAttachment.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
+        colorAttachment.pNext = nullptr;
+        colorAttachment.imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+        colorAttachment.imageView = m_MousePickingPassIDAttachments[m_CurrentFrame].m_FullImageView;
+        colorAttachment.resolveMode = VK_RESOLVE_MODE_NONE;
+        colorAttachment.resolveImageLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+        colorAttachment.resolveImageView = nullptr;
+        colorAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+        colorAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+        colorAttachment.clearValue.color.uint32[0] = entt::null;
+
+        VkRenderingAttachmentInfo depthAttachment = {};
+        depthAttachment.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
+        depthAttachment.pNext = nullptr;
+        depthAttachment.imageLayout = VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL;
+        depthAttachment.imageView = m_MousePickingPassDepthAttachments[m_CurrentFrame].m_FullImageView;
+        depthAttachment.resolveMode = VK_RESOLVE_MODE_NONE;
+        depthAttachment.resolveImageLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+        depthAttachment.resolveImageView = nullptr;
+        depthAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+        depthAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+        depthAttachment.clearValue.depthStencil = {1.f, 0u};
+
+        VkRenderingInfo renderingInfo = {};
+        renderingInfo.sType = VK_STRUCTURE_TYPE_RENDERING_INFO;
+        renderingInfo.pNext = nullptr;
+        renderingInfo.flags = 0u;
+        renderingInfo.layerCount = 1u;
+        renderingInfo.colorAttachmentCount = 1u;
+        renderingInfo.pColorAttachments = &colorAttachment;
+        renderingInfo.pDepthAttachment = &depthAttachment;
+        renderingInfo.pStencilAttachment = nullptr;
+        renderingInfo.renderArea.offset = {0, 0};
+        renderingInfo.renderArea.extent = {1, 1};
+
+        vkCmdBeginRendering(commandBuffer, &renderingInfo);
 
         VkViewport viewport = {};
         viewport.x = 0.f;
-        viewport.y = static_cast<float>(extent.height);
-        viewport.width = static_cast<float>(extent.width);
-        viewport.height = -static_cast<float>(extent.height);
+        viewport.y = 1.f;
+        viewport.width = 1.f;
+        viewport.height = -1.f;
         viewport.minDepth = 0.f;
         viewport.maxDepth = 1.f;
 
+        vkCmdSetViewportWithCount(commandBuffer, 1u, &viewport);
+
         VkRect2D scissor = {};
         scissor.offset = {0, 0};
-        scissor.extent = extent;
+        scissor.extent = {1, 1};
 
-        vkCmdSetViewportWithCount(m_MainCommandBuffers[m_CurrentFrame], 1u, &viewport);
-        vkCmdSetScissorWithCount(m_MainCommandBuffers[m_CurrentFrame], 1u, &scissor);
+        vkCmdSetScissorWithCount(commandBuffer, 1u, &scissor);
+    }
+
+    void DefaultRenderer::EndMousePickingDrawPass()
+    {
+        vkCmdEndRendering(m_MainCommandBuffers[m_CurrentFrame]);
+    }
+
+    void DefaultRenderer::BarrierBeforeMousePickingReadbackCopyPass()
+    {
+        m_GraphicsService.InsertImageMemoryBarrier(
+            m_MainCommandBuffers[m_CurrentFrame], m_MousePickingPassIDAttachments[m_CurrentFrame].m_Image,
+            VK_IMAGE_ASPECT_COLOR_BIT, 0u, 1u, VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT,
+            VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+            VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT, VK_ACCESS_TRANSFER_READ_BIT);
     }
 
     void DefaultRenderer::BarrierBeforeForwardPass()
@@ -342,6 +422,9 @@ namespace gce
 
     void DefaultRenderer::BeginForwardPass()
     {
+        auto& commandBuffer = m_MainCommandBuffers[m_CurrentFrame];
+        auto extent = m_GraphicsService.GetSwapchainExtent();
+
         VkRenderingAttachmentInfo colorAttachment = {};
         colorAttachment.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
         colorAttachment.pNext = nullptr;
@@ -366,8 +449,6 @@ namespace gce
         depthAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
         depthAttachment.clearValue.depthStencil = {1.f, 0u};
 
-        auto extent = m_GraphicsService.GetSwapchainExtent();
-
         VkRenderingInfo renderingInfo = {};
         renderingInfo.sType = VK_STRUCTURE_TYPE_RENDERING_INFO;
         renderingInfo.pNext = nullptr;
@@ -380,7 +461,23 @@ namespace gce
         renderingInfo.renderArea.offset = {0, 0};
         renderingInfo.renderArea.extent = extent;
 
-        vkCmdBeginRendering(m_MainCommandBuffers[m_CurrentFrame], &renderingInfo);
+        vkCmdBeginRendering(commandBuffer, &renderingInfo);
+
+        VkViewport viewport = {};
+        viewport.x = 0.f;
+        viewport.y = static_cast<float>(extent.height);
+        viewport.width = static_cast<float>(extent.width);
+        viewport.height = -static_cast<float>(extent.height);
+        viewport.minDepth = 0.f;
+        viewport.maxDepth = 1.f;
+
+        vkCmdSetViewportWithCount(commandBuffer, 1u, &viewport);
+
+        VkRect2D scissor = {};
+        scissor.offset = {0, 0};
+        scissor.extent = extent;
+
+        vkCmdSetScissorWithCount(commandBuffer, 1u, &scissor);
     }
 
     void DefaultRenderer::EndForwardPass()

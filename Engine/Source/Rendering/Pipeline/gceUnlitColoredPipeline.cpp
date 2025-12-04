@@ -22,7 +22,7 @@ namespace gce
             uint32_t m_CameraUniformBufferIndex;
     };
 
-    UnlitColoredPipeline::UnlitColoredPipeline(Services& services, uint32_t framesInFlightCount)
+    UnlitColoredPipeline::UnlitColoredPipeline(Services& services)
         : m_GraphicsService(services.GetGraphicsService()),
           m_ShaderService(services.GetShaderService()),
           m_ResourceManagerService(services.GetResourceManagerService()),
@@ -30,16 +30,15 @@ namespace gce
           m_SceneService(services.GetSceneService()),
           m_PathService(services.GetPathService()),
           m_PipelineLayout(VK_NULL_HANDLE),
-          m_Pipeline(VK_NULL_HANDLE),
-          m_FramesInFlightCount(framesInFlightCount)
+          m_Pipeline(VK_NULL_HANDLE)
     {
     }
 
-    void UnlitColoredPipeline::Initialize()
+    void UnlitColoredPipeline::Initialize(uint32_t framesInFlightCount)
     {
         CreatePipelineLayout();
         CreatePipeline();
-        CreateCameraUniformBuffers();
+        CreateCameraUniformBuffers(framesInFlightCount);
     }
 
     void UnlitColoredPipeline::Shutdown()
@@ -224,9 +223,9 @@ namespace gce
         m_GraphicsService.DestroyGraphicsPipeline(m_Pipeline);
     }
 
-    void UnlitColoredPipeline::CreateCameraUniformBuffers()
+    void UnlitColoredPipeline::CreateCameraUniformBuffers(uint32_t framesInFlightCount)
     {
-        m_CameraUniformBuffers = m_GraphicsService.CreateNUniformBuffer(m_FramesInFlightCount, sizeof(CameraUniformBuffer),
+        m_CameraUniformBuffers = m_GraphicsService.CreateNUniformBuffer(framesInFlightCount, sizeof(CameraUniformBuffer),
                                                                         "UniformBuffer_UnlitColoredPipelineCamera");
 
         for (uint32_t i = 0; i < m_CameraUniformBuffers.Size(); i++)

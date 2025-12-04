@@ -23,6 +23,7 @@ namespace gce
         private:
             Services& m_Services;
 
+            StateService& m_StateService;
             WindowService& m_WindowService;
             ShaderService& m_ShaderService;
             ResourceManagerService& m_ResourceManagerService;

@@ -55,6 +55,11 @@ namespace gce
         return m_PathService;
     }
 
+    StateService& Services::GetStateService()
+    {
+        return m_StateService;
+    }
+
     LoggerService& Services::GetLoggerService()
     {
         return m_LoggerService;

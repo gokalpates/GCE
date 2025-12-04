@@ -23,8 +23,8 @@ namespace gce
             void QueueImageDeletion(GpuImage& gpuImage);
             void QueueNImageDeletion(NGpuImage& nGpuImage);
 
-            bool IsDelayAmountExplicitlySet() const;
-            void SetDelayAmountInFrames(uint32_t delayAmountInFrames);
+            bool IsDeletionDelayAmountExplicitlySet() const;
+            void SetDeletionDelayAmountInFrames(uint32_t delayAmountInFrames);
 
             void ExecuteQueuedDeletionOperations();
             void DeleteImmediately();

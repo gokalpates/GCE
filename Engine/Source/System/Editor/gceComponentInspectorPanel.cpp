@@ -193,8 +193,7 @@ namespace gce
 
     ComponentInspectorPanel::ComponentInspectorPanel(Services& services)
         : m_SceneService(services.GetSceneService()),
-          m_ResourceManagerService(services.GetResourceManagerService()),
-          m_DebugDrawService(services.GetDebugDrawService())
+          m_ResourceManagerService(services.GetResourceManagerService())
     {
     }
 
@@ -243,16 +242,7 @@ namespace gce
 
             ImGui::InputScalar("ID", ImGuiDataType_U32, &selectedEntity, nullptr, nullptr, nullptr,
                                ImGuiInputTextFlags_ReadOnly);
-
             gui::utils::InputText("Name", component.m_Name);
-            if (ImGui::IsItemActivated())
-            {
-                m_DebugDrawService.SetInputEnabled(false);
-            }
-            if (ImGui::IsItemDeactivated())
-            {
-                m_DebugDrawService.SetInputEnabled(true);
-            }
 
             ImGui::PopID();
         }

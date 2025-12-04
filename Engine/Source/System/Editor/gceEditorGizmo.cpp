@@ -12,7 +12,8 @@
 
 namespace gce
 {
-    EditorGizmo::EditorGizmo(Services& services) : m_SceneService(services.GetSceneService())
+    EditorGizmo::EditorGizmo(Services& services)
+        : m_SceneService(services.GetSceneService())
     {
     }
 

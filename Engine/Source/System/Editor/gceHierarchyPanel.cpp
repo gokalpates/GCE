@@ -12,7 +12,6 @@ namespace gce
 {
     HierarchyPanel::HierarchyPanel(Services& services)
         : m_SceneService(services.GetSceneService()),
-          m_DebugDrawService(services.GetDebugDrawService()),
           m_DeletedEntity(entt::null)
     {
     }
@@ -161,15 +160,6 @@ namespace gce
             ImGui::PushID("Rename");
             gui::utils::InputText("", m_RenamingBuffer);
             ImGui::PopID();
-
-            if (ImGui::IsItemActivated())
-            {
-                m_DebugDrawService.SetInputEnabled(false);
-            }
-            if (ImGui::IsItemDeactivated())
-            {
-                m_DebugDrawService.SetInputEnabled(true);
-            }
 
             if (ImGui::IsItemDeactivatedAfterEdit())
             {

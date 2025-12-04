@@ -2,6 +2,7 @@
 
 #include "Core/gceServiceConfiguration.h"
 #include "Core/gcePathService.h"
+#include "Core/gceStateService.h"
 #include "Core/gceLoggerService.h"
 #include "Core/gceWindowService.h"
 #include "Core/gceInputService.h"
@@ -29,6 +30,7 @@ namespace gce
             const ServiceConfiguration& GetConfiguration() const;
 
             PathService& GetPathService();
+            StateService& GetStateService();
             LoggerService& GetLoggerService();
             WindowService& GetWindowService();
             InputService& GetInputService();
@@ -47,6 +49,7 @@ namespace gce
             ServiceConfiguration m_Configuration;
 
             PathService m_PathService;
+            StateService m_StateService;
             LoggerService m_LoggerService;
             WindowService m_WindowService;
             InputService m_InputService;

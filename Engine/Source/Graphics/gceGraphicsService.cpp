@@ -620,7 +620,7 @@ namespace gce
 
     void GraphicsService::ExecuteQueuedDeletionOperations()
     {
-        if (!m_DeletionQueue.IsDelayAmountExplicitlySet())
+        if (!m_DeletionQueue.IsDeletionDelayAmountExplicitlySet())
         {
             m_LoggerService.Warning(
                 "Deletion queue's delay frame amount is not set explicitly, which may lead to undefined behavior or GPU "
@@ -630,9 +630,9 @@ namespace gce
         m_DeletionQueue.ExecuteQueuedDeletionOperations();
     }
 
-    void GraphicsService::SetDelayAmountInFrames(uint32_t delayAmountInFrames)
+    void GraphicsService::SetDeletionDelayAmountInFrames(uint32_t delayAmountInFrames)
     {
-        m_DeletionQueue.SetDelayAmountInFrames(delayAmountInFrames);
+        m_DeletionQueue.SetDeletionDelayAmountInFrames(delayAmountInFrames);
     }
 
     void GraphicsService::QueueBufferDeletion(GpuBuffer& gpuBuffer)
@@ -806,18 +806,16 @@ namespace gce
                                                  const GpuImage& srcGpuImage,
                                                  const GpuImage& dstGpuImage) const
     {
-        VkImageCopy region = {};
+        VkImageCopy region{};
 
         region.srcOffset = {0, 0, 0};
         region.srcSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
         region.srcSubresource.layerCount = 1u;
         region.srcSubresource.baseArrayLayer = 0u;
         region.srcSubresource.mipLevel = 0u;
-
         region.extent.width = srcGpuImage.m_ImageSize.x;
         region.extent.height = srcGpuImage.m_ImageSize.y;
         region.extent.depth = 1u;
-
         region.dstOffset = {0, 0, 0};
         region.dstSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
         region.dstSubresource.layerCount = 1u;
@@ -826,6 +824,28 @@ namespace gce
 
         vkCmdCopyImage(commandBuffer, srcGpuImage.m_Image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, dstGpuImage.m_Image,
                        VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1u, &region);
+    }
+
+    void GraphicsService::CopyGpuImageToGpuBuffer(const VkCommandBuffer& commandBuffer,
+                                                  const GpuImage& srcGpuImage,
+                                                  const GpuBuffer& dstGpuBuffer) const
+    {
+        VkBufferImageCopy region{};
+
+        region.imageOffset = {0, 0, 0};
+        region.imageExtent.width = srcGpuImage.m_ImageSize.x;
+        region.imageExtent.height = srcGpuImage.m_ImageSize.y;
+        region.imageExtent.depth = 1u;
+        region.imageSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+        region.imageSubresource.layerCount = 1u;
+        region.imageSubresource.baseArrayLayer = 0u;
+        region.imageSubresource.mipLevel = 0u;
+        region.bufferOffset = 0;
+        region.bufferRowLength = 0;
+        region.bufferImageHeight = 0;
+
+        vkCmdCopyImageToBuffer(commandBuffer, srcGpuImage.m_Image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, dstGpuBuffer.m_Buffer,
+                               1u, &region);
     }
 
     VkImageView GraphicsService::CreateImageView(const VkImage& image,

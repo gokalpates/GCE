@@ -30,9 +30,6 @@ namespace gce
             void Initialize(const VkFormat& colorFormat, const VkFormat& depthFormat, uint32_t framesInFlightCount);
             void Shutdown();
 
-            void SetInputEnabled(bool flag);
-            bool GetInputEnabled() const;
-
             void Draw(const VkCommandBuffer& commandBuffer, uint32_t currentFrame);
 
         private:
@@ -94,7 +91,7 @@ namespace gce
                                             uint64_t startingOffset,
                                             const CpuBufferView& buffer);
 
-            void SetStyle();
+            void InitializeStyle();
 
             GraphicsService& m_GraphicsService;
             ShaderService& m_ShaderService;
@@ -109,8 +106,6 @@ namespace gce
             VkPipeline m_PointPipeline;
             VkPipeline m_LinePipeline;
             VkPipeline m_TrianglePipeline;
-
-            bool m_IsInputEnabled;
 
             std::vector<DynamicVertexBuffer> m_DynamicVertexBuffers;
 

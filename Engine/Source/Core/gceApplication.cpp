@@ -10,11 +10,13 @@
 #include "System/Editor/gceMainMenuBar.h"
 #include "System/Common/gceTransform.h"
 #include "System/Common/gceDefaultResource.h"
+#include "System/Common/gceMousePicking.h"
 
 namespace gce
 {
     Application::Application(Services& services)
         : m_Services(services),
+          m_StateService(services.GetStateService()),
           m_WindowService(services.GetWindowService()),
           m_ShaderService(services.GetShaderService()),
           m_ResourceManagerService(services.GetResourceManagerService()),
@@ -31,6 +33,7 @@ namespace gce
         AddSystem(std::make_unique<EditorCamera>(services));
         AddSystem(std::make_unique<HierarchyPanel>(services));
         AddSystem(std::make_unique<ComponentInspectorPanel>(services));
+        AddSystem(std::make_unique<MousePicking>(services));
         AddSystem(std::make_unique<EditorGizmo>(services));
         AddSystem(std::make_unique<StatisticsPanel>(services));
         // AddSystem(std::make_unique<DemoWindow>());
@@ -61,6 +64,7 @@ namespace gce
         {
             m_StatisticsService.BeginFrame();
 
+            m_StateService.Commit();
             m_InputService.PollEvents();
             m_GUIService.BeginFrame();
             m_DebugDrawService.BeginFrame();
