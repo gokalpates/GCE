@@ -43,14 +43,15 @@ namespace gce
                 return;
             }
 
+            auto& activeScene = m_SceneService.GetActiveScene();
+            auto& registry = activeScene.GetRegistry();
+
             auto entity = static_cast<entt::entity>(*selectedID);
             if (entity == entt::null)
             {
+                scene::utils::RemoveAllEditorSelections(registry);
                 return;
             }
-
-            auto& activeScene = m_SceneService.GetActiveScene();
-            auto& registry = activeScene.GetRegistry();
 
             if (entity == scene::utils::GetEditorSelectedEntity(registry))
             {
