@@ -1,5 +1,8 @@
 #include "System/Common/gceMousePicking.h"
 
+#include <imgui.h>
+#include <im3d.h>
+
 #include "Core/gceStateKeys.h"
 #include "Scene/gceSceneUtilities.h"
 
@@ -15,18 +18,11 @@ namespace gce
 
     void MousePicking::Initialize()
     {
-        m_StateService.Register<bool>(StateKeys::System::Common::MousePickingEnabled, true);
     }
 
     void MousePicking::Update()
     {
-        auto mousePickingEnabled = m_StateService.TryGet<bool>(StateKeys::System::Common::MousePickingEnabled);
-        if (!mousePickingEnabled)
-        {
-            return;
-        }
-
-        if (!mousePickingEnabled.value())
+        if (ImGui::IsAnyItemHovered() || Im3d::GetHotId())
         {
             return;
         }

@@ -17,6 +17,5 @@ namespace gce
 
         private:
             SceneService& m_SceneService;
-            StateService& m_StateService;
     };
 }  // namespace gce
