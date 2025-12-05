@@ -24,6 +24,7 @@ namespace gce
         io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
         io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
         io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
+        io.ConfigWindowsMoveFromTitleBarOnly = true;
 
         ImGui_ImplGlfw_InitForVulkan(m_WindowService.GetWindow(), true);
 
