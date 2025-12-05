@@ -21,6 +21,7 @@ namespace gce
             void SaveScene();
             void SaveAsScene();
             void ImportModel();
+            void LoadLayout();
 
             void DrawProjectDirectoryTextBox();
             void DrawSceneComboBox();
@@ -29,6 +30,7 @@ namespace gce
             AssetImporterService& m_AssetImporterService;
             PathService& m_PathService;
             SceneService& m_SceneService;
+            GUIService& m_GUIService;
 
             uint32_t m_CreatedSceneIndex;
             std::string m_RenamingBuffer;

@@ -58,8 +58,15 @@ namespace gce
         ImGui_ImplVulkan_Init(&imguiInitInfo);
     }
 
+    void GUIService::ScheduleLayoutSwitch(const std::string& layout)
+    {
+        m_PendingLayout = layout;
+    }
+
     void GUIService::BeginFrame()
     {
+        PerformLayoutSwitch();
+
         ImGui_ImplGlfw_NewFrame();
         ImGui_ImplVulkan_NewFrame();
         ImGui::NewFrame();
@@ -154,6 +161,17 @@ namespace gce
     void GUIService::DestroyImguiDescriptorPool()
     {
         m_GraphicsService.DestroyDescriptorPool(m_ImguiDescriptorPool);
+    }
+
+    void GUIService::PerformLayoutSwitch()
+    {
+        if (!m_PendingLayout)
+        {
+            return;
+        }
+
+        ImGui::LoadIniSettingsFromMemory(m_PendingLayout->c_str(), m_PendingLayout->size());
+        m_PendingLayout.reset();
     }
 
 }  // namespace gce
