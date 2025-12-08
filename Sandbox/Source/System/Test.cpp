@@ -2,12 +2,6 @@
 
 #include <imgui.h>
 
-#include <Scene/Component/gceTransformComponent.h>
-#include <Scene/Component/gceMeshComponent.h>
-#include <Scene/Component/gceMaterialComponent.h>
-#include <Scene/Component/gceRendererComponent.h>
-#include <Scene/gceSceneSerializer.h>
-
 namespace sandbox
 {
     Test::Test(gce::Services& services)
