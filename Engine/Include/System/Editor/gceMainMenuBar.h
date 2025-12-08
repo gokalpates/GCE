@@ -22,6 +22,7 @@ namespace gce
             void SaveAsScene();
             void ImportModel();
             void LoadLayout();
+            void SaveLayout();
 
             void DrawProjectDirectoryTextBox();
             void DrawSceneComboBox();

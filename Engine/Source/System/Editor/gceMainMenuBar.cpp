@@ -71,6 +71,11 @@ namespace gce
                     LoadLayout();
                 }
 
+                if (ImGui::MenuItem("Save Layout"))
+                {
+                    SaveLayout();
+                }
+
                 ImGui::EndMenu();
             }
 
@@ -203,6 +208,33 @@ namespace gce
         }
 
         m_GUIService.ScheduleLayoutSwitch(layoutFile.GetText());
+    }
+
+    void MainMenuBar::SaveLayout()
+    {
+        auto projectDirectory = m_PathService.GetProjectDirectory().string();
+
+        auto saveFile = m_DialogService.SaveFile("Save Layout", projectDirectory);
+        if (!saveFile)
+        {
+            return;
+        }
+
+        auto savingPath = saveFile.value();
+        if (!m_PathService.IsInsideProjectDirectory(savingPath))
+        {
+            m_DialogService.Message("GCE", "Selected path is not under project path.");
+            return;
+        }
+
+        TextFile layoutFile;
+        layoutFile.GetText() = ImGui::SaveIniSettingsToMemory();
+
+        if (!layoutFile.WriteToDisk(savingPath))
+        {
+            m_DialogService.Message("GCE", "Could not save layout file.");
+            return;
+        }
     }
 
     void MainMenuBar::DrawProjectDirectoryTextBox()
