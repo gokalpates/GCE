@@ -12,6 +12,7 @@ namespace gce
           m_AssetImporterService(services.GetAssetImporterService()),
           m_PathService(services.GetPathService()),
           m_SceneService(services.GetSceneService()),
+          m_GUIService(services.GetGUIService()),
           m_CreatedSceneIndex(0u)
     {
     }
@@ -63,6 +64,21 @@ namespace gce
                 ImGui::EndMenu();
             }
 
+            if (ImGui::BeginMenu("View"))
+            {
+                if (ImGui::MenuItem("Load Layout"))
+                {
+                    LoadLayout();
+                }
+
+                if (ImGui::MenuItem("Save Layout"))
+                {
+                    SaveLayout();
+                }
+
+                ImGui::EndMenu();
+            }
+
             DrawProjectDirectoryTextBox();
             DrawSceneComboBox();
 
@@ -77,6 +93,7 @@ namespace gce
     void MainMenuBar::NewScene()
     {
         auto newSceneID = "New Scene " + std::to_string(m_CreatedSceneIndex);
+        m_CreatedSceneIndex += 1u;
 
         m_SceneService.CreateScene(newSceneID);
         m_SceneService.ScheduleSceneSwitch(newSceneID);
@@ -162,6 +179,60 @@ namespace gce
         if (entity == entt::null)
         {
             m_DialogService.Message("GCE", "Could not import given model.");
+            return;
+        }
+    }
+
+    void MainMenuBar::LoadLayout()
+    {
+        auto projectDirectory = m_PathService.GetProjectDirectory().string();
+
+        auto openFile = m_DialogService.OpenFile("Load Layout", projectDirectory);
+        if (!openFile)
+        {
+            return;
+        }
+
+        auto loadingPath = openFile.value();
+        if (!m_PathService.IsInsideProjectDirectory(loadingPath))
+        {
+            m_DialogService.Message("GCE", "Selected path is not under project path.");
+            return;
+        }
+
+        TextFile layoutFile;
+        if (!layoutFile.LoadFromDisk(loadingPath))
+        {
+            m_DialogService.Message("GCE", "Could not load layout file.");
+            return;
+        }
+
+        m_GUIService.ScheduleLayoutSwitch(layoutFile.GetText());
+    }
+
+    void MainMenuBar::SaveLayout()
+    {
+        auto projectDirectory = m_PathService.GetProjectDirectory().string();
+
+        auto saveFile = m_DialogService.SaveFile("Save Layout", projectDirectory);
+        if (!saveFile)
+        {
+            return;
+        }
+
+        auto savingPath = saveFile.value();
+        if (!m_PathService.IsInsideProjectDirectory(savingPath))
+        {
+            m_DialogService.Message("GCE", "Selected path is not under project path.");
+            return;
+        }
+
+        TextFile layoutFile;
+        layoutFile.GetText() = ImGui::SaveIniSettingsToMemory();
+
+        if (!layoutFile.WriteToDisk(savingPath))
+        {
+            m_DialogService.Message("GCE", "Could not save layout file.");
             return;
         }
     }

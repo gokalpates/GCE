@@ -12,6 +12,8 @@ namespace gce
             void Initialize();
             void Shutdown();
 
+            void ScheduleLayoutSwitch(const std::string& layout);
+
             void BeginFrame();
             void EndFrame();
 
@@ -25,10 +27,13 @@ namespace gce
         private:
             void CreateImguiDescriptorPool();
             void DestroyImguiDescriptorPool();
+            void PerformLayoutSwitch();
 
             WindowService& m_WindowService;
             GraphicsService& m_GraphicsService;
 
             VkDescriptorPool m_ImguiDescriptorPool;
+
+            std::optional<std::string> m_PendingLayout;
     };
 }  // namespace gce

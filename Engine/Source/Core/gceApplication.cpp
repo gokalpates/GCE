@@ -8,6 +8,7 @@
 #include "System/Editor/gceStatisticsPanel.h"
 #include "System/Editor/gceEditorGizmo.h"
 #include "System/Editor/gceMainMenuBar.h"
+#include "System/Editor/gceDockSpace.h"
 #include "System/Common/gceTransform.h"
 #include "System/Common/gceDefaultResource.h"
 #include "System/Common/gceMousePicking.h"
@@ -29,6 +30,7 @@ namespace gce
           m_Renderer(std::make_unique<NullRenderer>())
     {
         AddSystem(std::make_unique<DefaultResource>(services));
+        AddSystem(std::make_unique<DockSpace>(services));
         AddSystem(std::make_unique<MainMenuBar>(services));
         AddSystem(std::make_unique<EditorCamera>(services));
         AddSystem(std::make_unique<HierarchyPanel>(services));

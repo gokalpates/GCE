@@ -138,6 +138,7 @@
  "Include/System/Editor/gceStatisticsPanel.h"
  "Include/System/Editor/gceEditorGizmo.h"
  "Include/System/Editor/gceMainMenuBar.h"
+ "Include/System/Editor/gceDockSpace.h"
 
  "Source/System/Common/gceTransform.cpp"
  "Source/System/Common/gceDefaultResource.cpp"
@@ -149,6 +150,8 @@
  "Source/System/Editor/gceStatisticsPanel.cpp"
  "Source/System/Editor/gceEditorGizmo.cpp"
  "Source/System/Editor/gceMainMenuBar.cpp"
+ "Source/System/Editor/gceDockSpace.cpp"
+
 )
 
 # C++ standard
