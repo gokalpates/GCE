@@ -76,6 +76,11 @@ namespace gce
                     SaveLayout();
                 }
 
+                if (ImGui::MenuItem("Reset Layout"))
+                {
+                    ResetLayout();
+                }
+
                 ImGui::EndMenu();
             }
 
@@ -235,6 +240,13 @@ namespace gce
             m_DialogService.Message("GCE", "Could not save layout file.");
             return;
         }
+    }
+
+    void MainMenuBar::ResetLayout()
+    {
+        std::string defaultLayout;
+        gui::utils::GetDefaultLayout(defaultLayout);
+        m_GUIService.ScheduleLayoutSwitch(defaultLayout);
     }
 
     void MainMenuBar::DrawProjectDirectoryTextBox()

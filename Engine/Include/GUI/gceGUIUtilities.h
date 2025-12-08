@@ -11,6 +11,7 @@ namespace gce
         namespace utils
         {
             bool InputText(const char* label, std::string& text, ImGuiInputTextFlags flags = ImGuiInputTextFlags_None);
-        }  // namespace imgui
-    }      // namespace utils
-}  // namespace gce
+            void GetDefaultLayout(std::string& defaultLayout);
+        }  // namespace utils
+    }      // namespace gui
+}  // namespace gce 
