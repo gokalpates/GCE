@@ -6,6 +6,8 @@
 #include <imgui_impl_glfw.h>
 #include <imgui_impl_vulkan.h>
 
+#include "GUI/gceGUIUtilities.h"
+
 namespace gce
 {
     GUIService::GUIService(WindowService& windowService, GraphicsService& graphicsService)
@@ -56,6 +58,8 @@ namespace gce
         imguiInitInfo.PipelineRenderingCreateInfo.pNext = nullptr;
 
         ImGui_ImplVulkan_Init(&imguiInitInfo);
+
+        ResetLayoutToDefault();
     }
 
     void GUIService::ScheduleLayoutSwitch(const std::string& layout)
@@ -172,6 +176,13 @@ namespace gce
 
         ImGui::LoadIniSettingsFromMemory(m_PendingLayout->c_str(), m_PendingLayout->size());
         m_PendingLayout.reset();
+    }
+
+    void GUIService::ResetLayoutToDefault()
+    {
+        std::string defaultLayout;
+        gui::utils::GetDefaultLayout(defaultLayout);
+        ScheduleLayoutSwitch(defaultLayout);
     }
 
 }  // namespace gce
