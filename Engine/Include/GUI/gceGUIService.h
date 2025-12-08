@@ -28,7 +28,6 @@ namespace gce
             void CreateImguiDescriptorPool();
             void DestroyImguiDescriptorPool();
             void PerformLayoutSwitch();
-            void ResetLayoutToDefault();
 
             WindowService& m_WindowService;
             GraphicsService& m_GraphicsService;

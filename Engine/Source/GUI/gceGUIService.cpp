@@ -58,8 +58,6 @@ namespace gce
         imguiInitInfo.PipelineRenderingCreateInfo.pNext = nullptr;
 
         ImGui_ImplVulkan_Init(&imguiInitInfo);
-
-        ResetLayoutToDefault();
     }
 
     void GUIService::ScheduleLayoutSwitch(const std::string& layout)
@@ -176,13 +174,6 @@ namespace gce
 
         ImGui::LoadIniSettingsFromMemory(m_PendingLayout->c_str(), m_PendingLayout->size());
         m_PendingLayout.reset();
-    }
-
-    void GUIService::ResetLayoutToDefault()
-    {
-        std::string defaultLayout;
-        gui::utils::GetDefaultLayout(defaultLayout);
-        ScheduleLayoutSwitch(defaultLayout);
     }
 
 }  // namespace gce
