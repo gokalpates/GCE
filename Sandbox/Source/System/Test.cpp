@@ -4,7 +4,7 @@
 
 namespace sandbox
 {
-    Test::Test(gce::Services& services)
+    Test::Test(gce::Services& services) : m_SceneSystemService(services.GetSceneSystemService())
     {
     }
 

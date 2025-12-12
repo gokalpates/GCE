@@ -16,5 +16,6 @@ namespace sandbox
             void Shutdown() override;
 
         private:
+            gce::SceneSystemService& m_SceneSystemService;
     };
 }  // namespace sandbox
