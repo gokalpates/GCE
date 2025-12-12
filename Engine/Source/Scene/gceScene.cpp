@@ -14,18 +14,28 @@
 
 namespace gce
 {
-    Scene::Scene() : m_Name("Default Scene"), m_IsHierarchyDirty(false)
+    Scene::Scene() : m_SceneName("Default Scene"), m_IsHierarchyDirty(false)
     {
     }
 
-    void Scene::SetName(const std::string& name)
+    void Scene::SetSceneName(const std::string& name)
     {
-        m_Name = name;
+        m_SceneName = name;
     }
 
-    const std::string& Scene::GetName() const
+    const std::string& Scene::GetSceneName() const
     {
-        return m_Name;
+        return m_SceneName;
+    }
+
+    void Scene::SetSystemName(const std::optional<std::string>& name)
+    {
+        m_SystemName = name;
+    }
+
+    const std::optional<std::string>& Scene::GetSystemName() const
+    {
+        return m_SystemName;
     }
 
     entt::registry& Scene::GetRegistry()

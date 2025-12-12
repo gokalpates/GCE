@@ -25,7 +25,13 @@ namespace gce
         const auto& registry = scene.GetRegistry();
 
         nlohmann::json mainJson;
-        mainJson["SceneName"] = scene.GetName();
+        mainJson["SceneName"] = scene.GetSceneName();
+
+        const auto& systemName = scene.GetSystemName();
+        if (systemName)
+        {
+            mainJson["SystemName"] = systemName.value();
+        }
 
         auto entities = registry.view<IdentifierComponent>();
         for (const auto& entity : entities)
@@ -54,7 +60,12 @@ namespace gce
         auto& registry = scene.GetRegistry();
 
         nlohmann::json mainJson = nlohmann::json::parse(inputJson.GetText());
-        scene.SetName(mainJson["SceneName"]);
+        scene.SetSceneName(mainJson["SceneName"]);
+
+        if (mainJson.contains("SystemName"))
+        {
+            scene.SetSystemName(mainJson["SystemName"]);
+        }
 
         for (auto& entityJson : mainJson["Entities"])
         {
