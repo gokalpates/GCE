@@ -2,7 +2,7 @@
 
 #include <Rendering/gceDefaultRenderer.h>
 
-#include "System/Test.h"
+#include "System/Application/TestApplication.h"
 
 namespace sandbox
 {
@@ -13,7 +13,7 @@ namespace sandbox
             {
                 SetRenderer(std::make_unique<gce::DefaultRenderer>(services));
 
-                AddSystem(std::make_unique<Test>(services));
+                AddSystem(std::make_unique<TestApplication>(services));
             }
 
             ~Sandbox() override
