@@ -17,5 +17,6 @@ namespace sandbox
 
         private:
             gce::Services& m_Services;
+            gce::SystemService& m_SystemService;
     };
 }  // namespace sandbox
