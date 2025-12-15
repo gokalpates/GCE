@@ -5,17 +5,17 @@
 
 namespace sandbox
 {
-    class TestScene : public gce::ISystem
+    class Test : public gce::ISystem
     {
         public:
-            TestScene(gce::Services& services);
-            ~TestScene() override;
+            Test(gce::Services& services);
+            ~Test() override;
 
             void Initialize() override;
             void Update() override;
             void Shutdown() override;
 
         private:
-            gce::LoggerService& m_LoggerService;
+            gce::Services& m_Services;
     };
 }  // namespace sandbox
