@@ -13,6 +13,7 @@ namespace gce
           m_PathService(services.GetPathService()),
           m_SceneService(services.GetSceneService()),
           m_GUIService(services.GetGUIService()),
+          m_SystemService(services.GetSystemService()),
           m_CreatedSceneIndex(0u)
     {
     }
@@ -81,6 +82,7 @@ namespace gce
 
             DrawProjectDirectoryTextBox();
             DrawSceneSelectionComboBox();
+            DrawSceneSystemComboBox();
 
             ImGui::EndMainMenuBar();
         }
@@ -317,6 +319,41 @@ namespace gce
             }
 
             ImGui::EndPopup();
+        }
+
+        ImGui::PopID();
+    }
+
+    void MainMenuBar::DrawSceneSystemComboBox()
+    {
+        auto& activeScene = m_SceneService.GetActiveScene();
+        const auto& systemName = activeScene.GetSystemName();
+
+        auto previewText = systemName.value_or("No Scene System");
+        auto textSize = ImGui::CalcTextSize(previewText.c_str()).x + 40.f;
+
+        ImGui::PushID("SceneSystemComboBox");
+
+        ImGui::SetNextItemWidth(textSize);
+        if (ImGui::BeginCombo("", previewText.c_str()))
+        {
+            if (ImGui::Selectable("No Scene System"))
+            {
+                activeScene.SetSystemName(std::nullopt);
+            }
+
+            std::vector<std::string> sceneSystemNames;
+            m_SystemService.GetSceneSystemNames(sceneSystemNames);
+
+            for (auto& candicateSystemName : sceneSystemNames)
+            {
+                if (ImGui::Selectable(candicateSystemName.c_str()))
+                {
+                    activeScene.SetSystemName(candicateSystemName);
+                }
+            }
+
+            ImGui::EndCombo();
         }
 
         ImGui::PopID();
