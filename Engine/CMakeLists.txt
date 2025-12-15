@@ -29,6 +29,7 @@
  "Include/Core/gceStateService.h"
  "Include/Core/gceStateType.h"
  "Include/Core/gceStateKeys.h"
+ "Include/Core/gceSystemService.h"
 
  "Source/Core/gceServices.cpp" 
  "Source/Core/gceLoggerService.cpp"
@@ -51,6 +52,7 @@
  "Source/Core/gcePathService.cpp"
  "Source/Core/gceResourceReference.cpp"
  "Source/Core/gceStateService.cpp"
+ "Source/Core/gceSystemService.cpp"
 
  # Graphics
  "Include/Graphics/gceGraphicsService.h"
