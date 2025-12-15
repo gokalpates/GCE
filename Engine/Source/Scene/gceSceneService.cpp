@@ -23,15 +23,9 @@ namespace gce
         m_Scenes.clear();
     }
 
-    bool SceneService::ProcessSceneChange()
+    bool SceneService::ShouldSceneChange()
     {
-        if (!m_PendingSceneID)
-        {
-            return false;
-        }
-
-        PerformSceneSwitch();
-        return true;
+        return m_PendingSceneID.has_value();
     }
 
     void SceneService::SetSceneSerializer(const SceneSerializer& serializer)

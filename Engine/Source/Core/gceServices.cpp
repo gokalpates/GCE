@@ -21,7 +21,7 @@ namespace gce
                              m_ResourceManagerService,
                              m_PathService),
           m_AssetImporterService(m_LoggerService, m_ResourceManagerService, m_SceneService, m_GraphicsService, m_PathService),
-          m_SceneSystemService(m_LoggerService)
+          m_SystemService(m_LoggerService)
     {
     }
 
@@ -126,9 +126,9 @@ namespace gce
         return m_DialogService;
     }
 
-    SceneSystemService& Services::GetSceneSystemService()
+    SystemService& Services::GetSystemService()
     {
-        return m_SceneSystemService;
+        return m_SystemService;
     }
 
 }  // namespace gce

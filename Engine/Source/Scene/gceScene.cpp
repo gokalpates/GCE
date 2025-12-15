@@ -28,16 +28,6 @@ namespace gce
         return m_SceneName;
     }
 
-    void Scene::SetSystemName(const std::optional<std::string>& name)
-    {
-        m_SystemName = name;
-    }
-
-    const std::optional<std::string>& Scene::GetSystemName() const
-    {
-        return m_SystemName;
-    }
-
     entt::registry& Scene::GetRegistry()
     {
         return m_Registry;

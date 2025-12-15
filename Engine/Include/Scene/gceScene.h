@@ -15,8 +15,6 @@ namespace gce
 
             void SetSceneName(const std::string& name);
             const std::string& GetSceneName() const;
-            void SetSystemName(const std::optional<std::string>& name);
-            const std::optional<std::string>& GetSystemName() const;
             entt::registry& GetRegistry();
             const entt::registry& GetRegistry() const;
 
@@ -36,7 +34,6 @@ namespace gce
 
         private:
             std::string m_SceneName;
-            std::optional<std::string> m_SystemName;
             entt::registry m_Registry;
 
             bool m_IsHierarchyDirty;

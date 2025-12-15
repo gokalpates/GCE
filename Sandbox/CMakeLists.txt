@@ -1,11 +1,9 @@
 add_executable (Sandbox
 
- "Include/System/Application/TestApplication.h"
- "Include/System/Scene/TestScene.h"
+ "Include/System/Test.h"
 
  "Source/Sandbox.cpp"
- "Source/System/Application/TestApplication.cpp"
- "Source/System/Scene/TestScene.cpp"
+ "Source/System/Test.cpp"
 
 )
 

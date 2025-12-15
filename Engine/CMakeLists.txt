@@ -29,6 +29,7 @@
  "Include/Core/gceStateService.h"
  "Include/Core/gceStateType.h"
  "Include/Core/gceStateKeys.h"
+ "Include/Core/gceSystemService.h"
 
  "Source/Core/gceServices.cpp" 
  "Source/Core/gceLoggerService.cpp"
@@ -51,6 +52,7 @@
  "Source/Core/gcePathService.cpp"
  "Source/Core/gceResourceReference.cpp"
  "Source/Core/gceStateService.cpp"
+ "Source/Core/gceSystemService.cpp"
 
  # Graphics
  "Include/Graphics/gceGraphicsService.h"
@@ -112,7 +114,6 @@
  "Include/Scene/gceAssetImporterService.h"
  "Include/Scene/gceSceneSerializer.h"
  "Include/Scene/gceComponentSerializer.h"
- "Include/Scene/gceSceneSystemService.h"
  "Include/Scene/Component/gceIdentifierComponent.h"
  "Include/Scene/Component/gceTransformComponent.h"
  "Include/Scene/Component/gceEditorSelectedEntityTag.h"
@@ -127,7 +128,6 @@
  "Source/Scene/gceSceneService.cpp"
  "Source/Scene/gceAssetImporterService.cpp"
  "Source/Scene/gceSceneSerializer.cpp"
- "Source/Scene/gceSceneSystemService.cpp"
 
  # System
  "Include/System/Common/gceTransform.h"
