@@ -21,7 +21,8 @@ namespace gce
             void Initialize();
             void Shutdown();
 
-            bool ProcessSceneChange();
+            bool ShouldSceneChange();
+            void PerformSceneSwitch();
 
             void SetSceneSerializer(const SceneSerializer& serializer);
             Resource<Scene>& LoadScene(const std::filesystem::path& path);
@@ -40,8 +41,6 @@ namespace gce
             void ScheduleSceneSwitch(const std::string& id);
 
         private:
-            void PerformSceneSwitch();
-
             PathService& m_PathService;
             LoggerService& m_LoggerService;
 
