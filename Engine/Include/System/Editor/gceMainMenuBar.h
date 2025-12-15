@@ -25,13 +25,15 @@ namespace gce
             void SaveLayout();
 
             void DrawProjectDirectoryTextBox();
-            void DrawSceneComboBox();
+            void DrawSceneSelectionComboBox();
+            void DrawSceneSystemComboBox();
 
             DialogService& m_DialogService;
             AssetImporterService& m_AssetImporterService;
             PathService& m_PathService;
             SceneService& m_SceneService;
             GUIService& m_GUIService;
+            SceneSystemService& m_SceneSystemService;
 
             uint32_t m_CreatedSceneIndex;
             std::string m_RenamingBuffer;

@@ -110,7 +110,7 @@ namespace gce
         }
 
         Resource<Scene> scene;
-        scene->SetName(id);
+        scene->SetSceneName(id);
 
         m_Scenes[id] = std::move(scene);
         return m_Scenes[id];
