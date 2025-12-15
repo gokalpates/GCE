@@ -13,14 +13,14 @@ namespace gce
             return;
         }
 
-        auto it = m_Systems.find(*name);
-        if (it == m_Systems.end())
+        auto iterator = m_Systems.find(*name);
+        if (iterator == m_Systems.end())
         {
             m_LoggerService.Warning("Scene system '{}' called for initialize but it does not exist.", *name);
             return;
         }
 
-        it->second->Initialize();
+        iterator->second->Initialize();
     }
 
     void SceneSystemService::RunOnSceneUpdate(const std::optional<std::string>& name)
@@ -30,14 +30,14 @@ namespace gce
             return;
         }
 
-        auto it = m_Systems.find(*name);
-        if (it == m_Systems.end())
+        auto iterator = m_Systems.find(*name);
+        if (iterator == m_Systems.end())
         {
             m_LoggerService.Warning("Scene system '{}' called for update but it does not exist.", *name);
             return;
         }
 
-        it->second->Update();
+        iterator->second->Update();
     }
 
     void SceneSystemService::RunOnSceneShutdown(const std::optional<std::string>& name)
@@ -47,14 +47,14 @@ namespace gce
             return;
         }
 
-        auto it = m_Systems.find(*name);
-        if (it == m_Systems.end())
+        auto iterator = m_Systems.find(*name);
+        if (iterator == m_Systems.end())
         {
             m_LoggerService.Warning("Scene system '{}' called for shutdown but it does not exist.", *name);
             return;
         }
 
-        it->second->Shutdown();
+        iterator->second->Shutdown();
     }
 
     void SceneSystemService::AddSystem(const std::string& name, std::unique_ptr<ISystem> system)
