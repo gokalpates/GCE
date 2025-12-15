@@ -1,8 +1,6 @@
 #pragma once
 
 #include <memory>
-#include <vector>
-#include <filesystem>
 
 #include "Core/gceServices.h"
 #include "Core/gceISystem.h"
@@ -33,9 +31,9 @@ namespace gce
             DebugDrawService& m_DebugDrawService;
             SceneService& m_SceneService;
             AssetImporterService& m_AssetImporterService;
+            SystemService& m_SystemService;
 
             std::unique_ptr<IRenderer> m_Renderer;
-            std::vector<std::unique_ptr<ISystem>> m_Systems;
     };
 }  // namespace gce
 

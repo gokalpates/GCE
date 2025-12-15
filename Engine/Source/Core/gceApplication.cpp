@@ -27,6 +27,7 @@ namespace gce
           m_DebugDrawService(services.GetDebugDrawService()),
           m_SceneService(services.GetSceneService()),
           m_AssetImporterService(services.GetAssetImporterService()),
+          m_SystemService(services.GetSystemService()),
           m_Renderer(std::make_unique<NullRenderer>())
     {
         AddSystem(std::make_unique<DefaultResource>(services));
@@ -44,7 +45,7 @@ namespace gce
 
     void Application::AddSystem(std::unique_ptr<ISystem> system)
     {
-        m_Systems.emplace_back(std::move(system));
+        m_SystemService.AddApplicationSystem(std::move(system));
     }
 
     void Application::SetRenderer(std::unique_ptr<IRenderer> renderer)
@@ -57,10 +58,7 @@ namespace gce
         m_Renderer->Initialize();
         m_ShaderService.EndCompilingSession();
 
-        for (auto& system : m_Systems)
-        {
-            system->Initialize();
-        }
+        m_SystemService.InitializeApplicationSystems();
 
         while (!m_WindowService.WindowShouldClose())
         {
@@ -76,10 +74,7 @@ namespace gce
                 m_AssetImporterService.LoadSceneResources();
             }
 
-            for (auto& system : m_Systems)
-            {
-                system->Update();
-            }
+            m_SystemService.UpdateApplicationSystems();
 
             m_DebugDrawService.EndFrame();
             m_GUIService.EndFrame();
@@ -89,12 +84,7 @@ namespace gce
             m_StatisticsService.EndFrame();
         }
 
-        for (auto it = m_Systems.rbegin(); it != m_Systems.rend(); ++it)
-        {
-            it->get()->Shutdown();
-        }
-
-        m_Systems.clear();
+        m_SystemService.ShutdownApplicationSystems();
 
         m_Renderer->Shutdown();
     }

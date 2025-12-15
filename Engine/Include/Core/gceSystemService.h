@@ -6,7 +6,6 @@
 #include <unordered_map>
 
 #include "Core/gceISystem.h"
-#include "Core/gceSystemType.h"
 #include "Core/gceLoggerService.h"
 
 namespace gce
@@ -16,12 +15,12 @@ namespace gce
         public:
             SystemService(LoggerService& loggerService);
 
-            void AddSystem(const std::string& name, std::unique_ptr<ISystem> system, SystemType type = SystemType::Application);
-
+            void AddApplicationSystem(std::unique_ptr<ISystem> system);
             void InitializeApplicationSystems();
             void UpdateApplicationSystems();
             void ShutdownApplicationSystems();
 
+            void AddSceneSystem(const std::string name, std::unique_ptr<ISystem> system);
             bool HasSceneSystem(const std::string& name);
             ISystem& GetSceneSystem(const std::string& name);
             void GetSceneSystemNames(std::vector<std::string>& names);

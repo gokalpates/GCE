@@ -16,6 +16,7 @@
 #include "Graphics/gceDebugDrawService.h"
 #include "Scene/gceAssetImporterService.h"
 #include "Core/gceDialogService.h"
+#include "Core/gceSystemService.h"
 
 namespace gce
 {
@@ -44,6 +45,7 @@ namespace gce
             DebugDrawService& GetDebugDrawService();
             AssetImporterService& GetAssetImporterService();
             DialogService& GetDialogService();
+            SystemService& GetSystemService();
 
         private:
             ServiceConfiguration m_Configuration;
@@ -63,5 +65,6 @@ namespace gce
             DebugDrawService m_DebugDrawService;
             AssetImporterService m_AssetImporterService;
             DialogService m_DialogService;
+            SystemService m_SystemService;
     };
 }  // namespace gce

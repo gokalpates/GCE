@@ -8,27 +8,9 @@ namespace gce
     {
     }
 
-    void SystemService::AddSystem(const std::string& name, std::unique_ptr<ISystem> system, SystemType type)
+    void SystemService::AddApplicationSystem(std::unique_ptr<ISystem> system)
     {
-        if (type == SystemType::Application)
-        {
-            m_ApplicationSystems.emplace_back(std::move(system));
-            return;
-        }
-
-        if (name.empty())
-        {
-            m_LoggerService.Error("Could not add scene system. Scene system should have a name.");
-            GCE_THROW_EXCEPTION;
-        }
-
-        if (HasSceneSystem(name))
-        {
-            m_LoggerService.Warning("System service already has a scene system named '{}'.", name);
-            return;
-        }
-
-        m_SceneSystems.emplace(name, std::move(system));
+        m_ApplicationSystems.emplace_back(std::move(system));
     }
 
     void SystemService::InitializeApplicationSystems()
@@ -53,6 +35,23 @@ namespace gce
         {
             iterator->get()->Shutdown();
         }
+    }
+
+    void SystemService::AddSceneSystem(const std::string name, std::unique_ptr<ISystem> system)
+    {
+        if (name.empty())
+        {
+            m_LoggerService.Error("Could not add scene system. Scene system should have a name.");
+            GCE_THROW_EXCEPTION;
+        }
+
+        if (HasSceneSystem(name))
+        {
+            m_LoggerService.Warning("System service already has a scene system named '{}'.", name);
+            return;
+        }
+
+        m_SceneSystems.emplace(name, std::move(system));
     }
 
     bool SystemService::HasSceneSystem(const std::string& name)

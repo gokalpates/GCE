@@ -30,7 +30,6 @@
  "Include/Core/gceStateType.h"
  "Include/Core/gceStateKeys.h"
  "Include/Core/gceSystemService.h"
- "Include/Core/gceSystemType.h"
 
  "Source/Core/gceServices.cpp" 
  "Source/Core/gceLoggerService.cpp"
