@@ -47,7 +47,9 @@ namespace gce
 
     void Simulation::Update()
     {
-        if (m_SimulationStateService.GetCurrentState() == SimulationState::Idle)
+        SimulationState state = m_SimulationStateService.GetCurrentState();
+
+        if (state == SimulationState::Idle)
         {
             OnIdle();
         }
