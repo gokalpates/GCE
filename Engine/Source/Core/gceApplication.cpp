@@ -12,6 +12,7 @@
 #include "System/Common/gceTransform.h"
 #include "System/Common/gceDefaultResource.h"
 #include "System/Common/gceMousePicking.h"
+#include "System/Common/gceSimulation.h"
 
 namespace gce
 {
@@ -32,6 +33,7 @@ namespace gce
           m_Renderer(std::make_unique<NullRenderer>())
     {
         AddSystem(std::make_unique<DefaultResource>(services));
+        AddSystem(std::make_unique<Simulation>(services));
         AddSystem(std::make_unique<DockSpace>(services));
         AddSystem(std::make_unique<MainMenuBar>(services));
         AddSystem(std::make_unique<EditorCamera>(services));
@@ -70,12 +72,6 @@ namespace gce
             m_GUIService.BeginFrame();
             m_DebugDrawService.BeginFrame();
             m_SimulationStateService.Commit();
-
-            if (m_SceneService.ShouldSceneChange())
-            {
-                m_SceneService.PerformSceneSwitch();
-                m_AssetImporterService.LoadSceneResources();
-            }
 
             m_SystemService.UpdateApplicationSystems();
 
