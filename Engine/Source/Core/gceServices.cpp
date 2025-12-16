@@ -131,4 +131,9 @@ namespace gce
         return m_SystemService;
     }
 
+    SimulationStateService& Services::GetSimulationStateService()
+    {
+        return m_SimulationStateService;
+    }
+
 }  // namespace gce
