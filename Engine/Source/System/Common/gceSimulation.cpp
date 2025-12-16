@@ -14,8 +14,33 @@ namespace gce
 
     void Simulation::Initialize()
     {
-        auto onStateEnter = [](SimulationState state) {};
-        auto onStateExit = [](SimulationState state) {};
+        auto onStateEnter = [this](SimulationState state)
+        {
+            switch (state)
+            {
+                case gce::SimulationState::Idle:
+                    break;
+                case gce::SimulationState::Running:
+                    RunSceneSystemInitialize();
+                    break;
+                default:
+                    break;
+            }
+        };
+
+        auto onStateExit = [this](SimulationState state)
+        {
+            switch (state)
+            {
+                case gce::SimulationState::Idle:
+                    break;
+                case gce::SimulationState::Running:
+                    RunSceneSystemShutdown();
+                    break;
+                default:
+                    break;
+            }
+        };
 
         m_SimulationStateService.BindHooks(onStateEnter, onStateExit);
     }
