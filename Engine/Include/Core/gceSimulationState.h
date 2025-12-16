@@ -5,8 +5,6 @@ namespace gce
     enum class SimulationState
     {
         Idle,
-        Initialize,
-        Execute,
-        Shutdown,
+        Running
     };
 }  // namespace gce
