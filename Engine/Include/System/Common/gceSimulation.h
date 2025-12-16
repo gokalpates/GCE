@@ -21,8 +21,6 @@ namespace gce
             void RunSceneSystemInitialize();
             void RunSceneSystemShutdown();
 
-            void TestUI();
-
             SimulationStateService& m_SimulationStateService;
             SceneService& m_SceneService;
             AssetImporterService& m_AssetImporterService;
