@@ -15,5 +15,6 @@ namespace sandbox
             void Shutdown() override;
 
         private:
+            gce::LoggerService& m_LoggerService;
     };
 }  // namespace sandbox
