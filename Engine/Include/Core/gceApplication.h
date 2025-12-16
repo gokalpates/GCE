@@ -32,6 +32,7 @@ namespace gce
             SceneService& m_SceneService;
             AssetImporterService& m_AssetImporterService;
             SystemService& m_SystemService;
+            SimulationStateService& m_SimulationStateService;
 
             std::unique_ptr<IRenderer> m_Renderer;
     };

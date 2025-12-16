@@ -28,6 +28,7 @@ namespace gce
           m_SceneService(services.GetSceneService()),
           m_AssetImporterService(services.GetAssetImporterService()),
           m_SystemService(services.GetSystemService()),
+          m_SimulationStateService(services.GetSimulationStateService()),
           m_Renderer(std::make_unique<NullRenderer>())
     {
         AddSystem(std::make_unique<DefaultResource>(services));
@@ -68,6 +69,7 @@ namespace gce
             m_InputService.PollEvents();
             m_GUIService.BeginFrame();
             m_DebugDrawService.BeginFrame();
+            m_SimulationStateService.Commit();
 
             if (m_SceneService.ShouldSceneChange())
             {
