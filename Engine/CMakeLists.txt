@@ -30,6 +30,8 @@
  "Include/Core/gceStateType.h"
  "Include/Core/gceStateKeys.h"
  "Include/Core/gceSystemService.h"
+ "Include/Core/gceSimulationState.h"
+ "Include/Core/gceSimulationStateService.h"
 
  "Source/Core/gceServices.cpp" 
  "Source/Core/gceLoggerService.cpp"
@@ -53,6 +55,7 @@
  "Source/Core/gceResourceReference.cpp"
  "Source/Core/gceStateService.cpp"
  "Source/Core/gceSystemService.cpp"
+ "Source/Core/gceSimulationStateService.cpp"
 
  # Graphics
  "Include/Graphics/gceGraphicsService.h"
