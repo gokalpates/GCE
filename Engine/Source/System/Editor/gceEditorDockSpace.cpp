@@ -1,23 +1,23 @@
-#include "System/Editor/gceDockSpace.h"
+#include "System/Editor/gceEditorDockSpace.h"
 
 #include <imgui.h>
 
 namespace gce
 {
-    DockSpace::DockSpace(Services& services)
+    EditorDockSpace::EditorDockSpace(Services& services)
     {
     }
 
-    void DockSpace::Initialize()
+    void EditorDockSpace::Initialize()
     {
     }
 
-    void DockSpace::Update()
+    void EditorDockSpace::Update()
     {
         ImGui::DockSpaceOverViewport(ImGui::GetID("MainDockSpace"), nullptr, ImGuiDockNodeFlags_PassthruCentralNode);
     }
 
-    void DockSpace::Shutdown()
+    void EditorDockSpace::Shutdown()
     {
     }
 }  // namespace gce

@@ -1,4 +1,4 @@
-#include "System/Editor/gceComponentInspectorPanel.h"
+#include "System/Editor/gceEditorComponentInspectorPanel.h"
 
 #include <imgui.h>
 
@@ -191,21 +191,21 @@ namespace gce
         }
     }  // namespace
 
-    ComponentInspectorPanel::ComponentInspectorPanel(Services& services)
+    EditorComponentInspectorPanel::EditorComponentInspectorPanel(Services& services)
         : m_SceneService(services.GetSceneService()),
           m_ResourceManagerService(services.GetResourceManagerService())
     {
     }
 
-    ComponentInspectorPanel::~ComponentInspectorPanel()
+    EditorComponentInspectorPanel::~EditorComponentInspectorPanel()
     {
     }
 
-    void ComponentInspectorPanel::Initialize()
+    void EditorComponentInspectorPanel::Initialize()
     {
     }
 
-    void ComponentInspectorPanel::Update()
+    void EditorComponentInspectorPanel::Update()
     {
         auto& activeScene = m_SceneService.GetActiveScene();
 
@@ -228,11 +228,11 @@ namespace gce
         ImGui::End();
     }
 
-    void ComponentInspectorPanel::Shutdown()
+    void EditorComponentInspectorPanel::Shutdown()
     {
     }
 
-    void ComponentInspectorPanel::RenderIdentifierComponentPanel(entt::registry& registry, entt::entity selectedEntity)
+    void EditorComponentInspectorPanel::RenderIdentifierComponentPanel(entt::registry& registry, entt::entity selectedEntity)
     {
         if (ImGui::CollapsingHeader("Identifier Component"))
         {
@@ -248,7 +248,7 @@ namespace gce
         }
     }
 
-    void ComponentInspectorPanel::RenderHierarchyComponentPanel(entt::registry& registry, entt::entity selectedEntity)
+    void EditorComponentInspectorPanel::RenderHierarchyComponentPanel(entt::registry& registry, entt::entity selectedEntity)
     {
         if (ImGui::CollapsingHeader("Hierarchy Component"))
         {
@@ -270,7 +270,7 @@ namespace gce
         }
     }
 
-    void ComponentInspectorPanel::RenderTransformComponentPanel(entt::registry& registry, entt::entity selectedEntity)
+    void EditorComponentInspectorPanel::RenderTransformComponentPanel(entt::registry& registry, entt::entity selectedEntity)
     {
         if (ImGui::CollapsingHeader("Transform Component"))
         {
@@ -292,7 +292,7 @@ namespace gce
         }
     }
 
-    void ComponentInspectorPanel::RenderMeshComponentPanel(entt::registry& registry, entt::entity selectedEntity)
+    void EditorComponentInspectorPanel::RenderMeshComponentPanel(entt::registry& registry, entt::entity selectedEntity)
     {
         if (ImGui::CollapsingHeader("Mesh Component"))
         {
@@ -340,7 +340,7 @@ namespace gce
         }
     }
 
-    void ComponentInspectorPanel::RenderMaterialComponentPanel(entt::registry& registry, entt::entity selectedEntity)
+    void EditorComponentInspectorPanel::RenderMaterialComponentPanel(entt::registry& registry, entt::entity selectedEntity)
     {
         if (ImGui::CollapsingHeader("Material Component"))
         {
@@ -388,7 +388,7 @@ namespace gce
         }
     }
 
-    void ComponentInspectorPanel::RenderRendererComponentPanel(entt::registry& registry, entt::entity selectedEntity)
+    void EditorComponentInspectorPanel::RenderRendererComponentPanel(entt::registry& registry, entt::entity selectedEntity)
     {
         if (ImGui::CollapsingHeader("Renderer Component"))
         {
@@ -437,7 +437,7 @@ namespace gce
         }
     }
 
-    void ComponentInspectorPanel::RenderComponentPanels(entt::registry& registry, entt::entity selectedEntity)
+    void EditorComponentInspectorPanel::RenderComponentPanels(entt::registry& registry, entt::entity selectedEntity)
     {
         RenderIdentifierComponentPanel(registry, selectedEntity);
         RenderHierarchyComponentPanel(registry, selectedEntity);
@@ -459,7 +459,7 @@ namespace gce
         }
     }
 
-    void ComponentInspectorPanel::RenderWindowContextMenu(entt::registry& registry, entt::entity selectedEntity)
+    void EditorComponentInspectorPanel::RenderWindowContextMenu(entt::registry& registry, entt::entity selectedEntity)
     {
         if (ImGui::BeginPopupContextWindow())
         {
@@ -470,7 +470,7 @@ namespace gce
         }
     }
 
-    void ComponentInspectorPanel::RenderAddComponentMenu(entt::registry& registry, entt::entity selectedEntity)
+    void EditorComponentInspectorPanel::RenderAddComponentMenu(entt::registry& registry, entt::entity selectedEntity)
     {
         if (ImGui::BeginMenu("Add"))
         {
@@ -482,7 +482,7 @@ namespace gce
         }
     }
 
-    void ComponentInspectorPanel::RenderRemoveComponentMenu(entt::registry& registry, entt::entity selectedEntity)
+    void EditorComponentInspectorPanel::RenderRemoveComponentMenu(entt::registry& registry, entt::entity selectedEntity)
     {
         if (ImGui::BeginMenu("Remove"))
         {

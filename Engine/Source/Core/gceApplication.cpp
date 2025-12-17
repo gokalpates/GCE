@@ -1,19 +1,18 @@
 #include "Core/gceApplication.h"
 
 #include "Rendering/gceNullRenderer.h"
-#include "System/Editor/gceDemoWindow.h"
-#include "System/Editor/gceHierarchyPanel.h"
-#include "System/Editor/gceComponentInspectorPanel.h"
+#include "System/Editor/gceEditorDemoWindow.h"
+#include "System/Editor/gceEditorHierarchyPanel.h"
+#include "System/Editor/gceEditorComponentInspectorPanel.h"
 #include "System/Editor/gceEditorCamera.h"
-#include "System/Editor/gceStatisticsPanel.h"
+#include "System/Editor/gceEditorStatisticsPanel.h"
 #include "System/Editor/gceEditorGizmo.h"
-#include "System/Editor/gceMainMenuBar.h"
-#include "System/Editor/gceDockSpace.h"
+#include "System/Editor/gceEditorMainMenuBar.h"
+#include "System/Editor/gceEditorDockSpace.h"
+#include "System/Editor/gceEditorMousePicking.h"
 #include "System/Common/gceTransformSystem.h"
-#include "System/Common/gceDefaultResource.h"
-#include "System/Common/gceMousePicking.h"
-#include "System/Common/gceSimulationOrchestrator.h"
-#include "System/Common/gceSceneSystemUpdateExecutor.h"
+#include "System/Common/gceDefaultResourceLoaderSystem.h"
+#include "System/Common/gceSimulationControllerSystem.h"
 
 namespace gce
 {
@@ -33,18 +32,17 @@ namespace gce
           m_SimulationStateService(services.GetSimulationStateService()),
           m_Renderer(std::make_unique<NullRenderer>())
     {
-        AddSystem(std::make_unique<DefaultResource>(services));
-        AddSystem(std::make_unique<SimulationOrchestrator>(services));
-        AddSystem(std::make_unique<DockSpace>(services));
-        AddSystem(std::make_unique<MainMenuBar>(services));
+        AddSystem(std::make_unique<DefaultResourceLoaderSystem>(services));
+        AddSystem(std::make_unique<SimulationControllerSystem>(services));
+        AddSystem(std::make_unique<EditorDockSpace>(services));
+        AddSystem(std::make_unique<EditorMainMenuBar>(services));
         AddSystem(std::make_unique<EditorCamera>(services));
-        AddSystem(std::make_unique<HierarchyPanel>(services));
-        AddSystem(std::make_unique<ComponentInspectorPanel>(services));
-        AddSystem(std::make_unique<MousePicking>(services));
+        AddSystem(std::make_unique<EditorHierarchyPanel>(services));
+        AddSystem(std::make_unique<EditorComponentInspectorPanel>(services));
+        AddSystem(std::make_unique<EditorMousePicking>(services));
         AddSystem(std::make_unique<EditorGizmo>(services));
-        AddSystem(std::make_unique<StatisticsPanel>(services));
-        // AddSystem(std::make_unique<DemoWindow>());
-        AddSystem(std::make_unique<SceneSystemUpdateExecutor>(services));
+        AddSystem(std::make_unique<EditorStatisticsPanel>(services));
+        AddSystem(std::make_unique<EditorDemoWindow>());
         AddSystem(std::make_unique<TransformSystem>(services));
     }
 

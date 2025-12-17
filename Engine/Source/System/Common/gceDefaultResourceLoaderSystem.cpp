@@ -1,21 +1,21 @@
-#include "System/Common/gceDefaultResource.h"
+#include "System/Common/gceDefaultResourceLoaderSystem.h"
 
 #include "Core/gceMaterialKeys.h"
 
 namespace gce
 {
-    DefaultResource::DefaultResource(Services& services)
+    DefaultResourceLoaderSystem::DefaultResourceLoaderSystem(Services& services)
         : m_GraphicsService(services.GetGraphicsService()),
           m_ResourceManagerService(services.GetResourceManagerService()),
           m_PathService(services.GetPathService())
     {
     }
 
-    DefaultResource::~DefaultResource()
+    DefaultResourceLoaderSystem::~DefaultResourceLoaderSystem()
     {
     }
 
-    void DefaultResource::Initialize()
+    void DefaultResourceLoaderSystem::Initialize()
     {
         LoadDefaultTexture();
         CreateDefaultMaterial();
@@ -23,15 +23,15 @@ namespace gce
         CreateDefaultMeshes();
     }
 
-    void DefaultResource::Update()
+    void DefaultResourceLoaderSystem::Update()
     {
     }
 
-    void DefaultResource::Shutdown()
+    void DefaultResourceLoaderSystem::Shutdown()
     {
     }
 
-    void DefaultResource::LoadDefaultTexture()
+    void DefaultResourceLoaderSystem::LoadDefaultTexture()
     {
         auto defaultEngineTextureRelativePath = "EngineAsset/Texture/Default.png";
 
@@ -42,7 +42,7 @@ namespace gce
         m_GraphicsService.UpdateImageBindlessDescriptorSet(gpuImage.Get());
     }
 
-    void DefaultResource::CreateDefaultMaterial()
+    void DefaultResourceLoaderSystem::CreateDefaultMaterial()
     {
         auto& defaultMaterial = m_ResourceManagerService.CreateMaterial("Engine_DefaultMaterial");
 
@@ -52,12 +52,12 @@ namespace gce
         defaultMaterial->SetProperty(MaterialKeys::BaseColorValue, magenta);
     }
 
-    void DefaultResource::CreateDefaultMeshes()
+    void DefaultResourceLoaderSystem::CreateDefaultMeshes()
     {
         CreateCubeMesh();
     }
 
-    void DefaultResource::CreateCubeMesh()
+    void DefaultResourceLoaderSystem::CreateCubeMesh()
     {
         const float halfWidth = 0.5f;
 

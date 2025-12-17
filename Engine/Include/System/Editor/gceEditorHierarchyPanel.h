@@ -5,11 +5,11 @@
 
 namespace gce
 {
-    class HierarchyPanel : public ISystem
+    class EditorHierarchyPanel : public ISystem
     {
         public:
-            explicit HierarchyPanel(Services& services);
-            ~HierarchyPanel() override;
+            explicit EditorHierarchyPanel(Services& services);
+            ~EditorHierarchyPanel() override;
 
             void Initialize() override;
             void Update() override;

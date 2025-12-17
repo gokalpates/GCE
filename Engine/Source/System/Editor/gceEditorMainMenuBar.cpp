@@ -1,4 +1,4 @@
-#include "System/Editor/gceMainMenuBar.h"
+#include "System/Editor/gceEditorMainMenuBar.h"
 
 #include <imgui.h>
 
@@ -7,7 +7,7 @@
 
 namespace gce
 {
-    MainMenuBar::MainMenuBar(Services& services)
+    EditorMainMenuBar::EditorMainMenuBar(Services& services)
         : m_DialogService(services.GetDialogService()),
           m_AssetImporterService(services.GetAssetImporterService()),
           m_PathService(services.GetPathService()),
@@ -19,15 +19,15 @@ namespace gce
     {
     }
 
-    MainMenuBar::~MainMenuBar()
+    EditorMainMenuBar::~EditorMainMenuBar()
     {
     }
 
-    void MainMenuBar::Initialize()
+    void EditorMainMenuBar::Initialize()
     {
     }
 
-    void MainMenuBar::Update()
+    void EditorMainMenuBar::Update()
     {
         if (ImGui::BeginMainMenuBar())
         {
@@ -90,11 +90,11 @@ namespace gce
         }
     }
 
-    void MainMenuBar::Shutdown()
+    void EditorMainMenuBar::Shutdown()
     {
     }
 
-    void MainMenuBar::NewScene()
+    void EditorMainMenuBar::NewScene()
     {
         auto newSceneID = "New Scene " + std::to_string(m_CreatedSceneIndex);
         m_CreatedSceneIndex += 1u;
@@ -103,7 +103,7 @@ namespace gce
         m_SceneService.ScheduleSceneSwitch(newSceneID);
     }
 
-    void MainMenuBar::OpenScene()
+    void EditorMainMenuBar::OpenScene()
     {
         auto projectDirectory = m_PathService.GetProjectDirectory().string();
 
@@ -127,7 +127,7 @@ namespace gce
         m_SceneService.ScheduleSceneSwitch(id);
     }
 
-    void MainMenuBar::SaveScene()
+    void EditorMainMenuBar::SaveScene()
     {
         const auto& activeSceneID = m_SceneService.GetActiveSceneID();
         const auto& activeScene = m_SceneService.GetScene(activeSceneID);
@@ -142,7 +142,7 @@ namespace gce
         }
     }
 
-    void MainMenuBar::SaveAsScene()
+    void EditorMainMenuBar::SaveAsScene()
     {
         auto projectDirectory = m_PathService.GetProjectDirectory().string();
 
@@ -162,7 +162,7 @@ namespace gce
         m_SceneService.SaveScene(m_SceneService.GetActiveSceneID(), savingPath);
     }
 
-    void MainMenuBar::ImportModel()
+    void EditorMainMenuBar::ImportModel()
     {
         auto projectDirectory = m_PathService.GetProjectDirectory().string();
 
@@ -187,7 +187,7 @@ namespace gce
         }
     }
 
-    void MainMenuBar::LoadLayout()
+    void EditorMainMenuBar::LoadLayout()
     {
         auto projectDirectory = m_PathService.GetProjectDirectory().string();
 
@@ -214,7 +214,7 @@ namespace gce
         m_GUIService.ScheduleLayoutSwitch(layoutFile.GetText());
     }
 
-    void MainMenuBar::SaveLayout()
+    void EditorMainMenuBar::SaveLayout()
     {
         auto projectDirectory = m_PathService.GetProjectDirectory().string();
 
@@ -241,7 +241,7 @@ namespace gce
         }
     }
 
-    void MainMenuBar::DrawProjectDirectoryTextBox()
+    void EditorMainMenuBar::DrawProjectDirectoryTextBox()
     {
         auto projectDirectory = m_PathService.GetProjectDirectory().string();
         auto textSize = ImGui::CalcTextSize(projectDirectory.c_str()).x + 10.f;
@@ -254,7 +254,7 @@ namespace gce
         ImGui::PopID();
     }
 
-    void MainMenuBar::DrawSceneSelectionComboBox()
+    void EditorMainMenuBar::DrawSceneSelectionComboBox()
     {
         bool isRenamingScene = false;
 
@@ -326,7 +326,7 @@ namespace gce
         ImGui::PopID();
     }
 
-    void MainMenuBar::DrawSceneSystemComboBox()
+    void EditorMainMenuBar::DrawSceneSystemComboBox()
     {
         auto& activeScene = m_SceneService.GetActiveScene();
         const auto& systemName = activeScene.GetSystemName();
@@ -361,7 +361,7 @@ namespace gce
         ImGui::PopID();
     }
 
-    void MainMenuBar::DrawSimulationStateButtons()
+    void EditorMainMenuBar::DrawSimulationStateButtons()
     {
         if (ImGui::Button("Start"))
         {

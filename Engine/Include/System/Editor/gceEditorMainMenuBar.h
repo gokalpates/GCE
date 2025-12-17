@@ -5,11 +5,11 @@
 
 namespace gce
 {
-    class MainMenuBar : public ISystem
+    class EditorMainMenuBar : public ISystem
     {
         public:
-            MainMenuBar(Services& services);
-            ~MainMenuBar() override;
+            EditorMainMenuBar(Services& services);
+            ~EditorMainMenuBar() override;
 
             void Initialize() override;
             void Update() override;

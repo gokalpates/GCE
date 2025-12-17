@@ -5,11 +5,11 @@
 
 namespace gce
 {
-    class DefaultResource : public ISystem
+    class DefaultResourceLoaderSystem : public ISystem
     {
         public:
-            DefaultResource(Services& services);
-            ~DefaultResource() override;
+            DefaultResourceLoaderSystem(Services& services);
+            ~DefaultResourceLoaderSystem() override;
 
             void Initialize() override;
             void Update() override;

@@ -1,10 +1,8 @@
-#include "System/Common/gceSimulationOrchestrator.h"
-
-#include <imgui.h>
+#include "System/Common/gceSimulationControllerSystem.h"
 
 namespace gce
 {
-    SimulationOrchestrator::SimulationOrchestrator(Services& services)
+    SimulationControllerSystem::SimulationControllerSystem(Services& services)
         : m_SimulationStateService(services.GetSimulationStateService()),
           m_SceneService(services.GetSceneService()),
           m_AssetImporterService(services.GetAssetImporterService()),
@@ -12,7 +10,7 @@ namespace gce
     {
     }
 
-    void SimulationOrchestrator::Initialize()
+    void SimulationControllerSystem::Initialize()
     {
         auto onStateEnter = [this](SimulationState state)
         {
@@ -45,7 +43,7 @@ namespace gce
         m_SimulationStateService.BindHooks(onStateEnter, onStateExit);
     }
 
-    void SimulationOrchestrator::Update()
+    void SimulationControllerSystem::Update()
     {
         SimulationState state = m_SimulationStateService.GetCurrentState();
 
@@ -59,11 +57,11 @@ namespace gce
         }
     }
 
-    void SimulationOrchestrator::Shutdown()
+    void SimulationControllerSystem::Shutdown()
     {
     }
 
-    void SimulationOrchestrator::OnIdle()
+    void SimulationControllerSystem::OnIdle()
     {
         if (m_SceneService.ShouldSceneChange())
         {
@@ -72,7 +70,7 @@ namespace gce
         }
     }
 
-    void SimulationOrchestrator::OnRunning()
+    void SimulationControllerSystem::OnRunning()
     {
         if (m_SceneService.ShouldSceneChange())
         {
@@ -83,9 +81,11 @@ namespace gce
 
             RunSceneSystemInitialize();
         }
+
+        RunSceneSystemUpdate();
     }
 
-    void SimulationOrchestrator::RunSceneSystemInitialize()
+    void SimulationControllerSystem::RunSceneSystemInitialize()
     {
         auto& activeScene = m_SceneService.GetActiveScene();
         auto systemName = activeScene.GetSystemName();
@@ -97,7 +97,19 @@ namespace gce
         }
     }
 
-    void SimulationOrchestrator::RunSceneSystemShutdown()
+    void SimulationControllerSystem::RunSceneSystemUpdate()
+    {
+        auto& activeScene = m_SceneService.GetActiveScene();
+        auto systemName = activeScene.GetSystemName();
+
+        if (systemName)
+        {
+            auto& sceneSystem = m_SystemService.GetSceneSystem(*systemName);
+            sceneSystem.Update();
+        }
+    }
+
+    void SimulationControllerSystem::RunSceneSystemShutdown()
     {
         auto& activeScene = m_SceneService.GetActiveScene();
         auto systemName = activeScene.GetSystemName();

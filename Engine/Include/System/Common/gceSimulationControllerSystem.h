@@ -5,10 +5,10 @@
 
 namespace gce
 {
-    class SimulationOrchestrator : public ISystem
+    class SimulationControllerSystem : public ISystem
     {
         public:
-            SimulationOrchestrator(Services& services);
+            SimulationControllerSystem(Services& services);
 
             void Initialize() override;
             void Update() override;
@@ -19,6 +19,7 @@ namespace gce
             void OnRunning();
 
             void RunSceneSystemInitialize();
+            void RunSceneSystemUpdate();
             void RunSceneSystemShutdown();
 
             SimulationStateService& m_SimulationStateService;

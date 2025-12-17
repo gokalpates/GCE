@@ -5,20 +5,20 @@
 
 namespace gce
 {
-    class SceneSystemUpdateExecutor : public ISystem
+    class EditorMousePicking : public ISystem
     {
         public:
-            SceneSystemUpdateExecutor(Services& services);
+            EditorMousePicking(Services& services);
 
             void Initialize() override;
             void Update() override;
             void Shutdown() override;
 
         private:
-            void RunSceneSystemUpdate();
-
             SceneService& m_SceneService;
-            SystemService& m_SystemService;
-            SimulationStateService& m_SimulationStateService;
+            StateService& m_StateService;
+            InputService& m_InputService;
+
+            bool m_WasMouseLeftDown;
     };
 }  // namespace gce
