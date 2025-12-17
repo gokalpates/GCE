@@ -34,6 +34,7 @@ namespace gce
     {
         AddSystem(std::make_unique<DefaultResourceLoaderSystem>(services));
         AddSystem(std::make_unique<SimulationControllerSystem>(services));
+
         AddSystem(std::make_unique<EditorDockSpace>(services));
         AddSystem(std::make_unique<EditorMainMenuBar>(services));
         AddSystem(std::make_unique<EditorCamera>(services));
@@ -43,6 +44,7 @@ namespace gce
         AddSystem(std::make_unique<EditorGizmo>(services));
         AddSystem(std::make_unique<EditorStatisticsPanel>(services));
         AddSystem(std::make_unique<EditorDemoWindow>());
+
         AddSystem(std::make_unique<TransformSystem>(services));
     }
 
