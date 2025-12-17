@@ -133,7 +133,7 @@
  "Source/Scene/gceSceneSerializer.cpp"
 
  # System
- "Include/System/Common/gceTransform.h"
+ "Include/System/Common/gceTransformSystem.h"
  "Include/System/Common/gceDefaultResource.h"
  "Include/System/Common/gceMousePicking.h"
  "Include/System/Common/gceSimulationOrchestrator.h"
@@ -146,7 +146,7 @@
  "Include/System/Editor/gceMainMenuBar.h"
  "Include/System/Editor/gceDockSpace.h"
 
- "Source/System/Common/gceTransform.cpp"
+ "Source/System/Common/gceTransformSystem.cpp"
  "Source/System/Common/gceDefaultResource.cpp"
  "Source/System/Common/gceMousePicking.cpp"
  "Source/System/Common/gceSimulationOrchestrator.cpp"

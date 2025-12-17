@@ -9,7 +9,7 @@
 #include "System/Editor/gceEditorGizmo.h"
 #include "System/Editor/gceMainMenuBar.h"
 #include "System/Editor/gceDockSpace.h"
-#include "System/Common/gceTransform.h"
+#include "System/Common/gceTransformSystem.h"
 #include "System/Common/gceDefaultResource.h"
 #include "System/Common/gceMousePicking.h"
 #include "System/Common/gceSimulationOrchestrator.h"
@@ -43,7 +43,7 @@ namespace gce
         AddSystem(std::make_unique<EditorGizmo>(services));
         AddSystem(std::make_unique<StatisticsPanel>(services));
         // AddSystem(std::make_unique<DemoWindow>());
-        AddSystem(std::make_unique<Transform>(services));
+        AddSystem(std::make_unique<TransformSystem>(services));
     }
 
     void Application::AddSystem(std::unique_ptr<ISystem> system)

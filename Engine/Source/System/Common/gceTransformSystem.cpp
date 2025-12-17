@@ -1,4 +1,4 @@
-#include "System/Common/gceTransform.h"
+#include "System/Common/gceTransformSystem.h"
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
@@ -10,19 +10,19 @@
 
 namespace gce
 {
-    Transform::Transform(Services& services) : m_SceneService(services.GetSceneService())
+    TransformSystem::TransformSystem(Services& services) : m_SceneService(services.GetSceneService())
     {
     }
 
-    Transform::~Transform()
+    TransformSystem::~TransformSystem()
     {
     }
 
-    void Transform::Initialize()
+    void TransformSystem::Initialize()
     {
     }
 
-    void Transform::Update()
+    void TransformSystem::Update()
     {
         auto& activeScene = m_SceneService.GetActiveScene();
         auto& registry = activeScene.GetRegistry();
@@ -73,7 +73,7 @@ namespace gce
         registry.clear<GlobalTransformDirtyTag>();
     }
 
-    void Transform::Shutdown()
+    void TransformSystem::Shutdown()
     {
     }
 }  // namespace gce
