@@ -43,7 +43,7 @@ namespace gce
         AddSystem(std::make_unique<EditorMousePicking>(services));
         AddSystem(std::make_unique<EditorGizmo>(services));
         AddSystem(std::make_unique<EditorStatisticsPanel>(services));
-        AddSystem(std::make_unique<EditorDemoWindow>());
+        // AddSystem(std::make_unique<EditorDemoWindow>());
 
         AddSystem(std::make_unique<TransformSystem>(services));
     }
