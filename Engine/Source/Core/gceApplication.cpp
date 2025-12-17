@@ -13,6 +13,7 @@
 #include "System/Common/gceDefaultResource.h"
 #include "System/Common/gceMousePicking.h"
 #include "System/Common/gceSimulationOrchestrator.h"
+#include "System/Common/gceSceneSystemUpdateExecutor.h"
 
 namespace gce
 {
@@ -43,6 +44,7 @@ namespace gce
         AddSystem(std::make_unique<EditorGizmo>(services));
         AddSystem(std::make_unique<StatisticsPanel>(services));
         // AddSystem(std::make_unique<DemoWindow>());
+        AddSystem(std::make_unique<SceneSystemUpdateExecutor>(services));
         AddSystem(std::make_unique<TransformSystem>(services));
     }
 
