@@ -33,7 +33,7 @@ namespace gce
           m_Renderer(std::make_unique<NullRenderer>())
     {
         AddSystem(std::make_unique<DefaultResource>(services));
-        AddSystem(std::make_unique<Simulation>(services));
+        AddSystem(std::make_unique<SimulationOrchestrator>(services));
         AddSystem(std::make_unique<DockSpace>(services));
         AddSystem(std::make_unique<MainMenuBar>(services));
         AddSystem(std::make_unique<EditorCamera>(services));

@@ -1,10 +1,10 @@
-#include "System/Common/gceSimulation.h"
+#include "System/Common/gceSimulationOrchestrator.h"
 
 #include <imgui.h>
 
 namespace gce
 {
-    Simulation::Simulation(Services& services)
+    SimulationOrchestrator::SimulationOrchestrator(Services& services)
         : m_SimulationStateService(services.GetSimulationStateService()),
           m_SceneService(services.GetSceneService()),
           m_AssetImporterService(services.GetAssetImporterService()),
@@ -12,7 +12,7 @@ namespace gce
     {
     }
 
-    void Simulation::Initialize()
+    void SimulationOrchestrator::Initialize()
     {
         auto onStateEnter = [this](SimulationState state)
         {
@@ -45,7 +45,7 @@ namespace gce
         m_SimulationStateService.BindHooks(onStateEnter, onStateExit);
     }
 
-    void Simulation::Update()
+    void SimulationOrchestrator::Update()
     {
         SimulationState state = m_SimulationStateService.GetCurrentState();
 
@@ -59,11 +59,11 @@ namespace gce
         }
     }
 
-    void Simulation::Shutdown()
+    void SimulationOrchestrator::Shutdown()
     {
     }
 
-    void Simulation::OnIdle()
+    void SimulationOrchestrator::OnIdle()
     {
         if (m_SceneService.ShouldSceneChange())
         {
@@ -72,7 +72,7 @@ namespace gce
         }
     }
 
-    void Simulation::OnRunning()
+    void SimulationOrchestrator::OnRunning()
     {
         if (m_SceneService.ShouldSceneChange())
         {
@@ -85,7 +85,7 @@ namespace gce
         }
     }
 
-    void Simulation::RunSceneSystemInitialize()
+    void SimulationOrchestrator::RunSceneSystemInitialize()
     {
         auto& activeScene = m_SceneService.GetActiveScene();
         auto systemName = activeScene.GetSystemName();
@@ -97,7 +97,7 @@ namespace gce
         }
     }
 
-    void Simulation::RunSceneSystemShutdown()
+    void SimulationOrchestrator::RunSceneSystemShutdown()
     {
         auto& activeScene = m_SceneService.GetActiveScene();
         auto systemName = activeScene.GetSystemName();

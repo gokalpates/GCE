@@ -5,10 +5,10 @@
 
 namespace gce
 {
-    class Simulation : public ISystem
+    class SimulationOrchestrator : public ISystem
     {
         public:
-            Simulation(Services& services);
+            SimulationOrchestrator(Services& services);
 
             void Initialize() override;
             void Update() override;
