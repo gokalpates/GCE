@@ -12,7 +12,7 @@
 #include "System/Common/gceTransform.h"
 #include "System/Common/gceDefaultResource.h"
 #include "System/Common/gceMousePicking.h"
-#include "System/Common/gceSimulation.h"
+#include "System/Common/gceSimulationOrchestrator.h"
 
 namespace gce
 {
