@@ -14,6 +14,7 @@ namespace gce
           m_SceneService(services.GetSceneService()),
           m_GUIService(services.GetGUIService()),
           m_SystemService(services.GetSystemService()),
+          m_SimulationStateService(services.GetSimulationStateService()),
           m_CreatedSceneIndex(0u)
     {
     }
@@ -83,6 +84,7 @@ namespace gce
             DrawProjectDirectoryTextBox();
             DrawSceneSelectionComboBox();
             DrawSceneSystemComboBox();
+            DrawSimulationStateButtons();
 
             ImGui::EndMainMenuBar();
         }
@@ -357,5 +359,23 @@ namespace gce
         }
 
         ImGui::PopID();
+    }
+
+    void MainMenuBar::DrawSimulationStateButtons()
+    {
+        if (ImGui::Button("Start"))
+        {
+            m_SimulationStateService.ScheduleStateSwitch(SimulationState::Running);
+        }
+
+        if (ImGui::Button("Stop"))
+        {
+            m_SimulationStateService.ScheduleStateSwitch(SimulationState::Idle);
+        }
+
+        SimulationState state = m_SimulationStateService.GetCurrentState();
+        const char* simulationStateText = (state == SimulationState::Idle) ? "Idle" : "Running";
+
+        ImGui::Text("%s", simulationStateText);
     }
 }  // namespace gce

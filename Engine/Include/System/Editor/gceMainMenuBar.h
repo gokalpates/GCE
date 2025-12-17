@@ -27,6 +27,7 @@ namespace gce
             void DrawProjectDirectoryTextBox();
             void DrawSceneSelectionComboBox();
             void DrawSceneSystemComboBox();
+            void DrawSimulationStateButtons();
 
             DialogService& m_DialogService;
             AssetImporterService& m_AssetImporterService;
@@ -34,6 +35,7 @@ namespace gce
             SceneService& m_SceneService;
             GUIService& m_GUIService;
             SystemService& m_SystemService;
+            SimulationStateService& m_SimulationStateService;
 
             uint32_t m_CreatedSceneIndex;
             std::string m_RenamingBuffer;
