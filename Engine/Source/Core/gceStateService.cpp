@@ -12,15 +12,15 @@ namespace gce
         m_PendingStates.clear();
     }
 
-    void StateService::GetKeys(std::vector<std::pair<std::string, StateType>>& keys) const
+    void StateService::GetStates(std::vector<std::pair<std::string, StateType>>& states) const
     {
-        keys.clear();
-        keys.reserve(m_ActiveStates.size());
+        states.clear();
+        states.reserve(m_ActiveStates.size());
 
         for (const auto& [key, value] : m_ActiveStates)
         {
             // Variant index directly corresponds to StateType enum.
-            keys.emplace_back(key, static_cast<StateType>(value.index()));
+            states.emplace_back(key, static_cast<StateType>(value.index()));
         }
     }
 }  // namespace gce

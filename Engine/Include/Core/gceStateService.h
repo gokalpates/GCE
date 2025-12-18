@@ -61,7 +61,7 @@ namespace gce
                 return std::nullopt;
             }
 
-            void GetKeys(std::vector<std::pair<std::string, StateType>>& keys) const;
+            void GetStates(std::vector<std::pair<std::string, StateType>>& states) const;
 
         private:
             using StateVariant = std::variant<bool, uint32_t, float>;

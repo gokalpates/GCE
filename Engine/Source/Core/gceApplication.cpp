@@ -10,6 +10,7 @@
 #include "System/Editor/gceEditorMainMenuBar.h"
 #include "System/Editor/gceEditorDockSpace.h"
 #include "System/Editor/gceEditorMousePicking.h"
+#include "System/Editor/gceEditorStateInspectorPanel.h"
 #include "System/Common/gceTransformSystem.h"
 #include "System/Common/gceDefaultResourceLoaderSystem.h"
 #include "System/Common/gceSimulationControllerSystem.h"
@@ -43,6 +44,7 @@ namespace gce
         AddSystem(std::make_unique<EditorMousePicking>(services));
         AddSystem(std::make_unique<EditorGizmo>(services));
         AddSystem(std::make_unique<EditorStatisticsPanel>(services));
+        AddSystem(std::make_unique<EditorStateInspectorPanel>(services));
         // AddSystem(std::make_unique<EditorDemoWindow>());
 
         AddSystem(std::make_unique<TransformSystem>(services));
