@@ -4,7 +4,6 @@
 #include "Core/gceCommandLineArgumentParser.h"
 #include "Core/gceServices.h"
 #include "Core/gceApplication.h"
-#include "Core/gceException.h"
 
 int main(int argc, char** argv)
 {

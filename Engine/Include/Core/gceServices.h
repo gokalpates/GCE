@@ -17,6 +17,7 @@
 #include "Scene/gceAssetImporterService.h"
 #include "Core/gceDialogService.h"
 #include "Core/gceSystemService.h"
+#include "Core/gceSimulationStateService.h"
 
 namespace gce
 {
@@ -46,6 +47,7 @@ namespace gce
             AssetImporterService& GetAssetImporterService();
             DialogService& GetDialogService();
             SystemService& GetSystemService();
+            SimulationStateService& GetSimulationStateService();
 
         private:
             ServiceConfiguration m_Configuration;
@@ -66,5 +68,6 @@ namespace gce
             AssetImporterService m_AssetImporterService;
             DialogService m_DialogService;
             SystemService m_SystemService;
+            SimulationStateService m_SimulationStateService;
     };
 }  // namespace gce

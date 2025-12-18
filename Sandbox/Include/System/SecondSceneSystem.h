@@ -5,15 +5,16 @@
 
 namespace sandbox
 {
-    class SceneSystem : public gce::ISystem
+    class SecondSceneSystem : public gce::ISystem
     {
         public:
-            SceneSystem(gce::Services& services);
+            SecondSceneSystem(gce::Services& services);
 
             void Initialize() override;
             void Update() override;
             void Shutdown() override;
 
         private:
+            gce::LoggerService& m_LoggerService;
     };
 }  // namespace sandbox

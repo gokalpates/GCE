@@ -1,26 +1,26 @@
-#include "System/Editor/gceStatisticsPanel.h"
+#include "System/Editor/gceEditorStatisticsPanel.h"
 
 #include <imgui.h>
 
 namespace gce
 {
-    StatisticsPanel::StatisticsPanel(Services& services)
+    EditorStatisticsPanel::EditorStatisticsPanel(Services& services)
         : m_StatisticsService(services.GetStatisticsService()),
           m_LoggerService(services.GetLoggerService()),
           m_ValueToDisplay(0.f)
     {
     }
 
-    StatisticsPanel::~StatisticsPanel()
+    EditorStatisticsPanel::~EditorStatisticsPanel()
     {
     }
 
-    void StatisticsPanel::Initialize()
+    void EditorStatisticsPanel::Initialize()
     {
         m_DisplayUpdateTimer.Start();
     }
 
-    void StatisticsPanel::Update()
+    void EditorStatisticsPanel::Update()
     {
         if (m_DisplayUpdateTimer.GetElapsedSeconds() >= 0.5f)
         {
@@ -35,7 +35,7 @@ namespace gce
         ImGui::End();
     }
 
-    void StatisticsPanel::Shutdown()
+    void EditorStatisticsPanel::Shutdown()
     {
     }
 }  // namespace gce

@@ -5,11 +5,11 @@
 
 namespace gce
 {
-    class Transform : public ISystem
+    class TransformSystem : public ISystem
     {
         public:
-            Transform(Services& services);
-            ~Transform() override;
+            TransformSystem(Services& services);
+            ~TransformSystem() override;
 
             void Initialize() override;
             void Update() override;

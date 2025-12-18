@@ -1,11 +1,13 @@
 add_executable (Sandbox
 
  "Include/System/MainSystem.h"
- "Include/System/SceneSystem.h"
+ "Include/System/FirstSceneSystem.h"
+ "Include/System/SecondSceneSystem.h"
 
  "Source/Sandbox.cpp"
  "Source/System/MainSystem.cpp"
- "Source/System/SceneSystem.cpp"
+ "Source/System/FirstSceneSystem.cpp"
+ "Source/System/SecondSceneSystem.cpp"
 )
 
 target_include_directories(Sandbox PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/Include)

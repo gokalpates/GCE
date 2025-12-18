@@ -7,11 +7,11 @@
 
 namespace gce
 {
-    class StatisticsPanel : public gce::ISystem
+    class EditorStatisticsPanel : public gce::ISystem
     {
         public:
-            explicit StatisticsPanel(Services& services);
-            ~StatisticsPanel() override;
+            explicit EditorStatisticsPanel(Services& services);
+            ~EditorStatisticsPanel() override;
 
             void Initialize() override;
             void Update() override;

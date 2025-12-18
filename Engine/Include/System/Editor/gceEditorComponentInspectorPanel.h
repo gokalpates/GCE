@@ -8,11 +8,11 @@
 
 namespace gce
 {
-    class ComponentInspectorPanel : public ISystem
+    class EditorComponentInspectorPanel : public ISystem
     {
         public:
-            explicit ComponentInspectorPanel(Services& services);
-            ~ComponentInspectorPanel() override;
+            explicit EditorComponentInspectorPanel(Services& services);
+            ~EditorComponentInspectorPanel() override;
 
             void Initialize() override;
             void Update() override;

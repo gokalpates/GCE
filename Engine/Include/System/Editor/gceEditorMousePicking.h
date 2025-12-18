@@ -5,10 +5,10 @@
 
 namespace gce
 {
-    class MousePicking : public ISystem
+    class EditorMousePicking : public ISystem
     {
         public:
-            MousePicking(Services& services);
+            EditorMousePicking(Services& services);
 
             void Initialize() override;
             void Update() override;

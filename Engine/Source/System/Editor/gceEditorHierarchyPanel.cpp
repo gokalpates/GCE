@@ -1,4 +1,4 @@
-#include "System/Editor/gceHierarchyPanel.h"
+#include "System/Editor/gceEditorHierarchyPanel.h"
 
 #include <imgui.h>
 
@@ -10,21 +10,21 @@
 
 namespace gce
 {
-    HierarchyPanel::HierarchyPanel(Services& services)
+    EditorHierarchyPanel::EditorHierarchyPanel(Services& services)
         : m_SceneService(services.GetSceneService()),
           m_DeletedEntity(entt::null)
     {
     }
 
-    HierarchyPanel::~HierarchyPanel()
+    EditorHierarchyPanel::~EditorHierarchyPanel()
     {
     }
 
-    void HierarchyPanel::Initialize()
+    void EditorHierarchyPanel::Initialize()
     {
     }
 
-    void HierarchyPanel::Update()
+    void EditorHierarchyPanel::Update()
     {
         auto& activeScene = m_SceneService.GetActiveScene();
 
@@ -62,11 +62,11 @@ namespace gce
         ImGui::End();
     }
 
-    void HierarchyPanel::Shutdown()
+    void EditorHierarchyPanel::Shutdown()
     {
     }
 
-    void HierarchyPanel::RenderEntityTreeNodeRecursive(Scene& scene, entt::registry& registry, entt::entity entity)
+    void EditorHierarchyPanel::RenderEntityTreeNodeRecursive(Scene& scene, entt::registry& registry, entt::entity entity)
     {
         ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_SpanFullWidth;
 
@@ -110,7 +110,7 @@ namespace gce
         ImGui::PopID();
     }
 
-    void HierarchyPanel::RenderEntityContextMenu(Scene& scene,
+    void EditorHierarchyPanel::RenderEntityContextMenu(Scene& scene,
                                                  entt::registry& registry,
                                                  entt::entity entity,
                                                  bool isCurrentEntitySelected)
@@ -171,7 +171,7 @@ namespace gce
         }
     }
 
-    void HierarchyPanel::RenderEntityDragAndDropTarget(Scene& scene, entt::entity entity)
+    void EditorHierarchyPanel::RenderEntityDragAndDropTarget(Scene& scene, entt::entity entity)
     {
         if (ImGui::BeginDragDropSource())
         {
@@ -192,7 +192,7 @@ namespace gce
         }
     }
 
-    void HierarchyPanel::RenderWindowContextMenu(Scene& scene, entt::registry& registry)
+    void EditorHierarchyPanel::RenderWindowContextMenu(Scene& scene, entt::registry& registry)
     {
         if (ImGui::BeginPopupContextWindow())
         {

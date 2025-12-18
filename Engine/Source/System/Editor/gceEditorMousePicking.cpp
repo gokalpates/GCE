@@ -1,4 +1,4 @@
-#include "System/Common/gceMousePicking.h"
+#include "System/Editor/gceEditorMousePicking.h"
 
 #include <imgui.h>
 #include <im3d.h>
@@ -8,7 +8,7 @@
 
 namespace gce
 {
-    MousePicking::MousePicking(Services& services)
+    EditorMousePicking::EditorMousePicking(Services& services)
         : m_SceneService(services.GetSceneService()),
           m_StateService(services.GetStateService()),
           m_InputService(services.GetInputService()),
@@ -16,11 +16,11 @@ namespace gce
     {
     }
 
-    void MousePicking::Initialize()
+    void EditorMousePicking::Initialize()
     {
     }
 
-    void MousePicking::Update()
+    void EditorMousePicking::Update()
     {
         if (ImGui::IsAnyItemHovered() || Im3d::GetHotId())
         {
@@ -59,7 +59,7 @@ namespace gce
         }
     }
 
-    void MousePicking::Shutdown()
+    void EditorMousePicking::Shutdown()
     {
     }
 }  // namespace gce
