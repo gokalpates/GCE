@@ -145,6 +145,7 @@
  "Include/System/Editor/gceEditorGizmo.h"
  "Include/System/Editor/gceEditorMainMenuBar.h"
  "Include/System/Editor/gceEditorDockSpace.h"
+ "Include/System/Editor/gceEditorStateInspectorPanel.h"
 
  "Source/System/Common/gceTransformSystem.cpp"
  "Source/System/Common/gceDefaultResourceLoaderSystem.cpp"
@@ -158,6 +159,7 @@
  "Source/System/Editor/gceEditorGizmo.cpp"
  "Source/System/Editor/gceEditorMainMenuBar.cpp"
  "Source/System/Editor/gceEditorDockSpace.cpp"
+ "Source/System/Editor/gceEditorStateInspectorPanel.cpp"
 
 )
 
