@@ -2,7 +2,7 @@
 
 #include "Core/gceMaterialKeys.h"
 #include "Graphics/gceGraphicsPipelineBuilder.h"
-#include "Scene/Component/gceTransformComponent.h"
+#include "Scene/Component/gceViewRelativeTransformComponent.h"
 #include "Scene/Component/gceMeshComponent.h"
 #include "Scene/Component/gceMaterialComponent.h"
 #include "Scene/Component/gceRendererComponent.h"
@@ -53,7 +53,7 @@ namespace gce
         auto& activeScene = m_SceneService.GetActiveScene();
         auto& registry = activeScene.GetRegistry();
 
-        auto view = registry.view<MeshComponent, TransformComponent, MaterialComponent, RendererComponent>();
+        auto view = registry.view<MeshComponent, ViewRelativeTransformComponent, MaterialComponent, RendererComponent>();
 
         if (view.begin() == view.end())
         {
@@ -71,7 +71,7 @@ namespace gce
         UpdateCameraUniformBuffers(currentFrame);
 
         const VkDeviceSize offset = 0ull;
-        for (auto [entity, meshComponent, transformComponent, materialComponent, rendererComponent] : view.each())
+        for (auto [entity, meshComponent, viewRelativeTransformComponent, materialComponent, rendererComponent] : view.each())
         {
             auto minimumSize = glm::min(glm::min(meshComponent.m_Meshes.size(), materialComponent.m_Materials.size()),
                                         rendererComponent.m_ShadingModels.size());
@@ -97,7 +97,7 @@ namespace gce
                 vkCmdBindIndexBuffer(commandBuffer, gpuMesh.m_IndexBuffer.m_Buffer, offset, VK_INDEX_TYPE_UINT32);
 
                 PushConstantData pushConstantData = {};
-                pushConstantData.m_Model = transformComponent.m_GlobalTransform;
+                pushConstantData.m_Model = viewRelativeTransformComponent.m_ViewRelativeTransform;
                 pushConstantData.m_CameraUniformBufferIndex =
                     static_cast<uint32_t>(m_CameraUniformBuffers[currentFrame].m_Handle);
                 pushConstantData.m_Color = std::get<glm::vec4>(baseColor);
@@ -242,7 +242,7 @@ namespace gce
     void UnlitColoredPipeline::UpdateCameraUniformBuffers(uint32_t currentFrame)
     {
         CameraUniformBuffer cameraUniformBuffer{};
-        cameraUniformBuffer.m_View = m_CameraService.GetViewMatrix();
+        cameraUniformBuffer.m_View = m_CameraService.GetRotationOnlyViewMatrix();
         cameraUniformBuffer.m_Projection = m_CameraService.GetProjectionMatrix();
 
         auto& currentCameraUniformBuffer = m_CameraUniformBuffers[currentFrame];
