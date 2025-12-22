@@ -18,5 +18,6 @@ namespace sandbox
         private:
             gce::Services& m_Services;
             gce::SystemService& m_SystemService;
+            gce::CameraService& m_CameraService;
     };
 }  // namespace sandbox
