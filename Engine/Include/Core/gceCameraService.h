@@ -20,6 +20,7 @@ namespace gce
 
             void SetViewMatrix(const glm::dmat4& view);
             const glm::dmat4& GetViewMatrix() const;
+            glm::dmat4 GetRotationOnlyViewMatrix() const;
 
             void SetProjectionMatrix(const glm::dmat4& projection);
             const glm::dmat4& GetProjectionMatrix() const;

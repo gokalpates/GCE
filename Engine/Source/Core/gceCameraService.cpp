@@ -47,6 +47,14 @@ namespace gce
         return m_ViewMatrix;
     }
 
+    glm::dmat4 CameraService::GetRotationOnlyViewMatrix() const
+    {
+        glm::dmat4 rotationOnlyView = m_ViewMatrix;
+        rotationOnlyView[3] = glm::dvec4(0.0, 0.0, 0.0, 1.0);
+
+        return rotationOnlyView;
+    }
+
     void CameraService::SetProjectionMatrix(const glm::dmat4& projection)
     {
         m_ProjectionMatrix = projection;
