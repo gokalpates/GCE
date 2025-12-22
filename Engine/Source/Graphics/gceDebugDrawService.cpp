@@ -78,7 +78,6 @@ namespace gce
         if (!ImGui::IsAnyItemActive())
         {
             appData.m_keyDown[Im3d::Action_Select] = m_InputService.IsMouseButtonPressed(GLFW_MOUSE_BUTTON_LEFT);
-            appData.m_keyDown[Im3d::Action_Select] = m_InputService.IsMouseButtonPressed(GLFW_MOUSE_BUTTON_LEFT);
             appData.m_keyDown[Im3d::Action_GizmoLocal] = m_InputService.IsKeyPressed(GLFW_KEY_F);
             appData.m_keyDown[Im3d::Action_GizmoTranslation] = m_InputService.IsKeyPressed(GLFW_KEY_T);
             appData.m_keyDown[Im3d::Action_GizmoRotation] = m_InputService.IsKeyPressed(GLFW_KEY_R);

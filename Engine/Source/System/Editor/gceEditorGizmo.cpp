@@ -7,13 +7,14 @@
 
 #include "Scene/gceSceneUtilities.h"
 #include "Scene/Component/gceEditorSelectedEntityTag.h"
+#include "Scene/Component/gceViewRelativeTransformComponent.h"
 #include "Scene/Component/gceTransformComponent.h"
 #include "Scene/Component/gceHierarchyComponent.h"
 
 namespace gce
 {
     EditorGizmo::EditorGizmo(Services& services)
-        : m_SceneService(services.GetSceneService())
+        : m_SceneService(services.GetSceneService()), m_CameraService(services.GetCameraService())
     {
     }
 
@@ -27,7 +28,7 @@ namespace gce
 
     void EditorGizmo::Update()
     {
-        /*auto& activeScene = m_SceneService.GetActiveScene();
+        auto& activeScene = m_SceneService.GetActiveScene();
         auto& registry = activeScene.GetRegistry();
 
         auto selectedEntity = scene::utils::GetEditorSelectedEntity(registry);
@@ -37,26 +38,30 @@ namespace gce
         }
 
         auto& transformComponent = registry.get<TransformComponent>(selectedEntity);
-        auto& hierarchyComponent = registry.get<HierarchyComponent>(selectedEntity);
+        const auto& hierarchyComponent = registry.get<HierarchyComponent>(selectedEntity);
+        const auto& viewRelativeTransformComponent = registry.get<ViewRelativeTransformComponent>(selectedEntity);
 
-        glm::dmat4 inverseMatrix = glm::mat4(1.0);
+        glm::dmat4 parentInverseMatrix = glm::dmat4(1.0);
 
-        constexpr int32_t kRootLevelEntity = 0u;
+        constexpr int32_t kRootLevelEntity = 0;
         if (hierarchyComponent.m_DepthLevel != kRootLevelEntity)
         {
-            auto& parentTransformComponent = registry.get<TransformComponent>(hierarchyComponent.m_Parent);
-            inverseMatrix = glm::inverse(parentTransformComponent.m_GlobalTransform);
+            const auto& parentTransform = registry.get<TransformComponent>(hierarchyComponent.m_Parent);
+            parentInverseMatrix = glm::inverse(parentTransform.m_GlobalTransform);
         }
 
-        if (Im3d::Gizmo("Editor Gizmo", glm::value_ptr(transformComponent.m_GlobalTransform)))
-        {
-            glm::dvec3 scale;
-            glm::dquat rotation;
-            glm::dvec3 translation;
-            glm::dvec3 skew;
-            glm::dvec4 perspective;
+        glm::mat4 gizmoMatrix = viewRelativeTransformComponent.m_ViewRelativeTransform;
 
-            auto localTransform = inverseMatrix * transformComponent.m_GlobalTransform;
+        if (Im3d::Gizmo("Editor Gizmo", glm::value_ptr(gizmoMatrix)))
+        {
+            glm::dmat4 worldMatrix = gizmoMatrix;
+            worldMatrix[3] += glm::dvec4(m_CameraService.GetCameraPosition(), 0.0);
+
+            glm::dmat4 localTransform = parentInverseMatrix * worldMatrix;
+
+            glm::dvec3 scale, translation, skew;
+            glm::dquat rotation;
+            glm::dvec4 perspective;
 
             if (glm::decompose(localTransform, scale, rotation, translation, skew, perspective))
             {
@@ -66,7 +71,7 @@ namespace gce
 
                 activeScene.SetEntityTransformDirty(selectedEntity);
             }
-        }*/
+        }
     }
 
     void EditorGizmo::Shutdown()
