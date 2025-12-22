@@ -10,6 +10,11 @@ namespace gce
             {
             }
 
+            ViewRelativeTransformComponent(const glm::mat4& viewRelativeTransform)
+                : m_ViewRelativeTransform(viewRelativeTransform)
+            {
+            }
+
             glm::mat4 m_ViewRelativeTransform;
     };
 }  // namespace gce
