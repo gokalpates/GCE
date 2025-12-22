@@ -35,34 +35,34 @@ namespace gce
         m_IsRunning = true;
     }
 
-    float Stopwatch::GetElapsedSeconds() const
+    double Stopwatch::GetElapsedSeconds() const
     {
         if (m_IsRunning)
         {
-            return std::chrono::duration<float>(std::chrono::steady_clock::now() - m_Start).count();
-        }
-        
-        if (m_End > m_Start)
-        {
-            return std::chrono::duration<float>(m_End - m_Start).count();
+            return std::chrono::duration<double>(std::chrono::steady_clock::now() - m_Start).count();
         }
 
-        return 0.f;
+        if (m_End > m_Start)
+        {
+            return std::chrono::duration<double>(m_End - m_Start).count();
+        }
+
+        return 0.0;
     }
 
-    float Stopwatch::GetElapsedMilliseconds() const
+    double Stopwatch::GetElapsedMilliseconds() const
     {
         if (m_IsRunning)
         {
-            return std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - m_Start).count();
+            return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - m_Start).count();
         }
 
         if (m_End > m_Start)
         {
-            return std::chrono::duration<float, std::milli>(m_End - m_Start).count();
+            return std::chrono::duration<double, std::milli>(m_End - m_Start).count();
         }
 
-        return 0.f;
+        return 0.0;
     }
 
     bool Stopwatch::IsRunning() const

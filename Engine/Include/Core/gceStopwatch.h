@@ -13,8 +13,8 @@ namespace gce
             void Stop();
             void Reset();
 
-            float GetElapsedSeconds() const;
-            float GetElapsedMilliseconds() const;
+            double GetElapsedSeconds() const;
+            double GetElapsedMilliseconds() const;
             bool IsRunning() const;
         private:
             bool m_IsRunning;

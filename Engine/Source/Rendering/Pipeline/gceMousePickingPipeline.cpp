@@ -236,9 +236,9 @@ namespace gce
         auto swapchainExtent = m_GraphicsService.GetSwapchainExtent();
         auto mousePosition = m_InputService.GetMousePosition();
 
-        glm::vec2 center(static_cast<float>(mousePosition.x), swapchainExtent.height - static_cast<float>(mousePosition.y));
-        glm::vec2 delta(1.f, 1.f);
-        glm::vec4 viewport(0.f, 0.f, swapchainExtent.width, swapchainExtent.height);
+        glm::dvec2 center(mousePosition.x, swapchainExtent.height - mousePosition.y);
+        glm::dvec2 delta(1.0, 1.0);
+        glm::dvec4 viewport(0.0, 0.0, swapchainExtent.width, swapchainExtent.height);
 
         auto pickMatrix = glm::pickMatrix(center, delta, viewport);
 

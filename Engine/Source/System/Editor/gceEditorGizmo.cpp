@@ -27,7 +27,7 @@ namespace gce
 
     void EditorGizmo::Update()
     {
-        auto& activeScene = m_SceneService.GetActiveScene();
+        /*auto& activeScene = m_SceneService.GetActiveScene();
         auto& registry = activeScene.GetRegistry();
 
         auto selectedEntity = scene::utils::GetEditorSelectedEntity(registry);
@@ -39,7 +39,7 @@ namespace gce
         auto& transformComponent = registry.get<TransformComponent>(selectedEntity);
         auto& hierarchyComponent = registry.get<HierarchyComponent>(selectedEntity);
 
-        glm::mat4 inverseMatrix = glm::mat4(1.f);
+        glm::dmat4 inverseMatrix = glm::mat4(1.f);
 
         constexpr int32_t kRootLevelEntity = 0u;
         if (hierarchyComponent.m_DepthLevel != kRootLevelEntity)
@@ -50,11 +50,11 @@ namespace gce
 
         if (Im3d::Gizmo("Editor Gizmo", glm::value_ptr(transformComponent.m_GlobalTransform)))
         {
-            glm::vec3 scale;
-            glm::quat rotation;
-            glm::vec3 translation;
-            glm::vec3 skew;
-            glm::vec4 perspective;
+            glm::dvec3 scale;
+            glm::dquat rotation;
+            glm::dvec3 translation;
+            glm::dvec3 skew;
+            glm::dvec4 perspective;
 
             auto localTransform = inverseMatrix * transformComponent.m_GlobalTransform;
 
@@ -66,7 +66,7 @@ namespace gce
 
                 activeScene.SetEntityTransformDirty(selectedEntity);
             }
-        }
+        }*/
     }
 
     void EditorGizmo::Shutdown()

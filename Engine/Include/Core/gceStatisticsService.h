@@ -13,13 +13,13 @@ namespace gce
             void EndFrame();
 
             const uint64_t& GetFrameCount() const;
-            float GetDeltaTimeAsSeconds() const;
-            float GetDeltaTimeAsMilliseconds() const;
+            double GetDeltaTimeAsSeconds() const;
+            double GetDeltaTimeAsMilliseconds() const;
 
         private:
             uint64_t m_FrameCount;
             Stopwatch m_FrameStopwatch;
-            float m_DeltaTimeSeconds;
-            float m_DeltaTimeMilliseconds;
+            double m_DeltaTimeSeconds;
+            double m_DeltaTimeMilliseconds;
     };
 }  // namespace gce

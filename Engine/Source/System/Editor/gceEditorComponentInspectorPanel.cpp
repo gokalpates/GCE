@@ -192,8 +192,7 @@ namespace gce
     }  // namespace
 
     EditorComponentInspectorPanel::EditorComponentInspectorPanel(Services& services)
-        : m_SceneService(services.GetSceneService()),
-          m_ResourceManagerService(services.GetResourceManagerService())
+        : m_SceneService(services.GetSceneService()), m_ResourceManagerService(services.GetResourceManagerService())
     {
     }
 
@@ -279,9 +278,9 @@ namespace gce
             ImGui::PushID("Transform Component");
 
             bool changed = false;
-            changed |= ImGui::InputFloat3("Position", &component.m_LocalPosition[0], "%.6f");
-            changed |= ImGui::InputFloat3("Rotation", &component.m_LocalRotation[0], "%.6f");
-            changed |= ImGui::InputFloat3("Scale", &component.m_LocalScale[0], "%.6f");
+            changed |= ImGui::InputScalarN("Position", ImGuiDataType_Double, &component.m_LocalPosition[0], 3);
+            changed |= ImGui::InputScalarN("Rotation", ImGuiDataType_Double, &component.m_LocalRotation[0], 3);
+            changed |= ImGui::InputScalarN("Scale", ImGuiDataType_Double, &component.m_LocalScale[0], 3);
 
             if (changed)
             {

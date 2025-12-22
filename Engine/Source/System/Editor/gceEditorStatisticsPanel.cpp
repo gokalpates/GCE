@@ -7,7 +7,7 @@ namespace gce
     EditorStatisticsPanel::EditorStatisticsPanel(Services& services)
         : m_StatisticsService(services.GetStatisticsService()),
           m_LoggerService(services.GetLoggerService()),
-          m_ValueToDisplay(0.f)
+          m_ValueToDisplay(0.0)
     {
     }
 
@@ -22,7 +22,7 @@ namespace gce
 
     void EditorStatisticsPanel::Update()
     {
-        if (m_DisplayUpdateTimer.GetElapsedSeconds() >= 0.5f)
+        if (m_DisplayUpdateTimer.GetElapsedSeconds() >= 0.5)
         {
             m_DisplayUpdateTimer.Reset();
             m_ValueToDisplay = m_StatisticsService.GetDeltaTimeAsMilliseconds();

@@ -49,13 +49,15 @@ namespace gce
         glm::mat4 cameraWorldMatrix = glm::inverse(cameraViewMatrix);
 
         Im3d::AppData& appData = Im3d::GetAppData();
-        appData.m_deltaTime = m_StatisticsService.GetDeltaTimeAsSeconds();
+        appData.m_deltaTime = static_cast<float>(m_StatisticsService.GetDeltaTimeAsSeconds());
         appData.m_viewportSize = Im3d::Vec2(static_cast<float>(framebufferSize.x), static_cast<float>(framebufferSize.y));
-        appData.m_viewOrigin = Im3d::Vec3(cameraPosition.x, cameraPosition.y, cameraPosition.z);
-        appData.m_viewDirection = Im3d::Vec3(cameraDirection.x, cameraDirection.y, cameraDirection.z);
+        appData.m_viewOrigin = Im3d::Vec3(static_cast<float>(cameraPosition.x), static_cast<float>(cameraPosition.y),
+                                          static_cast<float>(cameraPosition.z));
+        appData.m_viewDirection = Im3d::Vec3(static_cast<float>(cameraDirection.x), static_cast<float>(cameraDirection.y),
+                                             static_cast<float>(cameraDirection.z));
         appData.m_worldUp = Im3d::Vec3(0.f, 1.f, 0.f);
         appData.m_projOrtho = false;
-        appData.m_projScaleY = tanf(glm::radians(m_CameraService.GetCameraFovInDegrees()) * 0.5f) * 2.0f;
+        appData.m_projScaleY = tanf(glm::radians(static_cast<float>(m_CameraService.GetCameraFovInDegrees())) * 0.5f) * 2.0f;
 
         Im3d::Vec3 rayOrigin(0.f, 0.f, 0.f);
         Im3d::Vec3 rayDirection(0.f, 0.f, 0.f);
@@ -64,8 +66,8 @@ namespace gce
         cursorPosition.y = -cursorPosition.y;
 
         rayOrigin = appData.m_viewOrigin;
-        rayDirection.x = static_cast<float>(cursorPosition.x) / cameraProjectionMatrix[0][0];
-        rayDirection.y = static_cast<float>(cursorPosition.y) / cameraProjectionMatrix[1][1];
+        rayDirection.x = static_cast<float>(cursorPosition.x) / static_cast<float>(cameraProjectionMatrix[0][0]);
+        rayDirection.y = static_cast<float>(cursorPosition.y) / static_cast<float>(cameraProjectionMatrix[1][1]);
         rayDirection.z = -1.0f;
 
         auto glmRayDirection =
