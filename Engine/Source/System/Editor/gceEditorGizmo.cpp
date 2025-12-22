@@ -39,7 +39,7 @@ namespace gce
         auto& transformComponent = registry.get<TransformComponent>(selectedEntity);
         auto& hierarchyComponent = registry.get<HierarchyComponent>(selectedEntity);
 
-        glm::dmat4 inverseMatrix = glm::mat4(1.f);
+        glm::dmat4 inverseMatrix = glm::mat4(1.0);
 
         constexpr int32_t kRootLevelEntity = 0u;
         if (hierarchyComponent.m_DepthLevel != kRootLevelEntity)

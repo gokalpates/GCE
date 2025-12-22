@@ -126,6 +126,7 @@
  "Include/Scene/Component/gceGlobalTransformDirtyTag.h"
  "Include/Scene/Component/gceMaterialComponent.h"
  "Include/Scene/Component/gceRendererComponent.h"
+ "Include/Scene/Component/gceViewRelativeTransformComponent.h"
 
  "Source/Scene/gceScene.cpp"
  "Source/Scene/gceSceneService.cpp"
