@@ -38,16 +38,16 @@ namespace gce
         }
 
         auto& transformComponent = registry.get<TransformComponent>(selectedEntity);
-        const auto& hierarchyComponent = registry.get<HierarchyComponent>(selectedEntity);
-        const auto& viewRelativeTransformComponent = registry.get<ViewRelativeTransformComponent>(selectedEntity);
+        auto& hierarchyComponent = registry.get<HierarchyComponent>(selectedEntity);
+        auto& viewRelativeTransformComponent = registry.get<ViewRelativeTransformComponent>(selectedEntity);
 
         glm::dmat4 parentInverseMatrix = glm::dmat4(1.0);
 
         constexpr int32_t kRootLevelEntity = 0;
         if (hierarchyComponent.m_DepthLevel != kRootLevelEntity)
         {
-            const auto& parentTransform = registry.get<TransformComponent>(hierarchyComponent.m_Parent);
-            parentInverseMatrix = glm::inverse(parentTransform.m_GlobalTransform);
+            auto& parentTransformComponent = registry.get<TransformComponent>(hierarchyComponent.m_Parent);
+            parentInverseMatrix = glm::inverse(parentTransformComponent.m_GlobalTransform);
         }
 
         glm::mat4 gizmoMatrix = viewRelativeTransformComponent.m_ViewRelativeTransform;
