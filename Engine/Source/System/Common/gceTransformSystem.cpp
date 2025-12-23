@@ -37,9 +37,9 @@ namespace gce
         {
             auto& transformComponent = localTransformView.get<TransformComponent>(entity);
 
-            glm::mat4 translation = glm::translate(glm::mat4(1.0f), transformComponent.m_LocalPosition);
-            glm::mat4 rotation = glm::mat4_cast(glm::quat(glm::radians(transformComponent.m_LocalRotation)));
-            glm::mat4 scale = glm::scale(glm::mat4(1.0f), transformComponent.m_LocalScale);
+            glm::dmat4 translation = glm::translate(glm::dmat4(1.0), transformComponent.m_LocalPosition);
+            glm::dmat4 rotation = glm::mat4_cast(glm::dquat(glm::radians(transformComponent.m_LocalRotation)));
+            glm::dmat4 scale = glm::scale(glm::dmat4(1.0), transformComponent.m_LocalScale);
 
             transformComponent.m_LocalTransform = translation * rotation * scale;
 

@@ -9,27 +9,28 @@ namespace gce
         public:
             CameraService();
 
-            void SetCameraFovInDegrees(float fovInDegrees);
-            float GetCameraFovInDegrees() const;
+            void SetCameraFovInDegrees(double fovInDegrees);
+            double GetCameraFovInDegrees() const;
 
-            void SetCameraPosition(const glm::vec3& cameraPosition);
-            const glm::vec3& GetCameraPosition() const;
+            void SetCameraPosition(const glm::dvec3& cameraPosition);
+            const glm::dvec3& GetCameraPosition() const;
 
-            void SetCameraDirection(const glm::vec3& cameraDirection);
-            const glm::vec3& GetCameraDirection() const;
+            void SetCameraDirection(const glm::dvec3& cameraDirection);
+            const glm::dvec3& GetCameraDirection() const;
 
-            void SetViewMatrix(const glm::mat4& view);
-            const glm::mat4& GetViewMatrix() const;
+            void SetViewMatrix(const glm::dmat4& view);
+            const glm::dmat4& GetViewMatrix() const;
+            glm::dmat4 GetRotationOnlyViewMatrix() const;
 
-            void SetProjectionMatrix(const glm::mat4& projection);
-            const glm::mat4& GetProjectionMatrix() const;
+            void SetProjectionMatrix(const glm::dmat4& projection);
+            const glm::dmat4& GetProjectionMatrix() const;
 
         private:
-            float m_CameraFovInDegrees;
-            glm::vec3 m_CameraPosition;
-            glm::vec3 m_CameraDirection;
+            double m_CameraFovInDegrees;
+            glm::dvec3 m_CameraPosition;
+            glm::dvec3 m_CameraDirection;
 
-            glm::mat4 m_ViewMatrix;
-            glm::mat4 m_ProjectionMatrix;
+            glm::dmat4 m_ViewMatrix;
+            glm::dmat4 m_ProjectionMatrix;
     };
 }  // namespace gce

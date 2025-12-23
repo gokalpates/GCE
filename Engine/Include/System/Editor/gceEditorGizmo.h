@@ -17,5 +17,6 @@ namespace gce
 
         private:
             SceneService& m_SceneService;
+            CameraService& m_CameraService;
     };
 }  // namespace gce

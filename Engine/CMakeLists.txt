@@ -126,6 +126,7 @@
  "Include/Scene/Component/gceGlobalTransformDirtyTag.h"
  "Include/Scene/Component/gceMaterialComponent.h"
  "Include/Scene/Component/gceRendererComponent.h"
+ "Include/Scene/Component/gceViewRelativeTransformComponent.h"
 
  "Source/Scene/gceScene.cpp"
  "Source/Scene/gceSceneService.cpp"
@@ -136,6 +137,7 @@
  "Include/System/Common/gceTransformSystem.h"
  "Include/System/Common/gceDefaultResourceLoaderSystem.h"
  "Include/System/Common/gceSimulationControllerSystem.h"
+ "Include/System/Common/gceViewRelativeTransformSystem.h"
  "Include/System/Editor/gceEditorMousePicking.h"
  "Include/System/Editor/gceEditorHierarchyPanel.h"
  "Include/System/Editor/gceEditorDemoWindow.h"
@@ -150,6 +152,7 @@
  "Source/System/Common/gceTransformSystem.cpp"
  "Source/System/Common/gceDefaultResourceLoaderSystem.cpp"
  "Source/System/Common/gceSimulationControllerSystem.cpp"
+ "Source/System/Common/gceViewRelativeTransformSystem.cpp"
  "Source/System/Editor/gceEditorMousePicking.cpp"
  "Source/System/Editor/gceEditorHierarchyPanel.cpp"
  "Source/System/Editor/gceEditorDemoWindow.cpp"

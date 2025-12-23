@@ -5,6 +5,7 @@
 #include "Scene/Component/gceIdentifierComponent.h"
 #include "Scene/Component/gceHierarchyComponent.h"
 #include "Scene/Component/gceTransformComponent.h"
+#include "Scene/Component/gceViewRelativeTransformComponent.h"
 #include "Scene/Component/gceLocalTransformDirtyTag.h"
 #include "Scene/Component/gceMeshComponent.h"
 #include "Scene/Component/gceMaterialComponent.h"
@@ -115,9 +116,10 @@ namespace gce
     entt::entity Scene::CreateEntity(const std::string& name)
     {
         auto entity = m_Registry.create();
-        m_Registry.emplace<gce::IdentifierComponent>(entity, name);
-        m_Registry.emplace<gce::HierarchyComponent>(entity);
-        m_Registry.emplace<gce::TransformComponent>(entity);
+        m_Registry.emplace<IdentifierComponent>(entity, name);
+        m_Registry.emplace<HierarchyComponent>(entity);
+        m_Registry.emplace<TransformComponent>(entity);
+        m_Registry.emplace<ViewRelativeTransformComponent>(entity);
 
         SetEntityTransformDirty(entity);
 
@@ -129,6 +131,7 @@ namespace gce
     entt::entity Scene::CreateEntityFromSerializedID(entt::entity id)
     {
         auto entity = m_Registry.create(id);
+        m_Registry.emplace<ViewRelativeTransformComponent>(entity);
 
         SetEntityTransformDirty(entity);
 

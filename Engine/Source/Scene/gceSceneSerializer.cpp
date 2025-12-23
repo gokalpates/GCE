@@ -147,16 +147,16 @@ namespace gce
                 const auto& transformComponentJson = json["TransformComponent"];
 
                 const auto& localPositionJson = transformComponentJson["LocalPosition"];
-                auto position = glm::vec3(localPositionJson[0].get<float>(), localPositionJson[1].get<float>(),
-                                          localPositionJson[2].get<float>());
+                auto position = glm::dvec3(localPositionJson[0].get<double>(), localPositionJson[1].get<double>(),
+                                          localPositionJson[2].get<double>());
 
                 const auto& localRotationJson = transformComponentJson["LocalRotation"];
-                auto rotation = glm::vec3(localRotationJson[0].get<float>(), localRotationJson[1].get<float>(),
-                                          localRotationJson[2].get<float>());
+                auto rotation = glm::dvec3(localRotationJson[0].get<double>(), localRotationJson[1].get<double>(),
+                                          localRotationJson[2].get<double>());
 
                 const auto& localScaleJson = transformComponentJson["LocalScale"];
-                auto scale =
-                    glm::vec3(localScaleJson[0].get<float>(), localScaleJson[1].get<float>(), localScaleJson[2].get<float>());
+                auto scale = glm::dvec3(localScaleJson[0].get<double>(), localScaleJson[1].get<double>(),
+                                       localScaleJson[2].get<double>());
 
                 registry.emplace<TransformComponent>(entity, position, rotation, scale);
             }};

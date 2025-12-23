@@ -28,22 +28,22 @@ namespace gce
 
             bool m_FirstTouch;
 
-            float m_Fov;
-            float m_Sensitivity;
-            float m_CameraSpeed;
-            float m_Near;
-            float m_Far;
+            double m_Fov;
+            double m_Sensitivity;
+            double m_CameraSpeed;
+            double m_Near;
+            double m_Far;
 
-            glm::vec3 m_CameraPosition;
-            glm::vec3 m_CameraFront;
-            glm::vec3 m_WorldUp;
+            glm::dvec3 m_CameraPosition;
+            glm::dvec3 m_CameraFront;
+            glm::dvec3 m_WorldUp;
 
-            float m_Yaw;
-            float m_Pitch;
-            float m_LastX;
-            float m_LastY;
+            double m_Yaw;
+            double m_Pitch;
+            double m_LastX;
+            double m_LastY;
 
-            glm::mat4 m_View;
-            glm::mat4 m_Projection;
+            glm::dmat4 m_View;
+            glm::dmat4 m_Projection;
 	};
 }

@@ -7,28 +7,28 @@ namespace gce
     struct TransformComponent
     {
             TransformComponent()
-                : m_LocalPosition(glm::vec3(0.f)),
-                  m_LocalRotation(glm::vec3(0.f)),
-                  m_LocalScale(glm::vec3(1.f)),
-                  m_LocalTransform(glm::mat4(1.f)),
-                  m_GlobalTransform(glm::mat4(1.f))
+                : m_LocalPosition(glm::dvec3(0.0)),
+                  m_LocalRotation(glm::dvec3(0.0)),
+                  m_LocalScale(glm::dvec3(1.0)),
+                  m_LocalTransform(glm::dmat4(1.0)),
+                  m_GlobalTransform(glm::dmat4(1.0))
             {
             }
 
-            TransformComponent(const glm::vec3& position, const glm::vec3& rotation, const glm::vec3& scale)
+            TransformComponent(const glm::dvec3& position, const glm::dvec3& rotation, const glm::dvec3& scale)
                 : m_LocalPosition(position),
                   m_LocalRotation(rotation),
                   m_LocalScale(scale),
-                  m_LocalTransform(glm::mat4(1.f)),
-                  m_GlobalTransform(glm::mat4(1.f))
+                  m_LocalTransform(glm::dmat4(1.0)),
+                  m_GlobalTransform(glm::dmat4(1.0))
             {
             }
 
-            glm::vec3 m_LocalPosition;
-            glm::vec3 m_LocalRotation;
-            glm::vec3 m_LocalScale;
+            glm::dvec3 m_LocalPosition;
+            glm::dvec3 m_LocalRotation;
+            glm::dvec3 m_LocalScale;
 
-            glm::mat4 m_LocalTransform;
-            glm::mat4 m_GlobalTransform;
+            glm::dmat4 m_LocalTransform;
+            glm::dmat4 m_GlobalTransform;
     };
 }  // namespace gce

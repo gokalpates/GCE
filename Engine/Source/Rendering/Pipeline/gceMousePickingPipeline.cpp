@@ -5,7 +5,7 @@
 #include "Core/gceException.h"
 #include "Core/gceStateKeys.h"
 #include "Graphics/gceGraphicsPipelineBuilder.h"
-#include "Scene/Component/gceTransformComponent.h"
+#include "Scene/Component/gceViewRelativeTransformComponent.h"
 #include "Scene/Component/gceMeshComponent.h"
 
 namespace gce
@@ -59,7 +59,7 @@ namespace gce
         auto& activeScene = m_SceneService.GetActiveScene();
         auto& registry = activeScene.GetRegistry();
 
-        auto view = registry.view<MeshComponent, TransformComponent>();
+        auto view = registry.view<MeshComponent, ViewRelativeTransformComponent>();
         if (view.begin() == view.end())
         {
             return;
@@ -76,7 +76,7 @@ namespace gce
         UpdatePickingUniformBuffers(currentFrame);
 
         const VkDeviceSize offset = 0ull;
-        for (auto [entity, meshComponet, transformComponent] : view.each())
+        for (auto [entity, meshComponet, viewRelativeTransformComponent] : view.each())
         {
             for (size_t i = 0; i < meshComponet.m_Meshes.size(); i++)
             {
@@ -86,7 +86,7 @@ namespace gce
                 vkCmdBindIndexBuffer(commandBuffer, gpuMesh.m_IndexBuffer.m_Buffer, offset, VK_INDEX_TYPE_UINT32);
 
                 PushConstantData pushConstantData{};
-                pushConstantData.m_Model = transformComponent.m_GlobalTransform;
+                pushConstantData.m_Model = viewRelativeTransformComponent.m_ViewRelativeTransform;
                 pushConstantData.m_Identifier = static_cast<uint32_t>(entity);
                 pushConstantData.m_PickingUniformBufferIndex =
                     static_cast<uint32_t>(m_PickingUniformBuffers[currentFrame].m_Handle);
@@ -236,14 +236,14 @@ namespace gce
         auto swapchainExtent = m_GraphicsService.GetSwapchainExtent();
         auto mousePosition = m_InputService.GetMousePosition();
 
-        glm::vec2 center(static_cast<float>(mousePosition.x), swapchainExtent.height - static_cast<float>(mousePosition.y));
-        glm::vec2 delta(1.f, 1.f);
-        glm::vec4 viewport(0.f, 0.f, swapchainExtent.width, swapchainExtent.height);
+        glm::dvec2 center(mousePosition.x, swapchainExtent.height - mousePosition.y);
+        glm::dvec2 delta(1.0, 1.0);
+        glm::dvec4 viewport(0.0, 0.0, swapchainExtent.width, swapchainExtent.height);
 
         auto pickMatrix = glm::pickMatrix(center, delta, viewport);
 
         PickingUniformBuffer pickingUniformBuffer{};
-        pickingUniformBuffer.m_Pick = pickMatrix * m_CameraService.GetProjectionMatrix() * m_CameraService.GetViewMatrix();
+        pickingUniformBuffer.m_Pick = pickMatrix * m_CameraService.GetProjectionMatrix() * m_CameraService.GetRotationOnlyViewMatrix();
 
         auto& currentPickingUniformBuffer = m_PickingUniformBuffers[currentFrame];
         std::memcpy(currentPickingUniformBuffer.m_AllocationInfo.pMappedData, &pickingUniformBuffer,

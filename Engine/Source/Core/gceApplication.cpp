@@ -14,6 +14,7 @@
 #include "System/Common/gceTransformSystem.h"
 #include "System/Common/gceDefaultResourceLoaderSystem.h"
 #include "System/Common/gceSimulationControllerSystem.h"
+#include "System/Common/gceViewRelativeTransformSystem.h"
 
 namespace gce
 {
@@ -48,6 +49,7 @@ namespace gce
         // AddSystem(std::make_unique<EditorDemoWindow>());
 
         AddSystem(std::make_unique<TransformSystem>(services));
+        AddSystem(std::make_unique<ViewRelativeTransformSystem>(services));
     }
 
     void Application::AddSystem(std::unique_ptr<ISystem> system)

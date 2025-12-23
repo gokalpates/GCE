@@ -2,7 +2,7 @@
 
 namespace gce
 {
-    StatisticsService::StatisticsService() : m_FrameCount(0ull), m_DeltaTimeSeconds(0.f), m_DeltaTimeMilliseconds(0.f)
+    StatisticsService::StatisticsService() : m_FrameCount(0ull), m_DeltaTimeSeconds(0.0), m_DeltaTimeMilliseconds(0.0)
     {
     }
 
@@ -26,11 +26,11 @@ namespace gce
         return m_FrameCount;
     }
 
-    float StatisticsService::GetDeltaTimeAsSeconds() const
+    double StatisticsService::GetDeltaTimeAsSeconds() const
     {
         return m_DeltaTimeSeconds;
     }
-    float StatisticsService::GetDeltaTimeAsMilliseconds() const
+    double StatisticsService::GetDeltaTimeAsMilliseconds() const
     {
         return m_DeltaTimeMilliseconds;
     }

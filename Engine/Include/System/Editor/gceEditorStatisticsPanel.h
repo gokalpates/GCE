@@ -22,6 +22,6 @@ namespace gce
             LoggerService& m_LoggerService;
 
             Stopwatch m_DisplayUpdateTimer;
-            float m_ValueToDisplay;
+            double m_ValueToDisplay;
     };
 }  // namespace gce

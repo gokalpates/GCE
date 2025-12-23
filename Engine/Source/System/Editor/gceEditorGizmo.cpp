@@ -7,13 +7,14 @@
 
 #include "Scene/gceSceneUtilities.h"
 #include "Scene/Component/gceEditorSelectedEntityTag.h"
+#include "Scene/Component/gceViewRelativeTransformComponent.h"
 #include "Scene/Component/gceTransformComponent.h"
 #include "Scene/Component/gceHierarchyComponent.h"
 
 namespace gce
 {
     EditorGizmo::EditorGizmo(Services& services)
-        : m_SceneService(services.GetSceneService())
+        : m_SceneService(services.GetSceneService()), m_CameraService(services.GetCameraService())
     {
     }
 
@@ -38,25 +39,29 @@ namespace gce
 
         auto& transformComponent = registry.get<TransformComponent>(selectedEntity);
         auto& hierarchyComponent = registry.get<HierarchyComponent>(selectedEntity);
+        auto& viewRelativeTransformComponent = registry.get<ViewRelativeTransformComponent>(selectedEntity);
 
-        glm::mat4 inverseMatrix = glm::mat4(1.f);
+        glm::dmat4 parentInverseMatrix = glm::dmat4(1.0);
 
-        constexpr int32_t kRootLevelEntity = 0u;
+        constexpr int32_t kRootLevelEntity = 0;
         if (hierarchyComponent.m_DepthLevel != kRootLevelEntity)
         {
             auto& parentTransformComponent = registry.get<TransformComponent>(hierarchyComponent.m_Parent);
-            inverseMatrix = glm::inverse(parentTransformComponent.m_GlobalTransform);
+            parentInverseMatrix = glm::inverse(parentTransformComponent.m_GlobalTransform);
         }
 
-        if (Im3d::Gizmo("Editor Gizmo", glm::value_ptr(transformComponent.m_GlobalTransform)))
-        {
-            glm::vec3 scale;
-            glm::quat rotation;
-            glm::vec3 translation;
-            glm::vec3 skew;
-            glm::vec4 perspective;
+        glm::mat4 gizmoMatrix = viewRelativeTransformComponent.m_ViewRelativeTransform;
 
-            auto localTransform = inverseMatrix * transformComponent.m_GlobalTransform;
+        if (Im3d::Gizmo("Editor Gizmo", glm::value_ptr(gizmoMatrix)))
+        {
+            glm::dmat4 worldMatrix = gizmoMatrix;
+            worldMatrix[3] += glm::dvec4(m_CameraService.GetCameraPosition(), 0.0);
+
+            glm::dmat4 localTransform = parentInverseMatrix * worldMatrix;
+
+            glm::dvec3 scale, translation, skew;
+            glm::dquat rotation;
+            glm::dvec4 perspective;
 
             if (glm::decompose(localTransform, scale, rotation, translation, skew, perspective))
             {

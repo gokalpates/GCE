@@ -11,20 +11,20 @@ namespace gce
           m_StatisticsService(services.GetStatisticsService()),
           m_InputService(services.GetInputService()),
           m_FirstTouch(true),
-          m_Fov(45.f),
-          m_Sensitivity(0.1f),
-          m_CameraSpeed(1.f),
-          m_Near(0.1f),
-          m_Far(100.f),
-          m_CameraPosition(0.f, 0.f, 0.f),
-          m_CameraFront(0.f, 0.f, -1.f),
-          m_WorldUp(0.f, 1.f, 0.f),
-          m_Yaw(-90.f),
-          m_Pitch(0.f),
-          m_LastX(static_cast<float>(m_WindowService.GetFramebufferSize().x) / 2.f),
-          m_LastY(static_cast<float>(m_WindowService.GetFramebufferSize().y) / 2.f),
-          m_View(1.f),
-          m_Projection(1.f)
+          m_Fov(45.0),
+          m_Sensitivity(0.1),
+          m_CameraSpeed(1.0),
+          m_Near(0.1),
+          m_Far(100.0),
+          m_CameraPosition(0.0, 0.0, 0.0),
+          m_CameraFront(0.0, 0.0, -1.0),
+          m_WorldUp(0.0, 1.0, 0.0),
+          m_Yaw(-90.0),
+          m_Pitch(0.0),
+          m_LastX(static_cast<double>(m_WindowService.GetFramebufferSize().x) / 2.0),
+          m_LastY(static_cast<double>(m_WindowService.GetFramebufferSize().y) / 2.0),
+          m_View(1.0),
+          m_Projection(1.0)
     {
     }
 
@@ -71,22 +71,22 @@ namespace gce
     {
         if (ImGui::Begin("Editor Camera"))
         {
-            ImGui::InputFloat3("Position", &m_CameraPosition[0], "%.3f");
-            ImGui::InputFloat3("Front", &m_CameraFront[0], "%.3f");
-            ImGui::InputFloat("Fov (degrees)", &m_Fov);
-            ImGui::InputFloat("Sensitivity", &m_Sensitivity);
-            ImGui::InputFloat("Speed (meters per second)", &m_CameraSpeed, 1.f, 10.f);
-            ImGui::InputFloat("Near (meters)", &m_Near);
-            ImGui::InputFloat("Far (meters)", &m_Far);
+            ImGui::InputScalarN("Position", ImGuiDataType_Double, &m_CameraPosition[0], 3);
+            ImGui::InputScalarN("Front", ImGuiDataType_Double, &m_CameraFront[0], 3);
+            ImGui::InputDouble("Fov (degrees)", &m_Fov);
+            ImGui::InputDouble("Sensitivity", &m_Sensitivity);
+            ImGui::InputDouble("Speed (meters per second)", &m_CameraSpeed, 1.0, 10.0);
+            ImGui::InputDouble("Near (meters)", &m_Near);
+            ImGui::InputDouble("Far (meters)", &m_Far);
         }
         ImGui::End();
     }
 
     void EditorCamera::HandleKeyboardInputs()
     {
-        float deltaTimeInSeconds = m_StatisticsService.GetDeltaTimeAsSeconds();
+        double deltaTimeInSeconds = m_StatisticsService.GetDeltaTimeAsSeconds();
 
-        glm::vec3 cameraRight = glm::normalize(glm::cross(m_CameraFront, m_WorldUp));
+        glm::dvec3 cameraRight = glm::normalize(glm::cross(m_CameraFront, m_WorldUp));
 
         if (m_InputService.IsKeyPressed(GLFW_KEY_W))
         {
@@ -112,17 +112,17 @@ namespace gce
 
         if (m_FirstTouch)
         {
-            m_LastX = static_cast<float>(mousePosition.x);
-            m_LastY = static_cast<float>(mousePosition.y);
+            m_LastX = mousePosition.x;
+            m_LastY = mousePosition.y;
             m_FirstTouch = false;
         }
 
-        float xOffset = static_cast<float>(mousePosition.x) - m_LastX;
-        float yOffset = m_LastY - static_cast<float>(mousePosition.y);
-        m_LastX = static_cast<float>(mousePosition.x);
-        m_LastY = static_cast<float>(mousePosition.y);
+        double xOffset = mousePosition.x - m_LastX;
+        double yOffset = m_LastY - mousePosition.y;
+        m_LastX = mousePosition.x;
+        m_LastY = mousePosition.y;
 
-        constexpr float deadZone = 0.001f;
+        constexpr double deadZone = 0.001;
         if (glm::abs(xOffset) < deadZone && glm::abs(yOffset) < deadZone)
         {
             return;
@@ -134,12 +134,12 @@ namespace gce
         m_Yaw += xOffset;
         m_Pitch += yOffset;
 
-        m_Pitch = glm::clamp(m_Pitch, -89.0f, 89.0f);
+        m_Pitch = glm::clamp(m_Pitch, -89.0, 89.0);
 
-        float yawRadians = glm::radians(m_Yaw);
-        float pitchRadians = glm::radians(m_Pitch);
+        double yawRadians = glm::radians(m_Yaw);
+        double pitchRadians = glm::radians(m_Pitch);
 
-        glm::vec3 direction;
+        glm::dvec3 direction(0.0);
         direction.x = cos(yawRadians) * cos(pitchRadians);
         direction.y = sin(pitchRadians);
         direction.z = sin(yawRadians) * cos(pitchRadians);
@@ -157,12 +157,12 @@ namespace gce
         glm::ivec2 windowSize = m_WindowService.GetFramebufferSize();
         if (windowSize.x == 0 || windowSize.y == 0)
         {
-            m_Projection = glm::mat4(1.f);
+            m_Projection = glm::dmat4(1.0);
         }
         else
         {
-            m_Projection = glm::perspective(glm::radians(m_Fov),
-                                            static_cast<float>(windowSize.x) / static_cast<float>(windowSize.y), m_Near, m_Far);
+            m_Projection = glm::perspective(
+                glm::radians(m_Fov), static_cast<double>(windowSize.x) / static_cast<double>(windowSize.y), m_Near, m_Far);
         }
 
         m_CameraService.SetCameraFovInDegrees(m_Fov);

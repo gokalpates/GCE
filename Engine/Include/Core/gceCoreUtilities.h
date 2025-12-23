@@ -14,20 +14,6 @@ namespace gce
     {
         namespace utils
         {
-            inline Im3d::Mat4 ToIm3dMat4(const glm::mat4& input)
-            {
-                Im3d::Mat4 result;
-                std::memcpy(result.m, glm::value_ptr(input), sizeof(float) * 16);
-                return result;
-            }
-
-            inline glm::mat4 ToGlmMat4(const Im3d::Mat4& input)
-            {
-                glm::mat4 result;
-                std::memcpy(glm::value_ptr(result), input.m, sizeof(float) * 16);
-                return result;
-            }
-
             inline glm::vec3 ToGlmVec3(const aiVector3D& input)
             {
                 return glm::vec3(input.x, input.y, input.z);
