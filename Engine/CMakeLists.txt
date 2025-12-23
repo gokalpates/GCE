@@ -33,6 +33,7 @@
  "Include/Core/gceSimulationState.h"
  "Include/Core/gceSimulationStateService.h"
  "Include/Core/gceVersion.h"
+ "Include/Core/gceBuildType.h"
 
  "Source/Core/gceServices.cpp" 
  "Source/Core/gceLoggerService.cpp"

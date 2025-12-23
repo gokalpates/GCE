@@ -1,6 +1,7 @@
 #include "Rendering/Pipeline/gceUnlitTexturedPipeline.h"
 
 #include "Core/gceMaterialKeys.h"
+#include "Core/gceBuildType.h"
 #include "Graphics/gceGraphicsPipelineBuilder.h"
 #include "Scene/Component/gceViewRelativeTransformComponent.h"
 #include "Scene/Component/gceMeshComponent.h"
@@ -162,10 +163,10 @@ namespace gce
         std::vector<uint32_t> compiledFragmentShader;
 
         m_ShaderService.CompileShader(vertexShaderFile.GetText(), compiledVertexShader,
-                                      {ShaderLanguage::Glsl, ShaderStage::Vertex, GCE_BUILD_TYPE_RELEASE});
+                                      {ShaderLanguage::Glsl, ShaderStage::Vertex, BuildType::IsRelease});
 
         m_ShaderService.CompileShader(fragmentShaderFile.GetText(), compiledFragmentShader,
-                                      {ShaderLanguage::Glsl, ShaderStage::Fragment, GCE_BUILD_TYPE_RELEASE});
+                                      {ShaderLanguage::Glsl, ShaderStage::Fragment, BuildType::IsRelease});
 
         auto vertexShaderModule =
             m_GraphicsService.CreateShaderModule(compiledVertexShader, "ShaderModule_UnlitTexturedPipelineVertex");
