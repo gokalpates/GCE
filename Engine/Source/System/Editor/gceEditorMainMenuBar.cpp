@@ -389,6 +389,10 @@ namespace gce
 
     void EditorMainMenuBar::DrawVersionInformation()
     {
+        float contentRegionWidth = ImGui::GetWindowContentRegionMax().x;
+        float textWidth = ImGui::CalcTextSize(m_VersionInformationText.c_str()).x + 10.f;
+
+        ImGui::SetCursorPosX(contentRegionWidth - textWidth);
         ImGui::TextDisabled("%s", m_VersionInformationText.c_str());
     }
 }  // namespace gce
