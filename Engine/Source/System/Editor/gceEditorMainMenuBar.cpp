@@ -92,7 +92,7 @@ namespace gce
             DrawSceneSelectionComboBox();
             DrawSceneSystemComboBox();
             DrawSimulationStateButtons();
-            DrawVersionInformation();
+            DrawVersionInformationText();
 
             ImGui::EndMainMenuBar();
         }
@@ -387,7 +387,7 @@ namespace gce
         ImGui::Text("%s", simulationStateText);
     }
 
-    void EditorMainMenuBar::DrawVersionInformation()
+    void EditorMainMenuBar::DrawVersionInformationText()
     {
         float contentRegionWidth = ImGui::GetWindowContentRegionMax().x;
         float textWidth = ImGui::CalcTextSize(m_VersionInformationText.c_str()).x + 10.f;

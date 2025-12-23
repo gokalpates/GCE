@@ -28,7 +28,7 @@ namespace gce
             void DrawSceneSelectionComboBox();
             void DrawSceneSystemComboBox();
             void DrawSimulationStateButtons();
-            void DrawVersionInformation();
+            void DrawVersionInformationText();
 
             DialogService& m_DialogService;
             AssetImporterService& m_AssetImporterService;
