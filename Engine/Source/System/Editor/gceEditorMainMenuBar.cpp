@@ -5,6 +5,7 @@
 #include "GUI/gceGUIUtilities.h"
 #include "Core/gceCoreUtilities.h"
 #include "Core/gceVersion.h"
+#include "Core/gceBuildType.h"
 
 namespace gce
 {
@@ -17,7 +18,11 @@ namespace gce
           m_SystemService(services.GetSystemService()),
           m_SimulationStateService(services.GetSimulationStateService()),
           m_CreatedSceneIndex(0u),
-          m_VersionInformationText(fmt::format("{}.{}.{} | Debug", Version::Major, Version::Minor, Version::Patch))
+          m_VersionInformationText(fmt::format("{}.{}.{} | {}",
+                                               Version::Major,
+                                               Version::Minor,
+                                               Version::Patch,
+                                               BuildType::IsDebug ? "Debug" : "Release"))
     {
     }
 
