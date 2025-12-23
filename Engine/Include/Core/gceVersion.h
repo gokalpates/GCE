@@ -4,7 +4,7 @@
 
 namespace gce
 {
-    namespace version
+    namespace Version
     {
         inline constexpr uint32_t Major = GCE_VERSION_MAJOR;
         inline constexpr uint32_t Minor = GCE_VERSION_MINOR;
