@@ -7,7 +7,7 @@
 
 int main(int argc, char** argv)
 {
-    auto defaultProjectDirectory = std::filesystem::canonical(std::filesystem::current_path() / "../../../../Sandbox");
+    auto defaultProjectDirectory = std::filesystem::weakly_canonical(std::filesystem::current_path() / "../../../../Sandbox");
 
     gce::ServiceConfiguration configuration;
     configuration.m_ArgumentCount = argc;
