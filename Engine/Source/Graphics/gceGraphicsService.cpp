@@ -9,6 +9,7 @@
 #include <glm/gtc/type_ptr.hpp>
 
 #include "Core/gceException.h"
+#include "Core/gceBuildType.h"
 
 namespace gce
 {
@@ -1262,7 +1263,7 @@ namespace gce
         applicationInfo.pNext = nullptr;
 
         std::vector<const char*> requestedLayers = {};
-        if (GCE_BUILD_TYPE_DEBUG)
+        if (BuildType::IsDebug)
         {
             requestedLayers = GetRequiredValidationLayers();
 
@@ -1285,8 +1286,8 @@ namespace gce
         instanceCreateInfo.pApplicationInfo = &applicationInfo;
         instanceCreateInfo.enabledExtensionCount = static_cast<uint32_t>(requiredInstanceExtensions.size());
         instanceCreateInfo.ppEnabledExtensionNames = requiredInstanceExtensions.data();
-        instanceCreateInfo.enabledLayerCount = GCE_BUILD_TYPE_DEBUG ? static_cast<uint32_t>(requestedLayers.size()) : 0u;
-        instanceCreateInfo.ppEnabledLayerNames = GCE_BUILD_TYPE_DEBUG ? requestedLayers.data() : nullptr;
+        instanceCreateInfo.enabledLayerCount = BuildType::IsDebug ? static_cast<uint32_t>(requestedLayers.size()) : 0u;
+        instanceCreateInfo.ppEnabledLayerNames = BuildType::IsDebug ? requestedLayers.data() : nullptr;
         instanceCreateInfo.flags = 0u;
         instanceCreateInfo.pNext = nullptr;
 
@@ -1306,7 +1307,7 @@ namespace gce
 
     void GraphicsService::CreateDebugMessenger()
     {
-        if (!GCE_BUILD_TYPE_DEBUG)
+        if (BuildType::IsRelease)
         {
             return;
         }
@@ -1333,7 +1334,7 @@ namespace gce
 
     void GraphicsService::DestroyDebugMessenger()
     {
-        if (!GCE_BUILD_TYPE_DEBUG)
+        if (BuildType::IsRelease)
         {
             return;
         }
@@ -1814,7 +1815,7 @@ namespace gce
 
         std::vector<const char*> requiredInstanceExtensions(glfwExtensions, glfwExtensions + glfwExtensionCount);
 
-        if (GCE_BUILD_TYPE_DEBUG)
+        if (BuildType::IsDebug)
         {
             requiredInstanceExtensions.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
         }

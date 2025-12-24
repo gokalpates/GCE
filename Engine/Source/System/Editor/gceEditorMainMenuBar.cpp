@@ -4,6 +4,8 @@
 
 #include "GUI/gceGUIUtilities.h"
 #include "Core/gceCoreUtilities.h"
+#include "Core/gceVersion.h"
+#include "Core/gceBuildType.h"
 
 namespace gce
 {
@@ -15,7 +17,12 @@ namespace gce
           m_GUIService(services.GetGUIService()),
           m_SystemService(services.GetSystemService()),
           m_SimulationStateService(services.GetSimulationStateService()),
-          m_CreatedSceneIndex(0u)
+          m_CreatedSceneIndex(0u),
+          m_VersionInformationText(fmt::format("{}.{}.{} | {}",
+                                               Version::Major,
+                                               Version::Minor,
+                                               Version::Patch,
+                                               BuildType::IsDebug ? "Debug" : "Release"))
     {
     }
 
@@ -85,6 +92,7 @@ namespace gce
             DrawSceneSelectionComboBox();
             DrawSceneSystemComboBox();
             DrawSimulationStateButtons();
+            DrawVersionInformationText();
 
             ImGui::EndMainMenuBar();
         }
@@ -377,5 +385,14 @@ namespace gce
         const char* simulationStateText = (state == SimulationState::Idle) ? "Idle" : "Running";
 
         ImGui::Text("%s", simulationStateText);
+    }
+
+    void EditorMainMenuBar::DrawVersionInformationText()
+    {
+        float contentRegionWidth = ImGui::GetWindowContentRegionMax().x;
+        float textWidth = ImGui::CalcTextSize(m_VersionInformationText.c_str()).x + 10.f;
+
+        ImGui::SetCursorPosX(contentRegionWidth - textWidth);
+        ImGui::TextDisabled("%s", m_VersionInformationText.c_str());
     }
 }  // namespace gce
