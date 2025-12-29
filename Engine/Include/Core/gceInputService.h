@@ -13,9 +13,9 @@ namespace gce
 
             void Initialize();
             
-            bool IsKeyPressed(int keyCode) const;
-            bool IsKeyReleased(int keyCode) const;
-            glm::dvec2 GetMousePosition() const;
+            bool IsKeyPressed(int scanCode) const;
+            bool IsKeyReleased(int scanCode) const;
+            glm::vec2 GetMousePosition() const;
             bool IsMouseButtonPressed(int buttonCode) const;
             bool IsMouseButtonReleased(int buttonCode) const;
             void EnableCursor();
@@ -25,7 +25,7 @@ namespace gce
         private:
             WindowService& m_WindowService;
 
-            GLFWwindow* m_Window;
+            const bool* m_KeyboardState;
             bool m_CursorEnabled;
     };
 }  // namespace gce

@@ -2,52 +2,51 @@
 
 namespace gce
 {
-    InputService::InputService(WindowService& windowService)
-        : m_WindowService(windowService), m_Window(nullptr), m_CursorEnabled(true)
+    InputService::InputService(WindowService& windowService) : m_WindowService(windowService), m_CursorEnabled(true)
     {
     }
 
     void InputService::Initialize()
     {
-        m_Window = m_WindowService.GetWindow();
+        m_KeyboardState = SDL_GetKeyboardState(nullptr);
     }
 
-    bool InputService::IsKeyPressed(int keyCode) const
+    bool InputService::IsKeyPressed(int scanCode) const
     {
-        return glfwGetKey(m_Window, keyCode) == GLFW_PRESS;
+        return m_KeyboardState[scanCode];
     }
 
-    bool InputService::IsKeyReleased(int keyCode) const
+    bool InputService::IsKeyReleased(int scanCode) const
     {
-        return glfwGetKey(m_Window, keyCode) == GLFW_RELEASE;
+        return !m_KeyboardState[scanCode];
     }
 
-    glm::dvec2 InputService::GetMousePosition() const
+    glm::vec2 InputService::GetMousePosition() const
     {
-        glm::dvec2 mousePosition(0.0);
-        glfwGetCursorPos(m_Window, &mousePosition.x, &mousePosition.y);
+        glm::vec2 mousePosition(0.f);
+        SDL_GetMouseState(&mousePosition.x, &mousePosition.y);
         return mousePosition;
     }
 
     bool InputService::IsMouseButtonPressed(int buttonCode) const
     {
-        return glfwGetMouseButton(m_Window, buttonCode) == GLFW_PRESS;
+        return (SDL_GetMouseState(nullptr, nullptr) & SDL_BUTTON_MASK(buttonCode)) != 0;
     }
 
     bool InputService::IsMouseButtonReleased(int buttonCode) const
     {
-        return glfwGetMouseButton(m_Window, buttonCode) == GLFW_RELEASE;
+        return (SDL_GetMouseState(nullptr, nullptr) & SDL_BUTTON_MASK(buttonCode)) == 0;
     }
 
     void InputService::EnableCursor()
     {
-        glfwSetInputMode(m_Window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+        SDL_SetWindowRelativeMouseMode(m_WindowService.GetWindow(), false);
         m_CursorEnabled = true;
     }
 
     void InputService::DisableCursor()
     {
-        glfwSetInputMode(m_Window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+        SDL_SetWindowRelativeMouseMode(m_WindowService.GetWindow(), true);
         m_CursorEnabled = false;
     }
 
