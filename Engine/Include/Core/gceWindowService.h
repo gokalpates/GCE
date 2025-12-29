@@ -17,10 +17,11 @@ namespace gce
             void Initialize();
             void Shutdown();
 
+            void PollEvents() const;
+            void WaitEvents() const;
             bool WindowShouldClose() const;
             GLFWwindow* GetWindow() const;
             glm::ivec2 GetFramebufferSize() const;
-            void WaitEvents() const;
 
         private:
             LoggerService& m_LoggerService;

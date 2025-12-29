@@ -13,15 +13,14 @@ namespace gce
 
             void Initialize();
             
-            void PollEvents();
             bool IsKeyPressed(int keyCode) const;
             bool IsKeyReleased(int keyCode) const;
+            glm::dvec2 GetMousePosition() const;
             bool IsMouseButtonPressed(int buttonCode) const;
             bool IsMouseButtonReleased(int buttonCode) const;
             void EnableCursor();
             void DisableCursor();
             bool IsCursorEnabled() const;
-            glm::dvec2 GetMousePosition() const;
 
         private:
             WindowService& m_WindowService;

@@ -12,11 +12,6 @@ namespace gce
         m_Window = m_WindowService.GetWindow();
     }
 
-    void InputService::PollEvents()
-    {
-        glfwPollEvents();
-    }
-
     bool InputService::IsKeyPressed(int keyCode) const
     {
         return glfwGetKey(m_Window, keyCode) == GLFW_PRESS;
@@ -25,6 +20,14 @@ namespace gce
     bool InputService::IsKeyReleased(int keyCode) const
     {
         return glfwGetKey(m_Window, keyCode) == GLFW_RELEASE;
+    }
+
+    glm::dvec2 InputService::GetMousePosition() const
+    {
+        double xPosition = 0.0, yPosition = 0.0;
+        glfwGetCursorPos(m_Window, &xPosition, &yPosition);
+
+        return glm::dvec2(xPosition, yPosition);
     }
 
     bool InputService::IsMouseButtonPressed(int buttonCode) const
@@ -52,13 +55,5 @@ namespace gce
     bool InputService::IsCursorEnabled() const
     {
         return m_CursorEnabled;
-    }
-
-    glm::dvec2 InputService::GetMousePosition() const
-    {
-        double xPosition = 0.0, yPosition = 0.0;
-        glfwGetCursorPos(m_Window, &xPosition, &yPosition);
-
-        return glm::dvec2(xPosition, yPosition);
     }
 }  // namespace gce

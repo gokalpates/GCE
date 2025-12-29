@@ -37,9 +37,24 @@ namespace gce
         glfwTerminate();
     }
 
+    void WindowService::PollEvents() const
+    {
+        glfwPollEvents();
+    }
+
+    void WindowService::WaitEvents() const
+    {
+        glfwWaitEvents();
+    }
+
     bool WindowService::WindowShouldClose() const
     {
         return glfwWindowShouldClose(m_Window);
+    }
+
+    GLFWwindow* WindowService::GetWindow() const
+    {
+        return m_Window;
     }
 
     glm::ivec2 WindowService::GetFramebufferSize() const
@@ -49,15 +64,5 @@ namespace gce
         glfwGetFramebufferSize(m_Window, &width, &height);
 
         return glm::ivec2(width, height);
-    }
-
-    void WindowService::WaitEvents() const
-    {
-        glfwWaitEvents();
-    }
-
-    GLFWwindow* WindowService::GetWindow() const
-    {
-        return m_Window;
     }
 }  // namespace gce
