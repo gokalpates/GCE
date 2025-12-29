@@ -218,6 +218,9 @@ target_link_libraries(Engine PUBLIC spdlog::spdlog)
 add_subdirectory("ThirdParty/glfw")
 target_link_libraries(Engine PUBLIC glfw)
 
+add_subdirectory("ThirdParty/sdl")
+target_link_libraries(Engine PUBLIC SDL3::SDL3)
+
 add_subdirectory("ThirdParty/glm")
 target_link_libraries(Engine PUBLIC glm::glm)
 
