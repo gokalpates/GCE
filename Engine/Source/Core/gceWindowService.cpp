@@ -59,10 +59,8 @@ namespace gce
 
     glm::ivec2 WindowService::GetFramebufferSize() const
     {
-        int32_t width = 0;
-        int32_t height = 0;
-        glfwGetFramebufferSize(m_Window, &width, &height);
-
-        return glm::ivec2(width, height);
+        glm::ivec2 framebufferSize(0);
+        glfwGetFramebufferSize(m_Window, &framebufferSize.x, &framebufferSize.y);
+        return framebufferSize;
     }
 }  // namespace gce
