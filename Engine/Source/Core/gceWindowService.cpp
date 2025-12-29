@@ -1,5 +1,7 @@
 #include "Core/gceWindowService.h"
 
+#include <imgui_impl_sdl3.h>
+
 #include "Core/gceException.h"
 
 namespace gce
@@ -41,6 +43,8 @@ namespace gce
         SDL_Event event;
         while (SDL_PollEvent(&event))
         {
+            ImGui_ImplSDL3_ProcessEvent(&event);
+
             switch (event.type)
             {
                 case SDL_EVENT_QUIT:
