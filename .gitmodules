@@ -41,3 +41,6 @@
 [submodule "Engine/ThirdParty/portable-file-dialogs"]
 	path = Engine/ThirdParty/portable-file-dialogs
 	url = https://github.com/gokalpates/portable-file-dialogs.git
+[submodule "Engine/ThirdParty/sdl"]
+	path = Engine/ThirdParty/sdl
+	url = https://github.com/libsdl-org/SDL.git
