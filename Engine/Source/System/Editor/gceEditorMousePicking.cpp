@@ -27,7 +27,7 @@ namespace gce
             return;
         }
 
-        auto isMouseLeftDown = m_InputService.IsMouseButtonPressed(GLFW_MOUSE_BUTTON_LEFT);
+        auto isMouseLeftDown = m_InputService.IsMouseButtonPressed(SDL_BUTTON_LEFT);
         auto isFirstDown = isMouseLeftDown && !m_WasMouseLeftDown;
         m_WasMouseLeftDown = isMouseLeftDown;
 
