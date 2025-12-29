@@ -9,21 +9,20 @@ namespace gce
           m_Window(nullptr),
           m_Title(configuration.m_WindowTitle),
           m_Width(configuration.m_WindowWidth),
-          m_Height(configuration.m_WindowHeight)
+          m_Height(configuration.m_WindowHeight),
+          m_IsRunning(true)
     {
     }
 
     void WindowService::Initialize()
     {
-        if (glfwInit() == false)
+        if (!SDL_InitSubSystem(SDL_INIT_VIDEO))
         {
-            m_LoggerService.Error("Could not initialize GLFW.");
+            m_LoggerService.Error("Could not initialize SDL.");
             GCE_THROW_EXCEPTION;
         }
 
-        glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
-
-        m_Window = glfwCreateWindow(m_Width, m_Height, m_Title.c_str(), nullptr, nullptr);
+        m_Window = SDL_CreateWindow(m_Title.c_str(), m_Width, m_Height, SDL_WINDOW_VULKAN | SDL_WINDOW_RESIZABLE);
         if (m_Window == nullptr)
         {
             m_LoggerService.Error("Could not create window.");
@@ -33,26 +32,39 @@ namespace gce
 
     void WindowService::Shutdown()
     {
-        glfwDestroyWindow(m_Window);
-        glfwTerminate();
+        SDL_DestroyWindow(m_Window);
+        SDL_Quit();
     }
 
-    void WindowService::PollEvents() const
+    void WindowService::PollEvents()
     {
-        glfwPollEvents();
+        SDL_Event event;
+        while (SDL_PollEvent(&event))
+        {
+            switch (event.type)
+            {
+                case SDL_EVENT_QUIT:
+                case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
+                    m_IsRunning = false;
+                    break;
+                default:
+                    break;
+            }
+        }
     }
 
     void WindowService::WaitEvents() const
     {
-        glfwWaitEvents();
+        SDL_Event event;
+        SDL_WaitEvent(&event);
     }
 
-    bool WindowService::WindowShouldClose() const
+    bool WindowService::IsRunning() const
     {
-        return glfwWindowShouldClose(m_Window);
+        return m_IsRunning;
     }
 
-    GLFWwindow* WindowService::GetWindow() const
+    SDL_Window* WindowService::GetWindow() const
     {
         return m_Window;
     }
@@ -60,7 +72,7 @@ namespace gce
     glm::ivec2 WindowService::GetFramebufferSize() const
     {
         glm::ivec2 framebufferSize(0);
-        glfwGetFramebufferSize(m_Window, &framebufferSize.x, &framebufferSize.y);
+        SDL_GetWindowSizeInPixels(m_Window, &framebufferSize.x, &framebufferSize.y);
         return framebufferSize;
     }
 }  // namespace gce
