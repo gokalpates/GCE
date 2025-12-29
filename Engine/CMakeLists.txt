@@ -215,9 +215,6 @@ target_compile_definitions(Engine PUBLIC GLM_FORCE_RADIANS GLM_DEPTH_ZERO_TO_ONE
 add_subdirectory("ThirdParty/spdlog")
 target_link_libraries(Engine PUBLIC spdlog::spdlog)
 
-add_subdirectory("ThirdParty/glfw")
-target_link_libraries(Engine PUBLIC glfw)
-
 add_subdirectory("ThirdParty/sdl")
 target_link_libraries(Engine PUBLIC SDL3::SDL3)
 
