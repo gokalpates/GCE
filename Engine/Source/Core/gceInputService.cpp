@@ -24,10 +24,9 @@ namespace gce
 
     glm::dvec2 InputService::GetMousePosition() const
     {
-        double xPosition = 0.0, yPosition = 0.0;
-        glfwGetCursorPos(m_Window, &xPosition, &yPosition);
-
-        return glm::dvec2(xPosition, yPosition);
+        glm::dvec2 mousePosition(0.0);
+        glfwGetCursorPos(m_Window, &mousePosition.x, &mousePosition.y);
+        return mousePosition;
     }
 
     bool InputService::IsMouseButtonPressed(int buttonCode) const
