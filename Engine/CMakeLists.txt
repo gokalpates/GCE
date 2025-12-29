@@ -210,6 +210,8 @@ GCE_VERSION_PATCH=0
 
 # Third party options
 target_compile_definitions(Engine PUBLIC GLM_FORCE_RADIANS GLM_DEPTH_ZERO_TO_ONE)
+set(SDL_SHARED OFF CACHE BOOL "" FORCE)
+set(SDL_STATIC ON  CACHE BOOL "" FORCE)
 
 # Third party
 add_subdirectory("ThirdParty/spdlog")
