@@ -65,7 +65,7 @@ namespace gce
 
         m_SystemService.InitializeApplicationSystems();
 
-        while (!m_WindowService.WindowShouldClose())
+        while (m_WindowService.IsRunning())
         {
             m_StatisticsService.BeginFrame();
 

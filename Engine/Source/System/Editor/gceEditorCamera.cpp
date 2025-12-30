@@ -40,8 +40,8 @@ namespace gce
     {
         DrawCameraPanel();
 
-        bool isMiddleMousePressed = m_InputService.IsMouseButtonPressed(GLFW_MOUSE_BUTTON_MIDDLE);
-        bool isMiddleMouseReleased = m_InputService.IsMouseButtonReleased(GLFW_MOUSE_BUTTON_MIDDLE);
+        bool isMiddleMousePressed = m_InputService.IsMouseButtonPressed(SDL_BUTTON_MIDDLE);
+        bool isMiddleMouseReleased = m_InputService.IsMouseButtonReleased(SDL_BUTTON_MIDDLE);
 
         if (isMiddleMouseReleased && !m_InputService.IsCursorEnabled())
         {
@@ -88,19 +88,19 @@ namespace gce
 
         glm::dvec3 cameraRight = glm::normalize(glm::cross(m_CameraFront, m_WorldUp));
 
-        if (m_InputService.IsKeyPressed(GLFW_KEY_W))
+        if (m_InputService.IsKeyPressed(SDL_SCANCODE_W))
         {
             m_CameraPosition += m_CameraSpeed * m_CameraFront * deltaTimeInSeconds;
         }
-        if (m_InputService.IsKeyPressed(GLFW_KEY_S))
+        if (m_InputService.IsKeyPressed(SDL_SCANCODE_S))
         {
             m_CameraPosition -= m_CameraSpeed * m_CameraFront * deltaTimeInSeconds;
         }
-        if (m_InputService.IsKeyPressed(GLFW_KEY_D))
+        if (m_InputService.IsKeyPressed(SDL_SCANCODE_D))
         {
             m_CameraPosition += m_CameraSpeed * cameraRight * deltaTimeInSeconds;
         }
-        if (m_InputService.IsKeyPressed(GLFW_KEY_A))
+        if (m_InputService.IsKeyPressed(SDL_SCANCODE_A))
         {
             m_CameraPosition -= m_CameraSpeed * cameraRight * deltaTimeInSeconds;
         }
