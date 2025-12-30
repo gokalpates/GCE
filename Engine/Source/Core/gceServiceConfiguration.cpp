@@ -6,8 +6,8 @@ namespace gce
         : m_ArgumentCount(0),
           m_ArgumentValues(nullptr),
           m_WindowTitle("GCEngine Application"),
-          m_WindowWidth(1920),
-          m_WindowHeight(1080),
+          m_WindowWidth(1280),
+          m_WindowHeight(720),
           m_ProjectDirectory(std::filesystem::current_path())
     {
     }
