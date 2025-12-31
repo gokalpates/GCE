@@ -18,6 +18,7 @@
 #include "Core/gceDialogService.h"
 #include "Core/gceSystemService.h"
 #include "Core/gceSimulationStateService.h"
+#include "Core/gceEventService.h"
 
 namespace gce
 {
@@ -34,6 +35,7 @@ namespace gce
             PathService& GetPathService();
             StateService& GetStateService();
             LoggerService& GetLoggerService();
+            EventService& GetEventService();
             WindowService& GetWindowService();
             InputService& GetInputService();
             GraphicsService& GetGraphicsService();
@@ -55,6 +57,7 @@ namespace gce
             PathService m_PathService;
             StateService m_StateService;
             LoggerService m_LoggerService;
+            EventService m_EventService;
             WindowService m_WindowService;
             InputService m_InputService;
             GraphicsService m_GraphicsService;
