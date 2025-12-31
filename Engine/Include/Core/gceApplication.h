@@ -24,13 +24,9 @@ namespace gce
             StateService& m_StateService;
             WindowService& m_WindowService;
             ShaderService& m_ShaderService;
-            ResourceManagerService& m_ResourceManagerService;
             StatisticsService& m_StatisticsService;
-            InputService& m_InputService;
             GUIService& m_GUIService;
             DebugDrawService& m_DebugDrawService;
-            SceneService& m_SceneService;
-            AssetImporterService& m_AssetImporterService;
             SystemService& m_SystemService;
             SimulationStateService& m_SimulationStateService;
 

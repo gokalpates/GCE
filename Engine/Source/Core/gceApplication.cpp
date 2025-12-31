@@ -23,13 +23,9 @@ namespace gce
           m_StateService(services.GetStateService()),
           m_WindowService(services.GetWindowService()),
           m_ShaderService(services.GetShaderService()),
-          m_ResourceManagerService(services.GetResourceManagerService()),
           m_StatisticsService(services.GetStatisticsService()),
-          m_InputService(services.GetInputService()),
           m_GUIService(services.GetGUIService()),
           m_DebugDrawService(services.GetDebugDrawService()),
-          m_SceneService(services.GetSceneService()),
-          m_AssetImporterService(services.GetAssetImporterService()),
           m_SystemService(services.GetSystemService()),
           m_SimulationStateService(services.GetSimulationStateService()),
           m_Renderer(std::make_unique<NullRenderer>())
@@ -69,12 +65,12 @@ namespace gce
 
         m_SystemService.InitializeApplicationSystems();
 
-        while (!m_WindowService.WindowShouldClose())
+        while (m_WindowService.IsRunning())
         {
             m_StatisticsService.BeginFrame();
 
             m_StateService.Commit();
-            m_InputService.PollEvents();
+            m_WindowService.PollEvents();
             m_GUIService.BeginFrame();
             m_DebugDrawService.BeginFrame();
             m_SimulationStateService.Commit();

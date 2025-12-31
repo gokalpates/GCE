@@ -7,6 +7,7 @@
 #include <array>
 
 #include <glm/gtc/type_ptr.hpp>
+#include <SDL3/SDL_vulkan.h>
 
 #include "Core/gceException.h"
 #include "Core/gceBuildType.h"
@@ -238,11 +239,9 @@ namespace gce
     VkSwapchainKHR GraphicsService::RecreateSwapchain(const std::function<void()>& onResourcesDestroy,
                                                       const std::function<void()>& onResourcesCreate)
     {
-        glm::uvec2 framebufferSize = m_WindowService.GetFramebufferSize();
-        while (framebufferSize.x == 0 || framebufferSize.y == 0)
+        while (m_WindowService.IsWindowMinimized())
         {
             m_WindowService.WaitEvents();
-            framebufferSize = m_WindowService.GetFramebufferSize();
         }
 
         vkDeviceWaitIdle(m_LogicalDevice);
@@ -1344,7 +1343,7 @@ namespace gce
 
     void GraphicsService::CreateSurface()
     {
-        if (glfwCreateWindowSurface(m_Instance, m_WindowService.GetWindow(), nullptr, &m_Surface) != VK_SUCCESS)
+        if (!SDL_Vulkan_CreateSurface(m_WindowService.GetWindow(), m_Instance, nullptr, &m_Surface))
         {
             m_LoggerService.Error("Could not create surface.");
             GCE_THROW_EXCEPTION;
@@ -1353,7 +1352,7 @@ namespace gce
 
     void GraphicsService::DestroySurface()
     {
-        vkDestroySurfaceKHR(m_Instance, m_Surface, nullptr);
+        SDL_Vulkan_DestroySurface(m_Instance, m_Surface, nullptr);
     }
 
     void GraphicsService::SelectPhysicalDevice()
@@ -1809,11 +1808,11 @@ namespace gce
 
     std::vector<const char*> GraphicsService::GetRequiredInstanceExtensions() const
     {
-        uint32_t glfwExtensionCount = 0u;
-        const char** glfwExtensions = nullptr;
-        glfwExtensions = glfwGetRequiredInstanceExtensions(&glfwExtensionCount);
+        uint32_t sdlExtensionCount = 0u;
+        const char* const* sdlExtensions = nullptr;
+        sdlExtensions = SDL_Vulkan_GetInstanceExtensions(&sdlExtensionCount);
 
-        std::vector<const char*> requiredInstanceExtensions(glfwExtensions, glfwExtensions + glfwExtensionCount);
+        std::vector<const char*> requiredInstanceExtensions(sdlExtensions, sdlExtensions + sdlExtensionCount);
 
         if (BuildType::IsDebug)
         {

@@ -60,12 +60,12 @@ namespace gce
         Im3d::Vec3 rayOrigin(0.f, 0.f, 0.f);
         Im3d::Vec3 rayDirection(0.f, 0.f, 0.f);
 
-        cursorPosition = (cursorPosition / glm::dvec2(framebufferSize.x, framebufferSize.y)) * 2.0 - 1.0;
+        cursorPosition = (cursorPosition / glm::vec2(framebufferSize.x, framebufferSize.y)) * 2.f - 1.f;
         cursorPosition.y = -cursorPosition.y;
 
         rayOrigin = appData.m_viewOrigin;
-        rayDirection.x = static_cast<float>(cursorPosition.x) / static_cast<float>(cameraProjectionMatrix[0][0]);
-        rayDirection.y = static_cast<float>(cursorPosition.y) / static_cast<float>(cameraProjectionMatrix[1][1]);
+        rayDirection.x = cursorPosition.x / static_cast<float>(cameraProjectionMatrix[0][0]);
+        rayDirection.y = cursorPosition.y / static_cast<float>(cameraProjectionMatrix[1][1]);
         rayDirection.z = -1.0f;
 
         auto glmRayDirection =
@@ -77,13 +77,13 @@ namespace gce
 
         if (!ImGui::IsAnyItemActive())
         {
-            appData.m_keyDown[Im3d::Action_Select] = m_InputService.IsMouseButtonPressed(GLFW_MOUSE_BUTTON_LEFT);
-            appData.m_keyDown[Im3d::Action_GizmoLocal] = m_InputService.IsKeyPressed(GLFW_KEY_F);
-            appData.m_keyDown[Im3d::Action_GizmoTranslation] = m_InputService.IsKeyPressed(GLFW_KEY_T);
-            appData.m_keyDown[Im3d::Action_GizmoRotation] = m_InputService.IsKeyPressed(GLFW_KEY_R);
-            appData.m_keyDown[Im3d::Action_GizmoScale] = m_InputService.IsKeyPressed(GLFW_KEY_E);
+            appData.m_keyDown[Im3d::Action_Select] = m_InputService.IsMouseButtonPressed(SDL_BUTTON_LEFT);
+            appData.m_keyDown[Im3d::Action_GizmoLocal] = m_InputService.IsKeyPressed(SDL_SCANCODE_F);
+            appData.m_keyDown[Im3d::Action_GizmoTranslation] = m_InputService.IsKeyPressed(SDL_SCANCODE_T);
+            appData.m_keyDown[Im3d::Action_GizmoRotation] = m_InputService.IsKeyPressed(SDL_SCANCODE_R);
+            appData.m_keyDown[Im3d::Action_GizmoScale] = m_InputService.IsKeyPressed(SDL_SCANCODE_E);
 
-            bool controlDown = m_InputService.IsKeyPressed(GLFW_KEY_LEFT_CONTROL);
+            bool controlDown = m_InputService.IsKeyPressed(SDL_SCANCODE_LCTRL);
             appData.m_snapTranslation = controlDown ? 0.5f : 0.0f;
             appData.m_snapRotation = controlDown ? Im3d::Radians(30.0f) : 0.0f;
             appData.m_snapScale = controlDown ? 0.5f : 0.0f;

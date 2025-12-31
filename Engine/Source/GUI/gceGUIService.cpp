@@ -3,7 +3,7 @@
 #include <array>
 
 #include <imgui.h>
-#include <imgui_impl_glfw.h>
+#include <imgui_impl_sdl3.h>
 #include <imgui_impl_vulkan.h>
 
 #include "GUI/gceGUIUtilities.h"
@@ -26,9 +26,10 @@ namespace gce
         io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
         io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
         io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
+        io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
         io.ConfigWindowsMoveFromTitleBarOnly = true;
 
-        ImGui_ImplGlfw_InitForVulkan(m_WindowService.GetWindow(), true);
+        ImGui_ImplSDL3_InitForVulkan(m_WindowService.GetWindow());
 
         ImGui_ImplVulkan_InitInfo imguiInitInfo = {};
         imguiInitInfo.Instance = m_GraphicsService.GetInstance();
@@ -69,7 +70,7 @@ namespace gce
     {
         PerformLayoutSwitch();
 
-        ImGui_ImplGlfw_NewFrame();
+        ImGui_ImplSDL3_NewFrame();
         ImGui_ImplVulkan_NewFrame();
         ImGui::NewFrame();
     }
@@ -82,7 +83,7 @@ namespace gce
     void GUIService::Shutdown()
     {
         ImGui_ImplVulkan_Shutdown();
-        ImGui_ImplGlfw_Shutdown();
+        ImGui_ImplSDL3_Shutdown();
         ImGui::DestroyContext();
         DestroyImguiDescriptorPool();
     }
@@ -129,6 +130,13 @@ namespace gce
 
         ImGui::Render();
         ImGui_ImplVulkan_RenderDrawData(ImGui::GetDrawData(), commandBuffer);
+
+        auto& io = ImGui::GetIO();
+        if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
+        {
+            ImGui::UpdatePlatformWindows();
+            ImGui::RenderPlatformWindowsDefault();
+        }
 
         m_GraphicsService.EndCommandLabel(commandBuffer);
     }
