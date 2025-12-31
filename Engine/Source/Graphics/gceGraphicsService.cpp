@@ -14,8 +14,9 @@
 
 namespace gce
 {
-    GraphicsService::GraphicsService(LoggerService& loggerService, WindowService& windowService)
+    GraphicsService::GraphicsService(LoggerService& loggerService, EventService& eventService, WindowService& windowService)
         : m_LoggerService(loggerService),
+          m_EventService(eventService),
           m_WindowService(windowService),
           m_Instance(VK_NULL_HANDLE),
           m_DebugMessenger(VK_NULL_HANDLE),
@@ -242,7 +243,7 @@ namespace gce
         auto framebufferSize = m_WindowService.GetFramebufferSize();
         while (m_WindowService.IsWindowMinimized() || framebufferSize.x == 0 || framebufferSize.y == 0)
         {
-            m_WindowService.WaitEvents();
+            m_EventService.WaitEvents();
             framebufferSize = m_WindowService.GetFramebufferSize();
         }
 

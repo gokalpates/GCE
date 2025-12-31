@@ -5,9 +5,10 @@ namespace gce
     Services::Services(const ServiceConfiguration& configuration)
         : m_Configuration(configuration),
           m_PathService(configuration),
+          m_EventService(m_LoggerService),
           m_WindowService(configuration, m_LoggerService),
           m_InputService(m_WindowService),
-          m_GraphicsService(m_LoggerService, m_WindowService),
+          m_GraphicsService(m_LoggerService, m_EventService, m_WindowService),
           m_ShaderService(m_LoggerService),
           m_ResourceManagerService(m_LoggerService, m_GraphicsService, m_PathService),
           m_GUIService(m_WindowService, m_GraphicsService),

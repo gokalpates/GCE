@@ -5,6 +5,7 @@
 #include <vma.h>
 
 #include "Core/gceLoggerService.h"
+#include "Core/gceEventService.h"
 #include "Core/gceWindowService.h"
 #include "Core/gceCpuBufferView.h"
 #include "Core/gceCpuImage.h"
@@ -20,7 +21,7 @@ namespace gce
     class GraphicsService
     {
         public:
-            GraphicsService(LoggerService& loggerService, WindowService& windowService);
+            GraphicsService(LoggerService& loggerService, EventService& eventService, WindowService& windowService);
 
             void Initialize();
             void Shutdown();
@@ -298,6 +299,7 @@ namespace gce
             void GenerateMipmap(const VkCommandBuffer& commandBuffer, const GpuImage& gpuImage, uint32_t mipLevels) const;
 
             LoggerService& m_LoggerService;
+            EventService& m_EventService;
             WindowService& m_WindowService;
 
             VkInstance m_Instance;
