@@ -19,6 +19,8 @@ namespace gce
             void Run();
 
         private:
+            void AddEventListener();
+
             Services& m_Services;
 
             StateService& m_StateService;
