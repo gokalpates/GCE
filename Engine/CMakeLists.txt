@@ -208,7 +208,7 @@ endif ()
 target_compile_definitions(Engine PUBLIC
 
 GCE_VERSION_MAJOR=0
-GCE_VERSION_MINOR=3
+GCE_VERSION_MINOR=5
 GCE_VERSION_PATCH=0
 
 )
