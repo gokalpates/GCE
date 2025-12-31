@@ -21,6 +21,8 @@ namespace gce
             bool IsRunning() const;
             SDL_Window* GetWindow() const;
             glm::ivec2 GetFramebufferSize() const;
+            bool IsWindowMinimized() const;
+            bool IsWindowMaximized() const;
 
         private:
             LoggerService& m_LoggerService;

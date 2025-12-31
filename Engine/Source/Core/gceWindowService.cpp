@@ -79,4 +79,14 @@ namespace gce
         SDL_GetWindowSizeInPixels(m_Window, &framebufferSize.x, &framebufferSize.y);
         return framebufferSize;
     }
+
+    bool WindowService::IsWindowMinimized() const
+    {
+        return (SDL_GetWindowFlags(m_Window) & SDL_WINDOW_MINIMIZED) != 0;
+    }
+
+    bool WindowService::IsWindowMaximized() const
+    {
+        return (SDL_GetWindowFlags(m_Window) & SDL_WINDOW_MAXIMIZED) != 0;
+    }
 }  // namespace gce
