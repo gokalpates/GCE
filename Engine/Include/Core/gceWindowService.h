@@ -16,9 +16,6 @@ namespace gce
             void Initialize();
             void Shutdown();
 
-            void PollEvents();
-            void WaitEvents() const;
-            bool IsRunning() const;
             SDL_Window* GetWindow() const;
             glm::ivec2 GetFramebufferSize() const;
             bool IsWindowMinimized() const;
@@ -31,6 +28,5 @@ namespace gce
             std::string m_Title;
             int m_Width;
             int m_Height;
-            bool m_IsRunning;
     };
 }  // namespace gce

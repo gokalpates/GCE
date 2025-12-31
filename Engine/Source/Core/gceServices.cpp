@@ -5,12 +5,13 @@ namespace gce
     Services::Services(const ServiceConfiguration& configuration)
         : m_Configuration(configuration),
           m_PathService(configuration),
+          m_EventService(m_LoggerService),
           m_WindowService(configuration, m_LoggerService),
           m_InputService(m_WindowService),
-          m_GraphicsService(m_LoggerService, m_WindowService),
+          m_GraphicsService(m_LoggerService, m_EventService, m_WindowService),
           m_ShaderService(m_LoggerService),
           m_ResourceManagerService(m_LoggerService, m_GraphicsService, m_PathService),
-          m_GUIService(m_WindowService, m_GraphicsService),
+          m_GUIService(m_EventService, m_WindowService, m_GraphicsService),
           m_SceneService(m_PathService, m_LoggerService),
           m_DebugDrawService(m_GraphicsService,
                              m_ShaderService,
@@ -28,6 +29,7 @@ namespace gce
     void Services::Initialize()
     {
         m_LoggerService.Initialize();
+        m_EventService.Initialize();
         m_WindowService.Initialize();
         m_InputService.Initialize();
         m_GraphicsService.Initialize();
@@ -44,6 +46,7 @@ namespace gce
         m_ShaderService.Shutdown();
         m_GraphicsService.Shutdown();
         m_WindowService.Shutdown();
+        m_EventService.Shutdown();
     }
 
     const ServiceConfiguration& Services::GetConfiguration() const
@@ -64,6 +67,11 @@ namespace gce
     LoggerService& Services::GetLoggerService()
     {
         return m_LoggerService;
+    }
+
+    EventService& Services::GetEventService()
+    {
+        return m_EventService;
     }
 
     WindowService& Services::GetWindowService()

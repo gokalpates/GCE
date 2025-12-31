@@ -21,13 +21,14 @@ namespace gce
     Application::Application(Services& services)
         : m_Services(services),
           m_StateService(services.GetStateService()),
-          m_WindowService(services.GetWindowService()),
+          m_EventService(services.GetEventService()),
           m_ShaderService(services.GetShaderService()),
           m_StatisticsService(services.GetStatisticsService()),
           m_GUIService(services.GetGUIService()),
           m_DebugDrawService(services.GetDebugDrawService()),
           m_SystemService(services.GetSystemService()),
           m_SimulationStateService(services.GetSimulationStateService()),
+          m_IsRunning(true),
           m_Renderer(std::make_unique<NullRenderer>())
     {
         AddSystem(std::make_unique<DefaultResourceLoaderSystem>(services));
@@ -46,6 +47,20 @@ namespace gce
 
         AddSystem(std::make_unique<TransformSystem>(services));
         AddSystem(std::make_unique<ViewRelativeTransformSystem>(services));
+
+        m_EventService.AddEventListener(
+            [this](const SDL_Event* event)
+            {
+                switch (event->type)
+                {
+                    case SDL_EVENT_QUIT:
+                    case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
+                        m_IsRunning = false;
+                        break;
+                    default:
+                        break;
+                }
+            });
     }
 
     void Application::AddSystem(std::unique_ptr<ISystem> system)
@@ -65,12 +80,12 @@ namespace gce
 
         m_SystemService.InitializeApplicationSystems();
 
-        while (m_WindowService.IsRunning())
+        while (m_IsRunning)
         {
             m_StatisticsService.BeginFrame();
 
             m_StateService.Commit();
-            m_WindowService.PollEvents();
+            m_EventService.PollEvents();
             m_GUIService.BeginFrame();
             m_DebugDrawService.BeginFrame();
             m_SimulationStateService.Commit();

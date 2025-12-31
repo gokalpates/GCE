@@ -22,7 +22,7 @@ namespace gce
             Services& m_Services;
 
             StateService& m_StateService;
-            WindowService& m_WindowService;
+            EventService& m_EventService;
             ShaderService& m_ShaderService;
             StatisticsService& m_StatisticsService;
             GUIService& m_GUIService;
@@ -30,6 +30,7 @@ namespace gce
             SystemService& m_SystemService;
             SimulationStateService& m_SimulationStateService;
 
+            bool m_IsRunning;
             std::unique_ptr<IRenderer> m_Renderer;
     };
 }  // namespace gce

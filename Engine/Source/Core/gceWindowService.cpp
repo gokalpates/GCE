@@ -1,7 +1,5 @@
 #include "Core/gceWindowService.h"
 
-#include <imgui_impl_sdl3.h>
-
 #include "Core/gceException.h"
 
 namespace gce
@@ -11,8 +9,7 @@ namespace gce
           m_Window(nullptr),
           m_Title(configuration.m_WindowTitle),
           m_Width(configuration.m_WindowWidth),
-          m_Height(configuration.m_WindowHeight),
-          m_IsRunning(true)
+          m_Height(configuration.m_WindowHeight)
     {
     }
 
@@ -20,7 +17,7 @@ namespace gce
     {
         if (!SDL_InitSubSystem(SDL_INIT_VIDEO))
         {
-            m_LoggerService.Error("Could not initialize SDL.");
+            m_LoggerService.Error("Could not initialize SDL video subsystem.");
             GCE_THROW_EXCEPTION;
         }
 
@@ -35,37 +32,7 @@ namespace gce
     void WindowService::Shutdown()
     {
         SDL_DestroyWindow(m_Window);
-        SDL_Quit();
-    }
-
-    void WindowService::PollEvents()
-    {
-        SDL_Event event;
-        while (SDL_PollEvent(&event))
-        {
-            ImGui_ImplSDL3_ProcessEvent(&event);
-
-            switch (event.type)
-            {
-                case SDL_EVENT_QUIT:
-                case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
-                    m_IsRunning = false;
-                    break;
-                default:
-                    break;
-            }
-        }
-    }
-
-    void WindowService::WaitEvents() const
-    {
-        SDL_Event event;
-        SDL_WaitEvent(&event);
-    }
-
-    bool WindowService::IsRunning() const
-    {
-        return m_IsRunning;
+        SDL_QuitSubSystem(SDL_INIT_VIDEO);
     }
 
     SDL_Window* WindowService::GetWindow() const

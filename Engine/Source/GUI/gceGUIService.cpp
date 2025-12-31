@@ -10,8 +10,11 @@
 
 namespace gce
 {
-    GUIService::GUIService(WindowService& windowService, GraphicsService& graphicsService)
-        : m_WindowService(windowService), m_GraphicsService(graphicsService), m_ImguiDescriptorPool(VK_NULL_HANDLE)
+    GUIService::GUIService(EventService& eventService, WindowService& windowService, GraphicsService& graphicsService)
+        : m_EventService(eventService),
+          m_WindowService(windowService),
+          m_GraphicsService(graphicsService),
+          m_ImguiDescriptorPool(VK_NULL_HANDLE)
     {
     }
 
@@ -59,6 +62,8 @@ namespace gce
         imguiInitInfo.PipelineRenderingCreateInfo.pNext = nullptr;
 
         ImGui_ImplVulkan_Init(&imguiInitInfo);
+
+        m_EventService.AddEventListener([this](const SDL_Event* event) { ImGui_ImplSDL3_ProcessEvent(event); });
     }
 
     void GUIService::ScheduleLayoutSwitch(const std::string& layout)
