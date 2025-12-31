@@ -239,9 +239,11 @@ namespace gce
     VkSwapchainKHR GraphicsService::RecreateSwapchain(const std::function<void()>& onResourcesDestroy,
                                                       const std::function<void()>& onResourcesCreate)
     {
-        while (m_WindowService.IsWindowMinimized())
+        auto framebufferSize = m_WindowService.GetFramebufferSize();
+        while (m_WindowService.IsWindowMinimized() || framebufferSize.x == 0 || framebufferSize.y == 0)
         {
             m_WindowService.WaitEvents();
+            framebufferSize = m_WindowService.GetFramebufferSize();
         }
 
         vkDeviceWaitIdle(m_LogicalDevice);
