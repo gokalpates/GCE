@@ -63,7 +63,7 @@ namespace gce
 
         ImGui_ImplVulkan_Init(&imguiInitInfo);
 
-        AddEventListener();
+        m_EventService.AddEventListener([this](const SDL_Event* event) { ImGui_ImplSDL3_ProcessEvent(event); });
     }
 
     void GUIService::ScheduleLayoutSwitch(const std::string& layout)
@@ -176,11 +176,6 @@ namespace gce
     void GUIService::DestroyImguiDescriptorPool()
     {
         m_GraphicsService.DestroyDescriptorPool(m_ImguiDescriptorPool);
-    }
-
-    void GUIService::AddEventListener()
-    {
-        m_EventService.AddEventListener([this](const SDL_Event* event) { ImGui_ImplSDL3_ProcessEvent(event); });
     }
 
     void GUIService::PerformLayoutSwitch()

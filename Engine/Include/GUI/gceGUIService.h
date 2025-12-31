@@ -28,7 +28,6 @@ namespace gce
         private:
             void CreateImguiDescriptorPool();
             void DestroyImguiDescriptorPool();
-            void AddEventListener();
             void PerformLayoutSwitch();
 
             EventService& m_EventService;

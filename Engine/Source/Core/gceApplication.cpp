@@ -48,7 +48,19 @@ namespace gce
         AddSystem(std::make_unique<TransformSystem>(services));
         AddSystem(std::make_unique<ViewRelativeTransformSystem>(services));
 
-        AddEventListener();
+        m_EventService.AddEventListener(
+            [this](const SDL_Event* event)
+            {
+                switch (event->type)
+                {
+                    case SDL_EVENT_QUIT:
+                    case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
+                        m_IsRunning = false;
+                        break;
+                    default:
+                        break;
+                }
+            });
     }
 
     void Application::AddSystem(std::unique_ptr<ISystem> system)
@@ -91,22 +103,5 @@ namespace gce
         m_SystemService.ShutdownApplicationSystems();
 
         m_Renderer->Shutdown();
-    }
-
-    void Application::AddEventListener()
-    {
-        m_EventService.AddEventListener(
-            [this](const SDL_Event* event)
-            {
-                switch (event->type)
-                {
-                    case SDL_EVENT_QUIT:
-                    case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
-                        m_IsRunning = false;
-                        break;
-                    default:
-                        break;
-                }
-            });
     }
 }  // namespace gce
