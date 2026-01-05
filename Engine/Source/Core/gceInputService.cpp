@@ -2,7 +2,8 @@
 
 namespace gce
 {
-    InputService::InputService(WindowService& windowService) : m_WindowService(windowService), m_CursorEnabled(true)
+    InputService::InputService(WindowService& windowService)
+        : m_WindowService(windowService), m_KeyboardState(nullptr), m_CursorEnabled(true)
     {
     }
 
