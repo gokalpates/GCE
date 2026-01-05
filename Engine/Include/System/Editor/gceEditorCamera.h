@@ -26,8 +26,6 @@ namespace gce
             StatisticsService& m_StatisticsService;
             InputService& m_InputService;
 
-            bool m_FirstTouch;
-
             double m_Fov;
             double m_Sensitivity;
             double m_CameraSpeed;

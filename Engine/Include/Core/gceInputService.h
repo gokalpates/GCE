@@ -16,6 +16,7 @@ namespace gce
             bool IsKeyPressed(int scanCode) const;
             bool IsKeyReleased(int scanCode) const;
             glm::vec2 GetMousePosition() const;
+            glm::vec2 GetMouseDelta() const;
             bool IsMouseButtonPressed(int buttonCode) const;
             bool IsMouseButtonReleased(int buttonCode) const;
             void EnableCursor();
