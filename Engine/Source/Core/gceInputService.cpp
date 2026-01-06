@@ -2,7 +2,8 @@
 
 namespace gce
 {
-    InputService::InputService(WindowService& windowService) : m_WindowService(windowService), m_CursorEnabled(true)
+    InputService::InputService(WindowService& windowService)
+        : m_WindowService(windowService), m_KeyboardState(nullptr), m_CursorEnabled(true)
     {
     }
 
@@ -28,6 +29,13 @@ namespace gce
         return mousePosition;
     }
 
+    glm::vec2 InputService::GetMouseDelta() const
+    {
+        glm::vec2 mouseDelta(0.f);
+        SDL_GetRelativeMouseState(&mouseDelta.x, &mouseDelta.y);
+        return mouseDelta;
+    }
+
     bool InputService::IsMouseButtonPressed(int buttonCode) const
     {
         return (SDL_GetMouseState(nullptr, nullptr) & SDL_BUTTON_MASK(buttonCode)) != 0;
@@ -47,6 +55,7 @@ namespace gce
     void InputService::DisableCursor()
     {
         SDL_SetWindowRelativeMouseMode(m_WindowService.GetWindow(), true);
+        SDL_GetRelativeMouseState(nullptr, nullptr);
         m_CursorEnabled = false;
     }
 

@@ -10,7 +10,6 @@ namespace gce
           m_CameraService(services.GetCameraService()),
           m_StatisticsService(services.GetStatisticsService()),
           m_InputService(services.GetInputService()),
-          m_FirstTouch(true),
           m_Fov(45.0),
           m_Sensitivity(0.1),
           m_CameraSpeed(1.0),
@@ -53,7 +52,6 @@ namespace gce
             if (m_InputService.IsCursorEnabled())
             {
                 m_InputService.DisableCursor();
-                m_FirstTouch = true;
             }
 
             HandleKeyboardInputs();
@@ -108,28 +106,16 @@ namespace gce
 
     void EditorCamera::HandleMouseInputs()
     {
-        auto mousePosition = m_InputService.GetMousePosition();
-
-        if (m_FirstTouch)
-        {
-            m_LastX = mousePosition.x;
-            m_LastY = mousePosition.y;
-            m_FirstTouch = false;
-        }
-
-        double xOffset = mousePosition.x - m_LastX;
-        double yOffset = m_LastY - mousePosition.y;
-        m_LastX = mousePosition.x;
-        m_LastY = mousePosition.y;
+        glm::vec2 mouseDelta = m_InputService.GetMouseDelta();
 
         constexpr double deadZone = 0.001;
-        if (glm::abs(xOffset) < deadZone && glm::abs(yOffset) < deadZone)
+        if (glm::abs(mouseDelta.x) < deadZone && glm::abs(mouseDelta.y) < deadZone)
         {
             return;
         }
 
-        xOffset *= m_Sensitivity;
-        yOffset *= m_Sensitivity;
+        double xOffset = mouseDelta.x * m_Sensitivity;
+        double yOffset = -mouseDelta.y * m_Sensitivity;
 
         m_Yaw += xOffset;
         m_Pitch += yOffset;
