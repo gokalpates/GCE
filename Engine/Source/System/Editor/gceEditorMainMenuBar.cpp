@@ -17,8 +17,7 @@ namespace gce
           m_SystemService(services.GetSystemService()),
           m_SimulationStateService(services.GetSimulationStateService()),
           m_CreatedSceneIndex(0u),
-          m_BuildTypeInformationText(fmt::format("{}",
-                                               BuildType::IsDebug ? "Debug" : "Release"))
+          m_BuildTypeInformationText(fmt::format("{}", BuildType::IsDebug ? "Debug" : "Release"))
     {
     }
 
@@ -111,7 +110,7 @@ namespace gce
     {
         auto projectDirectory = m_PathService.GetProjectDirectory().string();
 
-        auto openFile = m_DialogService.OpenFile("Open scene", projectDirectory);
+        auto openFile = m_DialogService.OpenFile("Open scene", projectDirectory, {"Scene Files (.scene)", "*.scene"});
         if (!openFile)
         {
             return;
@@ -170,7 +169,7 @@ namespace gce
     {
         auto projectDirectory = m_PathService.GetProjectDirectory().string();
 
-        auto openFile = m_DialogService.OpenFile("Import model", projectDirectory);
+        auto openFile = m_DialogService.OpenFile("Import model", projectDirectory, {"Model Files (.gltf)", "*.gltf"});
         if (!openFile)
         {
             return;
@@ -195,7 +194,7 @@ namespace gce
     {
         auto projectDirectory = m_PathService.GetProjectDirectory().string();
 
-        auto openFile = m_DialogService.OpenFile("Load Layout", projectDirectory);
+        auto openFile = m_DialogService.OpenFile("Load Layout", projectDirectory, {"Layout Files (.layout)", "*.layout"});
         if (!openFile)
         {
             return;
