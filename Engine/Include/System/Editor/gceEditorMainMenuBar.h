@@ -28,7 +28,7 @@ namespace gce
             void DrawSceneSelectionComboBox();
             void DrawSceneSystemComboBox();
             void DrawSimulationStateButtons();
-            void DrawVersionInformationText();
+            void DrawBuildTypeInformationText();
 
             DialogService& m_DialogService;
             AssetImporterService& m_AssetImporterService;
@@ -40,6 +40,6 @@ namespace gce
 
             uint32_t m_CreatedSceneIndex;
             std::string m_RenamingBuffer;
-            std::string m_VersionInformationText;
+            std::string m_BuildTypeInformationText;
     };
 }  // namespace gce

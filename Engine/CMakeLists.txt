@@ -35,7 +35,6 @@ add_library (Engine
  "Include/Core/gceSystemService.h"
  "Include/Core/gceSimulationState.h"
  "Include/Core/gceSimulationStateService.h"
- "Include/Core/gceVersion.h"
  "Include/Core/gceBuildType.h"
  "Include/Core/gceEventService.h"
 
@@ -203,15 +202,6 @@ else ()
 	target_compile_definitions (Engine PUBLIC GCE_BUILD_TYPE_UNKNOWN=1)
 	message (FATAL_ERROR "GCE: Build type unknown.")
 endif ()
-
-# Versioning
-target_compile_definitions(Engine PUBLIC
-
-GCE_VERSION_MAJOR=0
-GCE_VERSION_MINOR=5
-GCE_VERSION_PATCH=0
-
-)
 
 # Third party options
 target_compile_definitions(Engine PUBLIC GLM_FORCE_RADIANS GLM_DEPTH_ZERO_TO_ONE)

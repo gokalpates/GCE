@@ -4,7 +4,6 @@
 
 #include "GUI/gceGUIUtilities.h"
 #include "Core/gceCoreUtilities.h"
-#include "Core/gceVersion.h"
 #include "Core/gceBuildType.h"
 
 namespace gce
@@ -18,11 +17,7 @@ namespace gce
           m_SystemService(services.GetSystemService()),
           m_SimulationStateService(services.GetSimulationStateService()),
           m_CreatedSceneIndex(0u),
-          m_VersionInformationText(fmt::format("{}.{}.{} | {}",
-                                               Version::Major,
-                                               Version::Minor,
-                                               Version::Patch,
-                                               BuildType::IsDebug ? "Debug" : "Release"))
+          m_BuildTypeInformationText(fmt::format("{}", BuildType::IsDebug ? "Debug" : "Release"))
     {
     }
 
@@ -92,7 +87,7 @@ namespace gce
             DrawSceneSelectionComboBox();
             DrawSceneSystemComboBox();
             DrawSimulationStateButtons();
-            DrawVersionInformationText();
+            DrawBuildTypeInformationText();
 
             ImGui::EndMainMenuBar();
         }
@@ -115,7 +110,7 @@ namespace gce
     {
         auto projectDirectory = m_PathService.GetProjectDirectory().string();
 
-        auto openFile = m_DialogService.OpenFile("Open scene", projectDirectory);
+        auto openFile = m_DialogService.OpenFile("Open scene", projectDirectory, {"Scene Files (.scene)", "*.scene"});
         if (!openFile)
         {
             return;
@@ -174,7 +169,7 @@ namespace gce
     {
         auto projectDirectory = m_PathService.GetProjectDirectory().string();
 
-        auto openFile = m_DialogService.OpenFile("Import model", projectDirectory);
+        auto openFile = m_DialogService.OpenFile("Import model", projectDirectory, {"Model Files (.gltf)", "*.gltf"});
         if (!openFile)
         {
             return;
@@ -199,7 +194,7 @@ namespace gce
     {
         auto projectDirectory = m_PathService.GetProjectDirectory().string();
 
-        auto openFile = m_DialogService.OpenFile("Load Layout", projectDirectory);
+        auto openFile = m_DialogService.OpenFile("Load Layout", projectDirectory, {"Layout Files (.layout)", "*.layout"});
         if (!openFile)
         {
             return;
@@ -387,12 +382,12 @@ namespace gce
         ImGui::Text("%s", simulationStateText);
     }
 
-    void EditorMainMenuBar::DrawVersionInformationText()
+    void EditorMainMenuBar::DrawBuildTypeInformationText()
     {
         float contentRegionWidth = ImGui::GetWindowContentRegionMax().x;
-        float textWidth = ImGui::CalcTextSize(m_VersionInformationText.c_str()).x + 10.f;
+        float textWidth = ImGui::CalcTextSize(m_BuildTypeInformationText.c_str()).x + 10.f;
 
         ImGui::SetCursorPosX(contentRegionWidth - textWidth);
-        ImGui::TextDisabled("%s", m_VersionInformationText.c_str());
+        ImGui::TextDisabled("%s", m_BuildTypeInformationText.c_str());
     }
 }  // namespace gce
