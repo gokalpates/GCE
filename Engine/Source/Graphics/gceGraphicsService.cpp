@@ -240,11 +240,16 @@ namespace gce
     VkSwapchainKHR GraphicsService::RecreateSwapchain(const std::function<void()>& onResourcesDestroy,
                                                       const std::function<void()>& onResourcesCreate)
     {
-        auto framebufferSize = m_WindowService.GetFramebufferSize();
-        while (m_WindowService.IsWindowMinimized() || framebufferSize.x == 0 || framebufferSize.y == 0)
+        SwapchainSupportDetails swapchainSupportDetails{};
+        GetSwapchainSupportDetails(m_PhysicalDevice, swapchainSupportDetails);
+        VkExtent2D extent = ChooseSwapchainExtent(swapchainSupportDetails.m_SurfaceCapabilities);
+
+        while (extent.width == 0 || extent.height == 0)
         {
             m_EventService.WaitEvents();
-            framebufferSize = m_WindowService.GetFramebufferSize();
+
+            GetSwapchainSupportDetails(m_PhysicalDevice, swapchainSupportDetails);
+            extent = ChooseSwapchainExtent(swapchainSupportDetails.m_SurfaceCapabilities);
         }
 
         vkDeviceWaitIdle(m_LogicalDevice);
