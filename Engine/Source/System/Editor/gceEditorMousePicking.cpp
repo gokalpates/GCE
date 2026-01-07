@@ -22,7 +22,7 @@ namespace gce
 
     void EditorMousePicking::Update()
     {
-        if (ImGui::IsAnyItemHovered() || Im3d::GetHotId())
+        if (ImGui::GetIO().WantCaptureMouse || Im3d::GetHotId())
         {
             return;
         }
