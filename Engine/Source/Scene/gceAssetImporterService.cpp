@@ -256,7 +256,7 @@ namespace gce
             }
 
             Resource<CpuImage> cpuImage(relativePath.value());
-            cpuImage->LoadFromDisk(texturePath, true, 4);
+            cpuImage->LoadFromDisk(texturePath, true, true);
 
             auto& gpuImage = m_ResourceManagerService.CreateGpuImage(relativePathString, cpuImage, true);
             m_GraphicsService.UpdateImageBindlessDescriptorSet(gpuImage.Get());

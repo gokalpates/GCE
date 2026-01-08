@@ -11,6 +11,7 @@
 
 #include "Core/gceException.h"
 #include "Core/gceBuildType.h"
+#include "Core/gcePixelFormat.h"
 
 namespace gce
 {
@@ -750,7 +751,7 @@ namespace gce
 
         uint32_t width = static_cast<uint32_t>(cpuImage.GetWidth());
         uint32_t height = static_cast<uint32_t>(cpuImage.GetHeight());
-        VkFormat format = GetSampledImageFormat(cpuImage.GetNumberOfChannels());
+        VkFormat format = GetSampledImageFormat(cpuImage.GetPixelFormat());
         uint32_t mipLevels = generateMipmaps ? CalculateMipmapLevelCount(width, height) : 1u;
 
         VkImageUsageFlags imageUsageFlags = VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT;
@@ -2210,18 +2211,94 @@ namespace gce
         FreeCommandBuffer(commandBuffer);
     }
 
-    VkFormat GraphicsService::GetSampledImageFormat(int numberOfChannels) const
+    VkFormat GraphicsService::GetSampledImageFormat(PixelFormat pixelFormat) const
     {
-        switch (numberOfChannels)
+        switch (pixelFormat)
         {
-            case 1:
+            case PixelFormat::R8_Unorm:
+                return VK_FORMAT_R8_UNORM;
+            case PixelFormat::R8_Snorm:
+                return VK_FORMAT_R8_SNORM;
+            case PixelFormat::R8_Uint:
+                return VK_FORMAT_R8_UINT;
+            case PixelFormat::R8_Sint:
+                return VK_FORMAT_R8_SINT;
+            case PixelFormat::R8_Srgb:
                 return VK_FORMAT_R8_SRGB;
-            case 2:
+            case PixelFormat::R16_Unorm:
+                return VK_FORMAT_R16_UNORM;
+            case PixelFormat::R16_Snorm:
+                return VK_FORMAT_R16_SNORM;
+            case PixelFormat::R16_Uint:
+                return VK_FORMAT_R16_UINT;
+            case PixelFormat::R16_Sint:
+                return VK_FORMAT_R16_SINT;
+            case PixelFormat::R16_Float:
+                return VK_FORMAT_R16_SFLOAT;
+            case PixelFormat::R32_Uint:
+                return VK_FORMAT_R32_UINT;
+            case PixelFormat::R32_Sint:
+                return VK_FORMAT_R32_SINT;
+            case PixelFormat::R32_Float:
+                return VK_FORMAT_R32_SFLOAT;
+
+            case PixelFormat::Rg8_Unorm:
+                return VK_FORMAT_R8G8_UNORM;
+            case PixelFormat::Rg8_Snorm:
+                return VK_FORMAT_R8G8_SNORM;
+            case PixelFormat::Rg8_Uint:
+                return VK_FORMAT_R8G8_UINT;
+            case PixelFormat::Rg8_Sint:
+                return VK_FORMAT_R8G8_SINT;
+            case PixelFormat::Rg8_Srgb:
                 return VK_FORMAT_R8G8_SRGB;
-            case 4:
+            case PixelFormat::Rg16_Unorm:
+                return VK_FORMAT_R16G16_UNORM;
+            case PixelFormat::Rg16_Snorm:
+                return VK_FORMAT_R16G16_SNORM;
+            case PixelFormat::Rg16_Uint:
+                return VK_FORMAT_R16G16_UINT;
+            case PixelFormat::Rg16_Sint:
+                return VK_FORMAT_R16G16_SINT;
+            case PixelFormat::Rg16_Float:
+                return VK_FORMAT_R16G16_SFLOAT;
+            case PixelFormat::Rg32_Uint:
+                return VK_FORMAT_R32G32_UINT;
+            case PixelFormat::Rg32_Sint:
+                return VK_FORMAT_R32G32_SINT;
+            case PixelFormat::Rg32_Float:
+                return VK_FORMAT_R32G32_SFLOAT;
+
+            case PixelFormat::Rgba8_Unorm:
+                return VK_FORMAT_R8G8B8A8_UNORM;
+            case PixelFormat::Rgba8_Snorm:
+                return VK_FORMAT_R8G8B8A8_SNORM;
+            case PixelFormat::Rgba8_Uint:
+                return VK_FORMAT_R8G8B8A8_UINT;
+            case PixelFormat::Rgba8_Sint:
+                return VK_FORMAT_R8G8B8A8_SINT;
+            case PixelFormat::Rgba8_Srgb:
                 return VK_FORMAT_R8G8B8A8_SRGB;
+            case PixelFormat::Rgba16_Unorm:
+                return VK_FORMAT_R16G16B16A16_UNORM;
+            case PixelFormat::Rgba16_Snorm:
+                return VK_FORMAT_R16G16B16A16_SNORM;
+            case PixelFormat::Rgba16_Uint:
+                return VK_FORMAT_R16G16B16A16_UINT;
+            case PixelFormat::Rgba16_Sint:
+                return VK_FORMAT_R16G16B16A16_SINT;
+            case PixelFormat::Rgba16_Float:
+                return VK_FORMAT_R16G16B16A16_SFLOAT;
+            case PixelFormat::Rgba32_Uint:
+                return VK_FORMAT_R32G32B32A32_UINT;
+            case PixelFormat::Rgba32_Sint:
+                return VK_FORMAT_R32G32B32A32_SINT;
+            case PixelFormat::Rgba32_Float:
+                return VK_FORMAT_R32G32B32A32_SFLOAT;
+
+            case PixelFormat::Unknown:
             default:
-                m_LoggerService.Warning("Unsupported channel count detected while determining the sampled image format.");
+                m_LoggerService.Warning("Unsupported PixelFormat detected while determining sampled image format.");
                 return VK_FORMAT_UNDEFINED;
         }
     }
