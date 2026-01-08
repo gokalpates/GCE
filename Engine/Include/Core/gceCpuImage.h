@@ -3,6 +3,8 @@
 #include <cstdint>
 #include <filesystem>
 
+#include <glm/glm.hpp>
+
 #include "Core/gceCpuBufferView.h"
 #include "Core/gcePixelFormat.h"
 

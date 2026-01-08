@@ -57,7 +57,7 @@ namespace gce
         }
 
         Resource<Scene> scene;
-        m_SceneSerializer.Deserialize(scene.Get(), sceneFile);
+        m_SceneSerializer.Deserialize(*scene, sceneFile);
 
         scene.SetSource(id);
 
@@ -82,7 +82,7 @@ namespace gce
         auto& scene = GetScene(id);
 
         TextFile sceneFile;
-        m_SceneSerializer.Serialize(scene.Get(), sceneFile);
+        m_SceneSerializer.Serialize(*scene, sceneFile);
 
         if (!sceneFile.WriteToDisk(path))
         {
@@ -173,7 +173,7 @@ namespace gce
             GCE_THROW_EXCEPTION;
         }
 
-        return m_Scenes[m_ActiveSceneID].Get();
+        return *m_Scenes[m_ActiveSceneID];
     }
 
     const std::string& SceneService::GetActiveSceneID() const

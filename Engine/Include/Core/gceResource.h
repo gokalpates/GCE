@@ -19,7 +19,8 @@ namespace gce
 
             T& Get();
             const T& Get() const;
-
+            T& operator*();
+            const T& operator*() const;
             T* operator->();
             const T* operator->() const;
 
@@ -47,6 +48,18 @@ namespace gce
 
     template <typename T>
     inline const T& Resource<T>::Get() const
+    {
+        return m_Data;
+    }
+
+    template <typename T>
+    inline T& Resource<T>::operator*()
+    {
+        return m_Data;
+    }
+
+    template <typename T>
+    inline const T& Resource<T>::operator*() const
     {
         return m_Data;
     }
