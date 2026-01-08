@@ -3,18 +3,19 @@
 #include <stb_image.h>
 
 #include "Core/gceException.h"
+#include "Core/gceCoreUtilities.h"
 
 namespace gce
 {
-    CpuImage::CpuImage() : m_Width(0), m_Height(0), m_NumberOfChannels(0), m_ChannelSizeInBytes(0), m_Pixels(nullptr)
+    CpuImage::CpuImage() : m_Width(0), m_Height(0), m_PixelFormat(PixelFormat::Unknown), m_Pixels(nullptr)
     {
     }
 
-    CpuImage::CpuImage(int width, int height, int numberOfChannels, int channelSizeInBytes)
-        : m_Width(width), m_Height(height), m_NumberOfChannels(numberOfChannels), m_ChannelSizeInBytes(channelSizeInBytes)
+    CpuImage::CpuImage(int width, int height, PixelFormat pixelFormat)
+        : m_Width(width), m_Height(height), m_PixelFormat(pixelFormat)
     {
-        auto sizeInBytes = GetTotalSizeInBytes();
-        m_Pixels = new uint8_t[sizeInBytes];
+        const auto sizeInBytes = GetTotalSizeInBytes();
+        m_Pixels = std::malloc(sizeInBytes);
     }
 
     CpuImage::~CpuImage()
@@ -23,13 +24,10 @@ namespace gce
     }
 
     CpuImage::CpuImage(const CpuImage& other)
-        : m_Width(other.m_Width),
-          m_Height(other.m_Height),
-          m_NumberOfChannels(other.m_NumberOfChannels),
-          m_ChannelSizeInBytes(other.m_ChannelSizeInBytes)
+        : m_Width(other.m_Width), m_Height(other.m_Height), m_PixelFormat(other.m_PixelFormat)
     {
-        auto sizeInBytes = GetTotalSizeInBytes();
-        m_Pixels = new uint8_t[sizeInBytes];
+        const auto sizeInBytes = GetTotalSizeInBytes();
+        m_Pixels = std::malloc(sizeInBytes);
         std::memcpy(m_Pixels, other.m_Pixels, sizeInBytes);
     }
 
@@ -41,27 +39,21 @@ namespace gce
 
             m_Width = other.m_Width;
             m_Height = other.m_Height;
-            m_NumberOfChannels = other.m_NumberOfChannels;
-            m_ChannelSizeInBytes = other.m_ChannelSizeInBytes;
+            m_PixelFormat = other.m_PixelFormat;
 
-            auto sizeInBytes = GetTotalSizeInBytes();
-            m_Pixels = new uint8_t[sizeInBytes];
+            const auto sizeInBytes = GetTotalSizeInBytes();
+            m_Pixels = std::malloc(sizeInBytes);
             std::memcpy(m_Pixels, other.m_Pixels, sizeInBytes);
         }
         return *this;
     }
 
     CpuImage::CpuImage(CpuImage&& other) noexcept
-        : m_Width(other.m_Width),
-          m_Height(other.m_Height),
-          m_NumberOfChannels(other.m_NumberOfChannels),
-          m_ChannelSizeInBytes(other.m_ChannelSizeInBytes),
-          m_Pixels(other.m_Pixels)
+        : m_Width(other.m_Width), m_Height(other.m_Height), m_PixelFormat(other.m_PixelFormat), m_Pixels(other.m_Pixels)
     {
         other.m_Width = 0;
         other.m_Height = 0;
-        other.m_NumberOfChannels = 0;
-        other.m_ChannelSizeInBytes = 0;
+        other.m_PixelFormat = PixelFormat::Unknown;
         other.m_Pixels = nullptr;
     }
 
@@ -73,34 +65,32 @@ namespace gce
 
             m_Width = other.m_Width;
             m_Height = other.m_Height;
-            m_NumberOfChannels = other.m_NumberOfChannels;
-            m_ChannelSizeInBytes = other.m_ChannelSizeInBytes;
+            m_PixelFormat = other.m_PixelFormat;
             m_Pixels = other.m_Pixels;
 
             other.m_Width = 0;
             other.m_Height = 0;
-            other.m_NumberOfChannels = 0;
-            other.m_ChannelSizeInBytes = 0;
+            other.m_PixelFormat = PixelFormat::Unknown;
             other.m_Pixels = nullptr;
         }
         return *this;
     }
 
-    bool CpuImage::LoadFromDisk(const std::filesystem::path& path, bool flipVertically, int forcedChannelCount)
+    bool CpuImage::LoadFromDisk(const std::filesystem::path& path, bool sRGB, bool flipVertically)
     {
         Clear();
 
         if (stbi_is_16_bit(path.string().c_str()))
         {
-            return Load16Bit(path, flipVertically, forcedChannelCount);
+            return Load16Bit(path, flipVertically);
         }
 
         if (stbi_is_hdr(path.string().c_str()))
         {
-            return Load32Bit(path, flipVertically, forcedChannelCount);
+            return Load32Bit(path, flipVertically);
         }
 
-        return Load8Bit(path, flipVertically, forcedChannelCount);
+        return Load8Bit(path, sRGB, flipVertically);
     }
 
     bool CpuImage::Empty() const
@@ -112,13 +102,12 @@ namespace gce
     {
         if (m_Pixels)
         {
-            stbi_image_free(m_Pixels);
+            std::free(m_Pixels);
             m_Pixels = nullptr;
 
             m_Width = 0;
             m_Height = 0;
-            m_NumberOfChannels = 0;
-            m_ChannelSizeInBytes = 0;
+            m_PixelFormat = PixelFormat::Unknown;
         }
     }
 
@@ -132,20 +121,36 @@ namespace gce
         return m_Height;
     }
 
-    int CpuImage::GetNumberOfChannels() const
+    PixelFormat CpuImage::GetPixelFormat() const
     {
-        return m_NumberOfChannels;
+        return m_PixelFormat;
     }
 
-    int CpuImage::GetChannelSizeInBytes() const
+    bool CpuImage::ReinterpretPixelFormat(PixelFormat pixelFormat)
     {
-        return m_ChannelSizeInBytes;
+        if (Empty())
+        {
+            return false;
+        }
+
+        if (core::utils::GetChannelCount(m_PixelFormat) != core::utils::GetChannelCount(pixelFormat))
+        {
+            return false;
+        }
+
+        if (core::utils::GetPixelSizeInBytes(m_PixelFormat) != core::utils::GetPixelSizeInBytes(pixelFormat))
+        {
+            return false;
+        }
+
+        m_PixelFormat = pixelFormat;
+        return true;
     }
 
     uint64_t CpuImage::GetTotalSizeInBytes() const
     {
-        return static_cast<uint64_t>(m_Width) * static_cast<uint64_t>(m_Height) * static_cast<uint64_t>(m_NumberOfChannels) *
-               static_cast<uint64_t>(m_ChannelSizeInBytes);
+        return static_cast<uint64_t>(m_Width) * static_cast<uint64_t>(m_Height) *
+               static_cast<uint64_t>(core::utils::GetPixelSizeInBytes(m_PixelFormat));
     }
 
     CpuBufferView CpuImage::GetCpuBufferView() const
@@ -153,35 +158,113 @@ namespace gce
         return CpuBufferView(m_Pixels, GetTotalSizeInBytes());
     }
 
-    bool CpuImage::Load8Bit(const std::filesystem::path& path, bool flipVertically = false, int forcedChannelCount = 4)
+    bool CpuImage::Load8Bit(const std::filesystem::path& path, bool sRGB, bool flipVertically)
     {
-        m_ChannelSizeInBytes = 1;
+        const std::string pathString = path.string();
+        const char* pathPointer = pathString.c_str();
+
+        int actualChannels = 0;
+        if (stbi_info(pathPointer, &m_Width, &m_Height, &actualChannels) == 0)
+        {
+            return false;
+        }
+
+        int forcedChannels = 0;
+        switch (actualChannels)
+        {
+            case 1:
+                forcedChannels = 1;
+                break;
+            case 2:
+                forcedChannels = 2;
+                break;
+            case 3:
+                forcedChannels = 4;
+                break;
+            case 4:
+                forcedChannels = 4;
+                break;
+            default:
+                return false;
+        }
 
         stbi_set_flip_vertically_on_load(flipVertically);
 
-        m_Pixels = stbi_load(path.string().c_str(), &m_Width, &m_Height, &m_NumberOfChannels, forcedChannelCount);
+        m_Pixels = stbi_load(pathPointer, &m_Width, &m_Height, &actualChannels, forcedChannels);
         if (!m_Pixels)
         {
             return false;
         }
 
-        if (forcedChannelCount > 0)
-        {
-            m_NumberOfChannels = forcedChannelCount;
-        }
+        const int finalChannels = forcedChannels;
+
+        constexpr int kBitDepth = 8;
+        DeterminePixelFormat(finalChannels, kBitDepth, sRGB);
 
         return true;
     }
 
-    bool CpuImage::Load16Bit(const std::filesystem::path& /*path*/, bool /*flipVertically = false*/, int /*forcedChannelCount = 4*/)
+    bool CpuImage::Load16Bit(const std::filesystem::path& /*path*/, bool /*flipVertically*/
+    )
     {
         // Not implemented yet.
         return false;
     }
 
-    bool CpuImage::Load32Bit(const std::filesystem::path& /*path*/, bool /*flipVertically = false*/, int /*forcedChannelCount = 4*/)
+    bool CpuImage::Load32Bit(const std::filesystem::path& /*path*/, bool /*flipVertically*/)
     {
         // Not implemented yet.
         return false;
+    }
+
+    void CpuImage::DeterminePixelFormat(int numberOfChannels, int bitDepth, bool sRGB)
+    {
+        m_PixelFormat = PixelFormat::Unknown;
+
+        if (bitDepth == 8)
+        {
+            if (numberOfChannels == 4)
+            {
+                m_PixelFormat = sRGB ? PixelFormat::Rgba8_Srgb : PixelFormat::Rgba8_Unorm;
+            }
+            else if (numberOfChannels == 2)
+            {
+                m_PixelFormat = sRGB ? PixelFormat::Rg8_Srgb : PixelFormat::Rg8_Unorm;
+            }
+            else if (numberOfChannels == 1)
+            {
+                m_PixelFormat = sRGB ? PixelFormat::R8_Srgb : PixelFormat::R8_Unorm;
+            }
+        }
+        else if (bitDepth == 16)
+        {
+            if (numberOfChannels == 4)
+            {
+                m_PixelFormat = PixelFormat::Rgba16_Unorm;
+            }
+            else if (numberOfChannels == 2)
+            {
+                m_PixelFormat = PixelFormat::Rg16_Unorm;
+            }
+            else if (numberOfChannels == 1)
+            {
+                m_PixelFormat = PixelFormat::R16_Unorm;
+            }
+        }
+        else if (bitDepth == 32)
+        {
+            if (numberOfChannels == 4)
+            {
+                m_PixelFormat = PixelFormat::Rgba32_Float;
+            }
+            else if (numberOfChannels == 2)
+            {
+                m_PixelFormat = PixelFormat::Rg32_Float;
+            }
+            else if (numberOfChannels == 1)
+            {
+                m_PixelFormat = PixelFormat::R32_Float;
+            }
+        }
     }
 }  // namespace gce

@@ -4,6 +4,7 @@
 #include <filesystem>
 
 #include "Core/gceCpuBufferView.h"
+#include "Core/gcePixelFormat.h"
 
 namespace gce
 {
@@ -11,7 +12,7 @@ namespace gce
     {
         public:
             CpuImage();
-            CpuImage(int width, int height, int numberOfChannels, int channelSizeInBytes);
+            CpuImage(int width, int height, PixelFormat pixelFormat);
             ~CpuImage();
 
             CpuImage(const CpuImage& other);
@@ -19,33 +20,33 @@ namespace gce
             CpuImage(CpuImage&& other) noexcept;
             CpuImage& operator=(CpuImage&& other) noexcept;
 
-            bool LoadFromDisk(const std::filesystem::path& path, bool flipVertically = false, int forcedChannelCount = 0);
+            bool LoadFromDisk(const std::filesystem::path& path, bool sRGB, bool flipVertically);
             bool Empty() const;
             void Clear();
 
             int GetWidth() const;
             int GetHeight() const;
-            int GetNumberOfChannels() const;
-            int GetChannelSizeInBytes() const;
+            PixelFormat GetPixelFormat() const;
+            bool ReinterpretPixelFormat(PixelFormat pixelFormat);
             uint64_t GetTotalSizeInBytes() const;
 
             CpuBufferView GetCpuBufferView() const;
 
-            template<typename T>
+            template <typename T>
             T* GetPixelsAs()
             {
                 return reinterpret_cast<T*>(m_Pixels);
             }
 
         private:
-            bool Load8Bit(const std::filesystem::path& path, bool flipVertically, int forcedChannelCount);
-            bool Load16Bit(const std::filesystem::path& path, bool flipVertically, int forcedChannelCount);
-            bool Load32Bit(const std::filesystem::path& path, bool flipVertically, int forcedChannelCount);
+            bool Load8Bit(const std::filesystem::path& path, bool sRGB, bool flipVertically);
+            bool Load16Bit(const std::filesystem::path& path, bool flipVertically);
+            bool Load32Bit(const std::filesystem::path& path, bool flipVertically);
+            void DeterminePixelFormat(int numberOfChannels, int bitDepth, bool sRGB);
 
             int m_Width;
             int m_Height;
-            int m_NumberOfChannels;
-            int m_ChannelSizeInBytes;
+            PixelFormat m_PixelFormat;
             void* m_Pixels;
     };
 }  // namespace gce
