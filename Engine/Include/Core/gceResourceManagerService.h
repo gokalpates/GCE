@@ -14,6 +14,7 @@
 #include "Graphics/gceGpuImage.h"
 #include "Graphics/gceGpuMesh.h"
 #include "Core/gceResource.h"
+#include "Core/gcePixelFormat.h"
 
 namespace gce
 {
@@ -34,8 +35,7 @@ namespace gce
             Resource<CpuImage>& CreateCpuImage(const std::string& name,
                                                int width,
                                                int height,
-                                               int numberOfChannels,
-                                               int channelSizeInBytes);
+                                               PixelFormat pixelFormat);
             Resource<CpuMesh>& CreateCpuMesh(const std::string& name);
             Resource<GpuImage>& CreateGpuImage(const std::string& name,
                                                const Resource<CpuImage>& cpuImage,

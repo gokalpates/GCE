@@ -290,7 +290,7 @@ namespace gce
                                                                 VkDebugUtilsMessageTypeFlagsEXT messageType,
                                                                 const VkDebugUtilsMessengerCallbackDataEXT* pCallbackData,
                                                                 void* pUserData);
-            VkFormat GetSampledImageFormat(int numberOfChannels) const;
+            VkFormat GetSampledImageFormat(PixelFormat pixelFormat) const;
             void RemoveFromBindlessDescriptorSet(GpuBuffer& gpuBuffer);
             void RemoveFromBindlessDescriptorSet(GpuImage& gpuImage);
             void DestroyGpuImage(GpuImage& gpuImage) const;

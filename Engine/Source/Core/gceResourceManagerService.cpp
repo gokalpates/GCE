@@ -116,8 +116,7 @@ namespace gce
     Resource<CpuImage>& ResourceManagerService::CreateCpuImage(const std::string& name,
                                                                int width,
                                                                int height,
-                                                               int numberOfChannels,
-                                                               int channelSizeInBytes)
+                                                               PixelFormat pixelFormat)
     {
         if (HasCpuImage(name))
         {
@@ -125,7 +124,7 @@ namespace gce
             return m_CpuImages[name];
         }
 
-        CpuImage image(width, height, numberOfChannels, channelSizeInBytes);
+        CpuImage image(width, height, pixelFormat);
 
         Resource<CpuImage> imageResource;
         imageResource.Get() = std::move(image);
