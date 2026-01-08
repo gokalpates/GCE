@@ -36,7 +36,7 @@ namespace gce
         auto defaultEngineTextureRelativePath = "EngineAsset/Texture/Default.png";
 
         Resource<CpuImage> defaultTexture(defaultEngineTextureRelativePath);
-        defaultTexture->LoadFromDisk(m_PathService.Resolve(defaultEngineTextureRelativePath), false, 4);
+        defaultTexture->LoadFromDisk(m_PathService.Resolve(defaultEngineTextureRelativePath), true, true);
 
         auto& gpuImage = m_ResourceManagerService.CreateGpuImage("Engine_DefaultTexture", defaultTexture);
         m_GraphicsService.UpdateImageBindlessDescriptorSet(gpuImage.Get());
