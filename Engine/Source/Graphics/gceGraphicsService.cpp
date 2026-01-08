@@ -749,8 +749,8 @@ namespace gce
     {
         GpuBuffer stagingBuffer = CreateStagingBuffer(cpuImage.GetCpuBufferView(), stagingBufferDebugName);
 
-        uint32_t width = static_cast<uint32_t>(cpuImage.GetWidth());
-        uint32_t height = static_cast<uint32_t>(cpuImage.GetHeight());
+        uint32_t width = static_cast<uint32_t>(cpuImage.GetSize().x);
+        uint32_t height = static_cast<uint32_t>(cpuImage.GetSize().y);
         VkFormat format = GetSampledImageFormat(cpuImage.GetPixelFormat());
         uint32_t mipLevels = generateMipmaps ? CalculateMipmapLevelCount(width, height) : 1u;
 

@@ -39,7 +39,7 @@ namespace gce
         defaultTexture->LoadFromDisk(m_PathService.Resolve(defaultEngineTextureRelativePath), true, true);
 
         auto& gpuImage = m_ResourceManagerService.CreateGpuImage("Engine_DefaultTexture", defaultTexture);
-        m_GraphicsService.UpdateImageBindlessDescriptorSet(gpuImage.Get());
+        m_GraphicsService.UpdateImageBindlessDescriptorSet(*gpuImage);
     }
 
     void DefaultResourceLoaderSystem::CreateDefaultMaterial()

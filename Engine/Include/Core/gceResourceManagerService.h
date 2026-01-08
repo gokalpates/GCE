@@ -32,10 +32,7 @@ namespace gce
             Resource<CpuImage>& LoadCpuImage(const std::filesystem::path& path,
                                              bool flipVertically = false,
                                              int forcedChannelCount = 0);
-            Resource<CpuImage>& CreateCpuImage(const std::string& name,
-                                               int width,
-                                               int height,
-                                               PixelFormat pixelFormat);
+            Resource<CpuImage>& CreateCpuImage(const std::string& name, glm::ivec2 size, PixelFormat pixelFormat);
             Resource<CpuMesh>& CreateCpuMesh(const std::string& name);
             Resource<GpuImage>& CreateGpuImage(const std::string& name,
                                                const Resource<CpuImage>& cpuImage,

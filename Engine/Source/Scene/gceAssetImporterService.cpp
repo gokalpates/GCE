@@ -213,7 +213,7 @@ namespace gce
 
             if (!material->Empty())
             {
-                m_ShadingModels[i] = InferShadingModelForMaterial(material.Get());
+                m_ShadingModels[i] = InferShadingModelForMaterial(*material);
 
                 auto materialResourceName = GenerateResourceNameForMaterial(path, aiMaterial, i);
                 m_ResourceManagerService.CreateMaterial(materialResourceName, material);
@@ -259,7 +259,7 @@ namespace gce
             cpuImage->LoadFromDisk(texturePath, true, true);
 
             auto& gpuImage = m_ResourceManagerService.CreateGpuImage(relativePathString, cpuImage, true);
-            m_GraphicsService.UpdateImageBindlessDescriptorSet(gpuImage.Get());
+            m_GraphicsService.UpdateImageBindlessDescriptorSet(*gpuImage);
         }
     }
 

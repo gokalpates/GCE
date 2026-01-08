@@ -114,8 +114,7 @@ namespace gce
     }
 
     Resource<CpuImage>& ResourceManagerService::CreateCpuImage(const std::string& name,
-                                                               int width,
-                                                               int height,
+                                                               glm::ivec2 size,
                                                                PixelFormat pixelFormat)
     {
         if (HasCpuImage(name))
@@ -124,12 +123,13 @@ namespace gce
             return m_CpuImages[name];
         }
 
-        CpuImage image(width, height, pixelFormat);
+        Resource<CpuImage> image;
+        if (!image->Create(size, pixelFormat))
+        {
+            m_LoggerService.Error("Cpu image with name '{}' could not created.", name);
+        }
 
-        Resource<CpuImage> imageResource;
-        imageResource.Get() = std::move(image);
-
-        m_CpuImages[name] = std::move(imageResource);
+        m_CpuImages[name] = std::move(image);
         return m_CpuImages[name];
     }
 
@@ -159,8 +159,8 @@ namespace gce
         const std::string stagingBufferDebugName = "Image_" + name;
 
         Resource<GpuImage> gpuImage;
-        gpuImage.Get() = m_GraphicsService.CreateSampledGpuImage(cpuImage.Get(), generateMipmaps, imageDebugName,
-                                                                 imageViewDebugName, stagingBufferDebugName);
+        *gpuImage = m_GraphicsService.CreateSampledGpuImage(*cpuImage, generateMipmaps, imageDebugName, imageViewDebugName,
+                                                            stagingBufferDebugName);
         gpuImage.SetSource(cpuImage.GetSource());
 
         m_GpuImages[name] = gpuImage;
@@ -450,7 +450,7 @@ namespace gce
         if (HasGpuImage(name))
         {
             Resource<GpuImage>& gpuImage = GetGpuImage(name);
-            m_GraphicsService.QueueImageDeletion(gpuImage.Get());
+            m_GraphicsService.QueueImageDeletion(*gpuImage);
 
             m_GpuImages.erase(name);
             return true;
@@ -464,7 +464,7 @@ namespace gce
     {
         for (auto& gpuImage : m_GpuImages)
         {
-            m_GraphicsService.QueueImageDeletion(gpuImage.second.Get());
+            m_GraphicsService.QueueImageDeletion(*gpuImage.second);
         }
 
         m_GpuImages.clear();
