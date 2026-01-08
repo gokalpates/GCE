@@ -87,6 +87,38 @@ namespace gce
         return true;
     }
 
+    bool CpuImage::SetData(const CpuBufferView& buffer)
+    {
+        if (!m_Pixels)
+        {
+            return false;
+        }
+
+        if (buffer.GetSizeInBytes() != GetTotalSizeInBytes())
+        {
+            return false;
+        }
+
+        std::memcpy(m_Pixels, buffer.GetData(), buffer.GetSizeInBytes());
+        return true;
+    }
+
+    bool CpuImage::SetData(const void* data, uint64_t size)
+    {
+        if (!m_Pixels)
+        {
+            return false;
+        }
+
+        if (size != GetTotalSizeInBytes())
+        {
+            return false;
+        }
+
+        std::memcpy(m_Pixels, data, size);
+        return true;
+    }
+
     bool CpuImage::LoadFromDisk(const std::filesystem::path& path, bool sRGB, bool flipVertically)
     {
         Clear();

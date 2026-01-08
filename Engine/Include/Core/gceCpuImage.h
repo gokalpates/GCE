@@ -22,6 +22,8 @@ namespace gce
             CpuImage& operator=(CpuImage&& other) noexcept;
 
             bool Create(glm::ivec2 size, PixelFormat pixelFormat);
+            bool SetData(const CpuBufferView& buffer);
+            bool SetData(const void* data, uint64_t size);
             bool LoadFromDisk(const std::filesystem::path& path, bool sRGB, bool flipVertically);
             bool Empty() const;
             void Clear();
