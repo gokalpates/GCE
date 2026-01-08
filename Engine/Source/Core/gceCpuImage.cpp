@@ -7,15 +7,8 @@
 
 namespace gce
 {
-    CpuImage::CpuImage() : m_Width(0), m_Height(0), m_PixelFormat(PixelFormat::Unknown), m_Pixels(nullptr)
+    CpuImage::CpuImage() : m_Size(0), m_PixelFormat(PixelFormat::Unknown), m_Pixels(nullptr)
     {
-    }
-
-    CpuImage::CpuImage(int width, int height, PixelFormat pixelFormat)
-        : m_Width(width), m_Height(height), m_PixelFormat(pixelFormat)
-    {
-        const auto sizeInBytes = GetTotalSizeInBytes();
-        m_Pixels = std::malloc(sizeInBytes);
     }
 
     CpuImage::~CpuImage()
@@ -23,8 +16,7 @@ namespace gce
         Clear();
     }
 
-    CpuImage::CpuImage(const CpuImage& other)
-        : m_Width(other.m_Width), m_Height(other.m_Height), m_PixelFormat(other.m_PixelFormat)
+    CpuImage::CpuImage(const CpuImage& other) : m_Size(other.m_Size), m_PixelFormat(other.m_PixelFormat)
     {
         const auto sizeInBytes = GetTotalSizeInBytes();
         m_Pixels = std::malloc(sizeInBytes);
@@ -37,8 +29,7 @@ namespace gce
         {
             Clear();
 
-            m_Width = other.m_Width;
-            m_Height = other.m_Height;
+            m_Size = other.m_Size;
             m_PixelFormat = other.m_PixelFormat;
 
             const auto sizeInBytes = GetTotalSizeInBytes();
@@ -49,10 +40,9 @@ namespace gce
     }
 
     CpuImage::CpuImage(CpuImage&& other) noexcept
-        : m_Width(other.m_Width), m_Height(other.m_Height), m_PixelFormat(other.m_PixelFormat), m_Pixels(other.m_Pixels)
+        : m_Size(other.m_Size), m_PixelFormat(other.m_PixelFormat), m_Pixels(other.m_Pixels)
     {
-        other.m_Width = 0;
-        other.m_Height = 0;
+        other.m_Size = glm::ivec2(0);
         other.m_PixelFormat = PixelFormat::Unknown;
         other.m_Pixels = nullptr;
     }
@@ -63,17 +53,38 @@ namespace gce
         {
             Clear();
 
-            m_Width = other.m_Width;
-            m_Height = other.m_Height;
+            m_Size = other.m_Size;
             m_PixelFormat = other.m_PixelFormat;
             m_Pixels = other.m_Pixels;
 
-            other.m_Width = 0;
-            other.m_Height = 0;
+            other.m_Size = glm::ivec2(0);
             other.m_PixelFormat = PixelFormat::Unknown;
             other.m_Pixels = nullptr;
         }
         return *this;
+    }
+
+    bool CpuImage::Create(glm::ivec2 size, PixelFormat pixelFormat)
+    {
+        Clear();
+
+        if (size.x < 1 || size.y < 1)
+        {
+            return false;
+        }
+
+        if (pixelFormat == PixelFormat::Unknown)
+        {
+            return false;
+        }
+
+        m_Size = size;
+        m_PixelFormat = pixelFormat;
+
+        const auto sizeInBytes = GetTotalSizeInBytes();
+        m_Pixels = std::malloc(sizeInBytes);
+
+        return true;
     }
 
     bool CpuImage::LoadFromDisk(const std::filesystem::path& path, bool sRGB, bool flipVertically)
@@ -105,25 +116,30 @@ namespace gce
             std::free(m_Pixels);
             m_Pixels = nullptr;
 
-            m_Width = 0;
-            m_Height = 0;
+            m_Size = glm::ivec2(0u);
             m_PixelFormat = PixelFormat::Unknown;
         }
     }
 
-    int CpuImage::GetWidth() const
+    glm::ivec2 CpuImage::GetSize() const
     {
-        return m_Width;
-    }
-
-    int CpuImage::GetHeight() const
-    {
-        return m_Height;
+        return m_Size;
     }
 
     PixelFormat CpuImage::GetPixelFormat() const
     {
         return m_PixelFormat;
+    }
+
+    uint64_t CpuImage::GetTotalSizeInBytes() const
+    {
+        return static_cast<uint64_t>(m_Size.x) * static_cast<uint64_t>(m_Size.y) *
+               static_cast<uint64_t>(core::utils::GetPixelSizeInBytes(m_PixelFormat));
+    }
+
+    CpuBufferView CpuImage::GetCpuBufferView() const
+    {
+        return CpuBufferView(m_Pixels, GetTotalSizeInBytes());
     }
 
     bool CpuImage::ReinterpretPixelFormat(PixelFormat pixelFormat)
@@ -147,24 +163,13 @@ namespace gce
         return true;
     }
 
-    uint64_t CpuImage::GetTotalSizeInBytes() const
-    {
-        return static_cast<uint64_t>(m_Width) * static_cast<uint64_t>(m_Height) *
-               static_cast<uint64_t>(core::utils::GetPixelSizeInBytes(m_PixelFormat));
-    }
-
-    CpuBufferView CpuImage::GetCpuBufferView() const
-    {
-        return CpuBufferView(m_Pixels, GetTotalSizeInBytes());
-    }
-
     bool CpuImage::Load8Bit(const std::filesystem::path& path, bool sRGB, bool flipVertically)
     {
         const std::string pathString = path.string();
         const char* pathPointer = pathString.c_str();
 
         int actualChannels = 0;
-        if (stbi_info(pathPointer, &m_Width, &m_Height, &actualChannels) == 0)
+        if (stbi_info(pathPointer, &m_Size.x, &m_Size.y, &actualChannels) == 0)
         {
             return false;
         }
@@ -190,7 +195,7 @@ namespace gce
 
         stbi_set_flip_vertically_on_load(flipVertically);
 
-        m_Pixels = stbi_load(pathPointer, &m_Width, &m_Height, &actualChannels, forcedChannels);
+        m_Pixels = stbi_load(pathPointer, &m_Size.x, &m_Size.y, &actualChannels, forcedChannels);
         if (!m_Pixels)
         {
             return false;

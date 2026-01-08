@@ -12,7 +12,6 @@ namespace gce
     {
         public:
             CpuImage();
-            CpuImage(int width, int height, PixelFormat pixelFormat);
             ~CpuImage();
 
             CpuImage(const CpuImage& other);
@@ -20,17 +19,16 @@ namespace gce
             CpuImage(CpuImage&& other) noexcept;
             CpuImage& operator=(CpuImage&& other) noexcept;
 
+            bool Create(glm::ivec2 size, PixelFormat pixelFormat);
             bool LoadFromDisk(const std::filesystem::path& path, bool sRGB, bool flipVertically);
             bool Empty() const;
             void Clear();
 
-            int GetWidth() const;
-            int GetHeight() const;
+            glm::ivec2 GetSize() const;
             PixelFormat GetPixelFormat() const;
-            bool ReinterpretPixelFormat(PixelFormat pixelFormat);
             uint64_t GetTotalSizeInBytes() const;
-
             CpuBufferView GetCpuBufferView() const;
+            bool ReinterpretPixelFormat(PixelFormat pixelFormat);
 
             template <typename T>
             T* GetPixelsAs()
@@ -44,8 +42,7 @@ namespace gce
             bool Load32Bit(const std::filesystem::path& path, bool flipVertically);
             void DeterminePixelFormat(int numberOfChannels, int bitDepth, bool sRGB);
 
-            int m_Width;
-            int m_Height;
+            glm::ivec2 m_Size;
             PixelFormat m_PixelFormat;
             void* m_Pixels;
     };
