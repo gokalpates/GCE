@@ -2225,7 +2225,6 @@ namespace gce
                 return VK_FORMAT_R8_SINT;
             case PixelFormat::R8_Srgb:
                 return VK_FORMAT_R8_SRGB;
-
             case PixelFormat::R16_Unorm:
                 return VK_FORMAT_R16_UNORM;
             case PixelFormat::R16_Snorm:
@@ -2236,7 +2235,6 @@ namespace gce
                 return VK_FORMAT_R16_SINT;
             case PixelFormat::R16_Float:
                 return VK_FORMAT_R16_SFLOAT;
-
             case PixelFormat::R32_Uint:
                 return VK_FORMAT_R32_UINT;
             case PixelFormat::R32_Sint:
@@ -2254,7 +2252,6 @@ namespace gce
                 return VK_FORMAT_R8G8_SINT;
             case PixelFormat::Rg8_Srgb:
                 return VK_FORMAT_R8G8_SRGB;
-
             case PixelFormat::Rg16_Unorm:
                 return VK_FORMAT_R16G16_UNORM;
             case PixelFormat::Rg16_Snorm:
@@ -2265,7 +2262,6 @@ namespace gce
                 return VK_FORMAT_R16G16_SINT;
             case PixelFormat::Rg16_Float:
                 return VK_FORMAT_R16G16_SFLOAT;
-
             case PixelFormat::Rg32_Uint:
                 return VK_FORMAT_R32G32_UINT;
             case PixelFormat::Rg32_Sint:
@@ -2283,7 +2279,6 @@ namespace gce
                 return VK_FORMAT_R8G8B8A8_SINT;
             case PixelFormat::Rgba8_Srgb:
                 return VK_FORMAT_R8G8B8A8_SRGB;
-
             case PixelFormat::Rgba16_Unorm:
                 return VK_FORMAT_R16G16B16A16_UNORM;
             case PixelFormat::Rgba16_Snorm:
@@ -2294,7 +2289,6 @@ namespace gce
                 return VK_FORMAT_R16G16B16A16_SINT;
             case PixelFormat::Rgba16_Float:
                 return VK_FORMAT_R16G16B16A16_SFLOAT;
-
             case PixelFormat::Rgba32_Uint:
                 return VK_FORMAT_R32G32B32A32_UINT;
             case PixelFormat::Rgba32_Sint:
