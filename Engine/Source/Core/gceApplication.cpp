@@ -4,7 +4,7 @@
 #include "System/Editor/gceEditorDemoWindow.h"
 #include "System/Editor/gceEditorHierarchyPanel.h"
 #include "System/Editor/gceEditorComponentInspectorPanel.h"
-#include "System/Editor/gceEditorCamera.h"
+#include "System/Editor/gceEditorCameraSystem.h"
 #include "System/Editor/gceEditorStatisticsPanel.h"
 #include "System/Editor/gceEditorGizmo.h"
 #include "System/Editor/gceEditorMainMenuBar.h"
@@ -36,7 +36,7 @@ namespace gce
 
         AddSystem(std::make_unique<EditorDockSpace>(services));
         AddSystem(std::make_unique<EditorMainMenuBar>(services));
-        AddSystem(std::make_unique<EditorCamera>(services));
+        AddSystem(std::make_unique<EditorCameraSystem>(services));
         AddSystem(std::make_unique<EditorHierarchyPanel>(services));
         AddSystem(std::make_unique<EditorComponentInspectorPanel>(services));
         AddSystem(std::make_unique<EditorMousePicking>(services));

@@ -1,11 +1,11 @@
-#include "System/Editor/gceEditorCamera.h"
+#include "System/Editor/gceEditorCameraSystem.h"
 
 #include <imgui.h>
 #include <glm/gtc/matrix_transform.hpp>
 
 namespace gce
 {
-    EditorCamera::EditorCamera(gce::Services& services)
+    EditorCameraSystem::EditorCameraSystem(gce::Services& services)
         : m_WindowService(services.GetWindowService()),
           m_CameraService(services.GetCameraService()),
           m_StatisticsService(services.GetStatisticsService()),
@@ -27,15 +27,15 @@ namespace gce
     {
     }
 
-    EditorCamera::~EditorCamera()
+    EditorCameraSystem::~EditorCameraSystem()
     {
     }
 
-    void EditorCamera::Initialize()
+    void EditorCameraSystem::Initialize()
     {
     }
 
-    void EditorCamera::Update()
+    void EditorCameraSystem::Update()
     {
         DrawCameraPanel();
 
@@ -61,11 +61,11 @@ namespace gce
         UpdateCamera();
     }
 
-    void EditorCamera::Shutdown()
+    void EditorCameraSystem::Shutdown()
     {
     }
 
-    void EditorCamera::DrawCameraPanel()
+    void EditorCameraSystem::DrawCameraPanel()
     {
         if (ImGui::Begin("Editor Camera"))
         {
@@ -80,7 +80,7 @@ namespace gce
         ImGui::End();
     }
 
-    void EditorCamera::HandleKeyboardInputs()
+    void EditorCameraSystem::HandleKeyboardInputs()
     {
         double deltaTimeInSeconds = m_StatisticsService.GetDeltaTimeAsSeconds();
 
@@ -104,7 +104,7 @@ namespace gce
         }
     }
 
-    void EditorCamera::HandleMouseInputs()
+    void EditorCameraSystem::HandleMouseInputs()
     {
         glm::vec2 mouseDelta = m_InputService.GetMouseDelta();
 
@@ -132,7 +132,7 @@ namespace gce
         m_CameraFront = glm::normalize(direction);
     }
 
-    void EditorCamera::UpdateCamera()
+    void EditorCameraSystem::UpdateCamera()
     {
         m_CameraService.SetCameraPosition(m_CameraPosition);
         m_CameraService.SetCameraDirection(m_CameraFront);

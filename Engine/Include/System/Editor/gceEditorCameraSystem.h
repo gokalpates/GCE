@@ -5,11 +5,11 @@
 
 namespace gce
 {
-	class EditorCamera : public gce::ISystem
+	class EditorCameraSystem : public gce::ISystem
 	{
         public:
-            EditorCamera(gce::Services& services);
-            ~EditorCamera() override;
+            EditorCameraSystem(gce::Services& services);
+            ~EditorCameraSystem() override;
 
             void Initialize() override;
             void Update() override;
