@@ -30,6 +30,24 @@ namespace gce
             void Initialize(const VkFormat& colorFormat, const VkFormat& depthFormat, uint32_t framesInFlightCount);
             void Shutdown();
 
+            void BeginPoints();
+            void BeginLines();
+            void BeginLineLoop();
+            void BeginLineStrip();
+            void BeginTriangles();
+            void BeginTriangleStrip();
+            void End();
+
+            void Vertex(const glm::dvec3& position);
+            void Vertex(const glm::dvec3& position, const glm::vec4& color);
+            void Vertex(const glm::dvec3& position, float size);
+            void Vertex(const glm::dvec3& position, float size, const glm::vec4& color);
+
+            void SetColor(const glm::vec4& color);
+            void SetAlpha(float alpha);
+            void SetSize(float size);
+            void SetSort(bool enabled);
+
             void DrawPoint(const glm::dvec3& position, float size, const glm::vec4& color);
             void DrawLine(const glm::dvec3& a, const glm::dvec3& b, float size, const glm::vec4& color);
             void DrawQuad(const glm::dvec3& a, const glm::dvec3& b, const glm::dvec3& c, const glm::dvec3& d);

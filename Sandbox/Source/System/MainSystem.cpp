@@ -5,8 +5,7 @@
 
 namespace sandbox
 {
-    MainSystem::MainSystem(gce::Services& services)
-        : m_Services(services), m_SystemService(services.GetSystemService())
+    MainSystem::MainSystem(gce::Services& services) : m_Services(services), m_SystemService(services.GetSystemService())
     {
     }
 

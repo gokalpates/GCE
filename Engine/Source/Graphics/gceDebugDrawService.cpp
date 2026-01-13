@@ -131,6 +131,81 @@ namespace gce
         DestroyPipelines();
     }
 
+    void DebugDrawService::BeginPoints()
+    {
+        Im3d::BeginPoints();
+    }
+
+    void DebugDrawService::BeginLines()
+    {
+        Im3d::BeginLines();
+    }
+
+    void DebugDrawService::BeginLineLoop()
+    {
+        Im3d::BeginLineLoop();
+    }
+
+    void DebugDrawService::BeginLineStrip()
+    {
+        Im3d::BeginLineStrip();
+    }
+
+    void DebugDrawService::BeginTriangles()
+    {
+        Im3d::BeginTriangles();
+    }
+
+    void DebugDrawService::BeginTriangleStrip()
+    {
+        Im3d::BeginTriangleStrip();
+    }
+
+    void DebugDrawService::End()
+    {
+        Im3d::End();
+    }
+
+    void DebugDrawService::Vertex(const glm::dvec3& position)
+    {
+        Im3d::Vertex(ToIm3dVec3(position - m_CameraPosition));
+    }
+
+    void DebugDrawService::Vertex(const glm::dvec3& position, const glm::vec4& color)
+    {
+        Im3d::Vertex(ToIm3dVec3(position - m_CameraPosition), ToIm3dVec4(color));
+    }
+
+    void DebugDrawService::Vertex(const glm::dvec3& position, float size)
+    {
+        Im3d::Vertex(ToIm3dVec3(position - m_CameraPosition), size);
+    }
+
+    void DebugDrawService::Vertex(const glm::dvec3& position, float size, const glm::vec4& color)
+    {
+        Im3d::Vertex(ToIm3dVec3(position - m_CameraPosition), size, ToIm3dVec4(color));
+    }
+
+    void DebugDrawService::SetColor(const glm::vec4& color)
+    {
+        Im3d::SetColor(ToIm3dVec4(color));
+    }
+
+    void DebugDrawService::SetAlpha(float alpha)
+    {
+        Im3d::SetAlpha(alpha);
+    }
+
+    void DebugDrawService::SetSize(float size)
+    {
+        Im3d::SetSize(size);
+    }
+
+    void DebugDrawService::SetSort(bool enabled)
+    {
+        Im3d::EnableSorting(enabled);
+    }
+
     void DebugDrawService::DrawPoint(const glm::dvec3& position, float size, const glm::vec4& color)
     {
         Im3d::DrawPoint(ToIm3dVec3(position - m_CameraPosition), size, ToIm3dVec4(color));
