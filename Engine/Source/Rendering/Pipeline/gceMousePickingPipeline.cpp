@@ -236,6 +236,7 @@ namespace gce
     {
         auto swapchainExtent = m_GraphicsService.GetSwapchainExtent();
         auto mousePosition = m_InputService.GetMousePosition();
+        auto* activeCamera = m_CameraService.GetActiveCamera();
 
         glm::dvec2 center(mousePosition.x, swapchainExtent.height - mousePosition.y);
         glm::dvec2 delta(1.0, 1.0);
@@ -244,7 +245,8 @@ namespace gce
         auto pickMatrix = glm::pickMatrix(center, delta, viewport);
 
         PickingUniformBuffer pickingUniformBuffer{};
-        pickingUniformBuffer.m_Pick = pickMatrix * m_CameraService.GetProjectionMatrix() * m_CameraService.GetRotationOnlyViewMatrix();
+        pickingUniformBuffer.m_Pick =
+            pickMatrix * activeCamera->GetProjectionMatrix() * activeCamera->GetRotationOnlyViewMatrix();
 
         auto& currentPickingUniformBuffer = m_PickingUniformBuffers[currentFrame];
         std::memcpy(currentPickingUniformBuffer.m_AllocationInfo.pMappedData, &pickingUniformBuffer,

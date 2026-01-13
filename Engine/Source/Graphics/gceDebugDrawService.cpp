@@ -40,11 +40,12 @@ namespace gce
     void DebugDrawService::BeginFrame()
     {
         auto framebufferSize = m_WindowService.GetFramebufferSize();
-        const auto& cameraDirection = m_CameraService.GetCameraDirection();
         auto cursorPosition = m_InputService.GetMousePosition();
+        auto* activeCamera = m_CameraService.GetActiveCamera();
 
-        const auto& cameraViewMatrix = m_CameraService.GetRotationOnlyViewMatrix();
-        const auto& cameraProjectionMatrix = m_CameraService.GetProjectionMatrix();
+        const auto& cameraDirection = activeCamera->GetCameraDirection();
+        const auto& cameraViewMatrix = activeCamera->GetRotationOnlyViewMatrix();
+        const auto& cameraProjectionMatrix = activeCamera->GetProjectionMatrix();
         glm::mat4 cameraWorldMatrix = glm::inverse(cameraViewMatrix);
 
         Im3d::AppData& appData = Im3d::GetAppData();
@@ -55,7 +56,7 @@ namespace gce
                                              static_cast<float>(cameraDirection.z));
         appData.m_worldUp = Im3d::Vec3(0.f, 1.f, 0.f);
         appData.m_projOrtho = false;
-        appData.m_projScaleY = tanf(glm::radians(static_cast<float>(m_CameraService.GetCameraFovInDegrees())) * 0.5f) * 2.0f;
+        appData.m_projScaleY = tanf(glm::radians(static_cast<float>(activeCamera->GetCameraFov())) * 0.5f) * 2.0f;
 
         Im3d::Vec3 rayOrigin(0.f, 0.f, 0.f);
         Im3d::Vec3 rayDirection(0.f, 0.f, 0.f);
@@ -120,9 +121,10 @@ namespace gce
         PrepareDynamicVertexBuffers(currentFrame);
 
         auto framebufferSize = m_WindowService.GetFramebufferSize();
+        auto* activeCamera = m_CameraService.GetActiveCamera();
 
-        PushConstant pushConstant;
-        pushConstant.m_ViewProjection = m_CameraService.GetProjectionMatrix() * m_CameraService.GetRotationOnlyViewMatrix();
+        PushConstant pushConstant{};
+        pushConstant.m_ViewProjection = activeCamera->GetProjectionMatrix() * activeCamera->GetRotationOnlyViewMatrix();
         pushConstant.m_Viewport.x = static_cast<float>(framebufferSize.x);
         pushConstant.m_Viewport.y = static_cast<float>(framebufferSize.y);
 

@@ -13,7 +13,5 @@ namespace gce
             void Initialize() override;
             void Update() override;
             void Shutdown() override;
-
-        private:
     };
 }  // namespace gce

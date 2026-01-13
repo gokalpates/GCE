@@ -19,7 +19,8 @@ namespace gce
         auto& activeScene = m_SceneService.GetActiveScene();
         auto& registry = activeScene.GetRegistry();
 
-        const glm::dvec3& viewPosition = m_CameraService.GetCameraPosition();
+        auto* activeCamera = m_CameraService.GetActiveCamera();
+        const glm::dvec3& viewPosition = activeCamera->GetCameraPosition();
 
         auto globalTransformView = registry.view<TransformComponent>();
         for (auto& entity : globalTransformView)
