@@ -19,6 +19,7 @@ namespace gce
 
     void EditorCameraSystem::Initialize()
     {
+        m_CameraService.SetActiveCamera(&m_EditorCamera);
     }
 
     void EditorCameraSystem::Update()
@@ -46,7 +47,7 @@ namespace gce
             m_EditorCamera.HandleMouseInputs(m_InputService);
         }
 
-        m_EditorCamera.UpdateCamera(m_WindowService, m_CameraService);
+        m_EditorCamera.UpdateCamera(m_WindowService);
     }
 
     void EditorCameraSystem::Shutdown()

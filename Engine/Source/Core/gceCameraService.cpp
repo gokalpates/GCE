@@ -11,7 +11,7 @@ namespace gce
         m_ActiveCamera = camera;
     }
 
-    ICamera* CameraService::GetActiveCamera()
+    ICamera* CameraService::GetActiveCamera() const
     {
         return m_ActiveCamera;
     }

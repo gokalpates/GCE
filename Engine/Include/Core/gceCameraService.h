@@ -10,7 +10,7 @@ namespace gce
             CameraService();
 
             void SetActiveCamera(ICamera* camera);
-            ICamera* GetActiveCamera();
+            ICamera* GetActiveCamera() const;
 
         private:
             ICamera* m_ActiveCamera;

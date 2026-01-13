@@ -18,6 +18,7 @@ namespace gce
           m_LastX(0.0),
           m_LastY(0.0),
           m_View(1.0),
+          m_RotationOnlyView(1.0),
           m_Projection(1.0)
     {
     }
@@ -79,6 +80,11 @@ namespace gce
     const glm::dmat4& EditorCamera::GetViewMatrix() const
     {
         return m_View;
+    }
+
+    const glm::dmat4& EditorCamera::GetRotationOnlyViewMatrix() const
+    {
+        return m_RotationOnlyView;
     }
 
     const glm::dmat4& EditorCamera::GetProjectionMatrix() const
@@ -156,13 +162,10 @@ namespace gce
         m_CameraFront = glm::normalize(direction);
     }
 
-    void EditorCamera::UpdateCamera(WindowService& windowService, CameraService& cameraService)
+    void EditorCamera::UpdateCamera(WindowService& windowService)
     {
-        cameraService.SetCameraPosition(m_CameraPosition);
-        cameraService.SetCameraDirection(m_CameraFront);
-
         m_View = glm::lookAt(m_CameraPosition, m_CameraPosition + m_CameraFront, m_WorldUp);
-        cameraService.SetViewMatrix(m_View);
+        m_RotationOnlyView = glm::dmat4(glm::dmat3(m_View));
 
         glm::ivec2 windowSize = windowService.GetFramebufferSize();
         if (windowSize.x == 0 || windowSize.y == 0)
@@ -174,8 +177,5 @@ namespace gce
             m_Projection = glm::perspective(
                 glm::radians(m_Fov), static_cast<double>(windowSize.x) / static_cast<double>(windowSize.y), m_Near, m_Far);
         }
-
-        cameraService.SetCameraFovInDegrees(m_Fov);
-        cameraService.SetProjectionMatrix(m_Projection);
     }
 }  // namespace gce

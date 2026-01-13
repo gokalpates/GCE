@@ -37,6 +37,8 @@ namespace gce
             return;
         }
 
+        auto* activeCamera = m_CameraService.GetActiveCamera();
+
         auto& transformComponent = registry.get<TransformComponent>(selectedEntity);
         auto& hierarchyComponent = registry.get<HierarchyComponent>(selectedEntity);
         auto& viewRelativeTransformComponent = registry.get<ViewRelativeTransformComponent>(selectedEntity);
@@ -55,7 +57,7 @@ namespace gce
         if (Im3d::Gizmo("Editor Gizmo", glm::value_ptr(gizmoMatrix)))
         {
             glm::dmat4 worldMatrix = gizmoMatrix;
-            worldMatrix[3] += glm::dvec4(m_CameraService.GetCameraPosition(), 0.0);
+            worldMatrix[3] += glm::dvec4(activeCamera->GetCameraPosition(), 0.0);
 
             glm::dmat4 localTransform = parentInverseMatrix * worldMatrix;
 

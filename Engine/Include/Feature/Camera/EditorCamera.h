@@ -27,17 +27,18 @@ namespace gce
             double GetCameraFar() const override;
 
             const glm::dmat4& GetViewMatrix() const override;
+            const glm::dmat4& GetRotationOnlyViewMatrix() const override;
             const glm::dmat4& GetProjectionMatrix() const override;
 
             void SetCameraSensitivity(double sensitivity);
             double GetCameraSensitivity() const;
 
             void SetCameraSpeed(double cameraSpeedInMetersPerSeconds);
-            double GetCameraSpeed() const; 
+            double GetCameraSpeed() const;
 
             void HandleKeyboardInputs(InputService& inputService, double deltaTimeInSeconds);
             void HandleMouseInputs(InputService& inputService);
-            void UpdateCamera(WindowService& windowService, CameraService& cameraService);
+            void UpdateCamera(WindowService& windowService);
 
         private:
             double m_Fov;
@@ -56,6 +57,7 @@ namespace gce
             double m_LastY;
 
             glm::dmat4 m_View;
+            glm::dmat4 m_RotationOnlyView;
             glm::dmat4 m_Projection;
     };
 }  // namespace gce

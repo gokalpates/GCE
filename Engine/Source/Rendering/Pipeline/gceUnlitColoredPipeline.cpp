@@ -242,9 +242,11 @@ namespace gce
 
     void UnlitColoredPipeline::UpdateCameraUniformBuffers(uint32_t currentFrame)
     {
+        auto* activeCamera = m_CameraService.GetActiveCamera();
+
         CameraUniformBuffer cameraUniformBuffer{};
-        cameraUniformBuffer.m_View = m_CameraService.GetRotationOnlyViewMatrix();
-        cameraUniformBuffer.m_Projection = m_CameraService.GetProjectionMatrix();
+        cameraUniformBuffer.m_View = activeCamera->GetRotationOnlyViewMatrix();
+        cameraUniformBuffer.m_Projection = activeCamera->GetProjectionMatrix();
 
         auto& currentCameraUniformBuffer = m_CameraUniformBuffers[currentFrame];
         std::memcpy(currentCameraUniformBuffer.m_AllocationInfo.pMappedData, &cameraUniformBuffer, sizeof(CameraUniformBuffer));

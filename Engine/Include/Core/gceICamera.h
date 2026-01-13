@@ -25,6 +25,8 @@ namespace gce
             virtual double GetCameraFar() const = 0;
 
             virtual const glm::dmat4& GetViewMatrix() const = 0;
+            virtual const glm::dmat4& GetRotationOnlyViewMatrix() const = 0;
+
             virtual const glm::dmat4& GetProjectionMatrix() const = 0;
     };
 }  // namespace gce
