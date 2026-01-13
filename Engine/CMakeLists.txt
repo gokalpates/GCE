@@ -64,6 +64,11 @@ add_library (Engine
  "Source/Core/gceSimulationStateService.cpp"
  "Source/Core/gceEventService.cpp"
 
+ # Feature
+ "Include/Feature/Camera/EditorCamera.h"
+
+ "Source/Feature/Camera/EditorCamera.cpp"
+
  # Graphics
  "Include/Graphics/gceGraphicsService.h"
  "Include/Graphics/gceGpuImage.h"

@@ -2,11 +2,12 @@
 
 #include "Core/gceISystem.h"
 #include "Core/gceServices.h"
+#include "Feature/Camera/EditorCamera.h"
 
 namespace gce
 {
-	class EditorCameraSystem : public gce::ISystem
-	{
+    class EditorCameraSystem : public gce::ISystem
+    {
         public:
             EditorCameraSystem(gce::Services& services);
             ~EditorCameraSystem() override;
@@ -17,31 +18,12 @@ namespace gce
 
         private:
             void DrawCameraPanel();
-            void HandleKeyboardInputs();
-            void HandleMouseInputs();
-            void UpdateCamera();
 
             WindowService& m_WindowService;
             CameraService& m_CameraService;
             StatisticsService& m_StatisticsService;
             InputService& m_InputService;
 
-            double m_Fov;
-            double m_Sensitivity;
-            double m_CameraSpeed;
-            double m_Near;
-            double m_Far;
-
-            glm::dvec3 m_CameraPosition;
-            glm::dvec3 m_CameraFront;
-            glm::dvec3 m_WorldUp;
-
-            double m_Yaw;
-            double m_Pitch;
-            double m_LastX;
-            double m_LastY;
-
-            glm::dmat4 m_View;
-            glm::dmat4 m_Projection;
-	};
-}
+            EditorCamera m_EditorCamera;
+    };
+}  // namespace gce
