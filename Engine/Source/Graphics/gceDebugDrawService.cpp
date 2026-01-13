@@ -8,6 +8,19 @@
 
 namespace gce
 {
+    namespace
+    {
+        Im3d::Vec3 ToIm3dVec3(const glm::vec3& v)
+        {
+            return {v.x, v.y, v.z};
+        }
+
+        Im3d::Vec4 ToIm3dVec4(const glm::vec4& v)
+        {
+            return {v.x, v.y, v.z, v.w};
+        }
+    }  // namespace
+
     struct PushConstant
     {
             glm::mat4 m_ViewProjection;
@@ -30,6 +43,7 @@ namespace gce
           m_InputService(inputService),
           m_ResourceManagerService(resourceManagerService),
           m_PathService(pathService),
+          m_CameraPosition(0.0),
           m_CommonPipelineLayout(VK_NULL_HANDLE),
           m_PointPipeline(VK_NULL_HANDLE),
           m_LinePipeline(VK_NULL_HANDLE),
@@ -43,6 +57,7 @@ namespace gce
         auto cursorPosition = m_InputService.GetMousePosition();
         auto* activeCamera = m_CameraService.GetActiveCamera();
 
+        m_CameraPosition = activeCamera->GetCameraPosition();
         const auto& cameraDirection = activeCamera->GetCameraDirection();
         const auto& cameraViewMatrix = activeCamera->GetRotationOnlyViewMatrix();
         const auto& cameraProjectionMatrix = activeCamera->GetProjectionMatrix();
@@ -114,6 +129,177 @@ namespace gce
         DestroyDynamicVertexBuffers();
 
         DestroyPipelines();
+    }
+
+    void DebugDrawService::BeginPoints()
+    {
+        Im3d::BeginPoints();
+    }
+
+    void DebugDrawService::BeginLines()
+    {
+        Im3d::BeginLines();
+    }
+
+    void DebugDrawService::BeginLineLoop()
+    {
+        Im3d::BeginLineLoop();
+    }
+
+    void DebugDrawService::BeginLineStrip()
+    {
+        Im3d::BeginLineStrip();
+    }
+
+    void DebugDrawService::BeginTriangles()
+    {
+        Im3d::BeginTriangles();
+    }
+
+    void DebugDrawService::BeginTriangleStrip()
+    {
+        Im3d::BeginTriangleStrip();
+    }
+
+    void DebugDrawService::End()
+    {
+        Im3d::End();
+    }
+
+    void DebugDrawService::Vertex(const glm::dvec3& position)
+    {
+        Im3d::Vertex(ToIm3dVec3(position - m_CameraPosition));
+    }
+
+    void DebugDrawService::Vertex(const glm::dvec3& position, const glm::vec4& color)
+    {
+        Im3d::Vertex(ToIm3dVec3(position - m_CameraPosition), ToIm3dVec4(color));
+    }
+
+    void DebugDrawService::Vertex(const glm::dvec3& position, float size)
+    {
+        Im3d::Vertex(ToIm3dVec3(position - m_CameraPosition), size);
+    }
+
+    void DebugDrawService::Vertex(const glm::dvec3& position, float size, const glm::vec4& color)
+    {
+        Im3d::Vertex(ToIm3dVec3(position - m_CameraPosition), size, ToIm3dVec4(color));
+    }
+
+    void DebugDrawService::SetColor(const glm::vec4& color)
+    {
+        Im3d::SetColor(ToIm3dVec4(color));
+    }
+
+    void DebugDrawService::SetAlpha(float alpha)
+    {
+        Im3d::SetAlpha(alpha);
+    }
+
+    void DebugDrawService::SetSize(float size)
+    {
+        Im3d::SetSize(size);
+    }
+
+    void DebugDrawService::SetSort(bool enabled)
+    {
+        Im3d::EnableSorting(enabled);
+    }
+
+    void DebugDrawService::DrawPoint(const glm::dvec3& position, float size, const glm::vec4& color)
+    {
+        Im3d::DrawPoint(ToIm3dVec3(position - m_CameraPosition), size, ToIm3dVec4(color));
+    }
+
+    void DebugDrawService::DrawLine(const glm::dvec3& a, const glm::dvec3& b, float size, const glm::vec4& color)
+    {
+        Im3d::DrawLine(ToIm3dVec3(a - m_CameraPosition), ToIm3dVec3(b - m_CameraPosition), size, ToIm3dVec4(color));
+    }
+
+    void DebugDrawService::DrawQuad(const glm::dvec3& a, const glm::dvec3& b, const glm::dvec3& c, const glm::dvec3& d)
+    {
+        Im3d::DrawQuad(ToIm3dVec3(a - m_CameraPosition), ToIm3dVec3(b - m_CameraPosition), ToIm3dVec3(c - m_CameraPosition),
+                       ToIm3dVec3(d - m_CameraPosition));
+    }
+
+    void DebugDrawService::DrawQuad(const glm::dvec3& origin, const glm::vec3& normal, const glm::vec2& size)
+    {
+        Im3d::DrawQuad(ToIm3dVec3(origin - m_CameraPosition), ToIm3dVec3(normal), Im3d::Vec2(size.x, size.y));
+    }
+
+    void DebugDrawService::DrawQuadFilled(const glm::dvec3& a, const glm::dvec3& b, const glm::dvec3& c, const glm::dvec3& d)
+    {
+        Im3d::DrawQuadFilled(ToIm3dVec3(a - m_CameraPosition), ToIm3dVec3(b - m_CameraPosition),
+                             ToIm3dVec3(c - m_CameraPosition), ToIm3dVec3(d - m_CameraPosition));
+    }
+
+    void DebugDrawService::DrawQuadFilled(const glm::dvec3& origin, const glm::vec3& normal, const glm::vec2& size)
+    {
+        Im3d::DrawQuadFilled(ToIm3dVec3(origin - m_CameraPosition), ToIm3dVec3(normal), Im3d::Vec2(size.x, size.y));
+    }
+
+    void DebugDrawService::DrawCircle(const glm::dvec3& origin, const glm::vec3& normal, float radius, int detail)
+    {
+        Im3d::DrawCircle(ToIm3dVec3(origin - m_CameraPosition), ToIm3dVec3(normal), radius, detail);
+    }
+
+    void DebugDrawService::DrawCircleFilled(const glm::dvec3& origin, const glm::vec3& normal, float radius, int detail)
+    {
+        Im3d::DrawCircleFilled(ToIm3dVec3(origin - m_CameraPosition), ToIm3dVec3(normal), radius, detail);
+    }
+
+    void DebugDrawService::DrawSphere(const glm::dvec3& origin, float radius, int detail)
+    {
+        Im3d::DrawSphere(ToIm3dVec3(origin - m_CameraPosition), radius, detail);
+    }
+
+    void DebugDrawService::DrawSphereFilled(const glm::dvec3& origin, float radius, int detail)
+    {
+        Im3d::DrawSphereFilled(ToIm3dVec3(origin - m_CameraPosition), radius, detail);
+    }
+
+    void DebugDrawService::DrawAlignedBox(const glm::dvec3& minimum, const glm::dvec3& maximum)
+    {
+        Im3d::DrawAlignedBox(ToIm3dVec3(minimum - m_CameraPosition), ToIm3dVec3(maximum - m_CameraPosition));
+    }
+
+    void DebugDrawService::DrawAlignedBoxFilled(const glm::dvec3& minimum, const glm::dvec3& maximum)
+    {
+        Im3d::DrawAlignedBoxFilled(ToIm3dVec3(minimum - m_CameraPosition), ToIm3dVec3(maximum - m_CameraPosition));
+    }
+
+    void DebugDrawService::DrawCylinder(const glm::dvec3& start, const glm::dvec3& end, float radius, int detail)
+    {
+        Im3d::DrawCylinder(ToIm3dVec3(start - m_CameraPosition), ToIm3dVec3(end - m_CameraPosition), radius, detail);
+    }
+
+    void DebugDrawService::DrawCapsule(const glm::dvec3& start, const glm::dvec3& end, float radius, int detail)
+    {
+        Im3d::DrawCapsule(ToIm3dVec3(start - m_CameraPosition), ToIm3dVec3(end - m_CameraPosition), radius, detail);
+    }
+
+    void DebugDrawService::DrawPrism(const glm::dvec3& start, const glm::dvec3& end, float radius, int sides)
+    {
+        Im3d::DrawPrism(ToIm3dVec3(start - m_CameraPosition), ToIm3dVec3(end - m_CameraPosition), radius, sides);
+    }
+
+    void DebugDrawService::DrawArrow(const glm::dvec3& start, const glm::dvec3& end, float headLength, float headThickness)
+    {
+        Im3d::DrawArrow(ToIm3dVec3(start - m_CameraPosition), ToIm3dVec3(end - m_CameraPosition), headLength, headThickness);
+    }
+
+    void DebugDrawService::DrawCone(const glm::dvec3& origin, const glm::vec3& normal, float height, float radius, int detail)
+    {
+        Im3d::DrawCone(ToIm3dVec3(origin - m_CameraPosition), ToIm3dVec3(normal), height, radius, detail);
+    }
+
+    void DebugDrawService::DrawConeFilled(const glm::dvec3& origin,
+                                          const glm::vec3& normal,
+                                          float height,
+                                          float radius,
+                                          int detail)
+    {
+        Im3d::DrawConeFilled(ToIm3dVec3(origin - m_CameraPosition), ToIm3dVec3(normal), height, radius, detail);
     }
 
     void DebugDrawService::Draw(const VkCommandBuffer& commandBuffer, uint32_t currentFrame)
