@@ -38,6 +38,7 @@ add_library (Engine
  "Include/Core/gceBuildType.h"
  "Include/Core/gceEventService.h"
  "Include/Core/gcePixelFormat.h"
+ "Include/Core/gceSystemEntry.h"
 
  "Source/Core/gceServices.cpp" 
  "Source/Core/gceLoggerService.cpp"
