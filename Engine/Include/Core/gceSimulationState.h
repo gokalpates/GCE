@@ -1,5 +1,7 @@
 #pragma once
 
+#include <type_traits>
+
 namespace gce
 {
     enum class SimulationState : uint8_t
