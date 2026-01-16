@@ -134,14 +134,14 @@ namespace gce
         return m_DialogService;
     }
 
-    SystemService& Services::GetSystemService()
-    {
-        return m_SystemService;
-    }
-
     SimulationStateService& Services::GetSimulationStateService()
     {
         return m_SimulationStateService;
+    }
+
+    SystemService& Services::GetSystemService()
+    {
+        return m_SystemService;
     }
 
 }  // namespace gce
