@@ -37,7 +37,7 @@ namespace gce
         }
     }
 
-    void SystemService::AddSceneSystem(const std::string name, std::unique_ptr<ISystem> system)
+    void SystemService::AddSceneSystem(const std::string& name, std::unique_ptr<ISystem> system)
     {
         if (name.empty())
         {
