@@ -86,7 +86,7 @@ namespace gce
             DrawProjectDirectoryTextBox();
             DrawSceneSelectionComboBox();
             DrawSceneSystemComboBox();
-            DrawSimulationStateButtons();
+            DrawStartSimulationButton();
             DrawBuildTypeInformationText();
 
             ImGui::EndMainMenuBar();
@@ -364,22 +364,12 @@ namespace gce
         ImGui::PopID();
     }
 
-    void EditorMainMenuBar::DrawSimulationStateButtons()
+    void EditorMainMenuBar::DrawStartSimulationButton()
     {
-        if (ImGui::Button("Start"))
+        if (ImGui::Button("Start Simulation"))
         {
             m_SimulationStateService.ScheduleStateSwitch(SimulationState::Running);
         }
-
-        if (ImGui::Button("Stop"))
-        {
-            m_SimulationStateService.ScheduleStateSwitch(SimulationState::Idle);
-        }
-
-        SimulationState state = m_SimulationStateService.GetCurrentState();
-        const char* simulationStateText = (state == SimulationState::Idle) ? "Idle" : "Running";
-
-        ImGui::Text("%s", simulationStateText);
     }
 
     void EditorMainMenuBar::DrawBuildTypeInformationText()

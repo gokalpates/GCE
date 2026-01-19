@@ -6,7 +6,9 @@ namespace gce
         : m_SimulationStateService(services.GetSimulationStateService()),
           m_SceneService(services.GetSceneService()),
           m_AssetImporterService(services.GetAssetImporterService()),
-          m_SystemService(services.GetSystemService())
+          m_SystemService(services.GetSystemService()),
+          m_CameraService(services.GetCameraService()),
+          m_PreSimulationCamera(nullptr)
     {
     }
 
@@ -19,6 +21,7 @@ namespace gce
                 case gce::SimulationState::Idle:
                     break;
                 case gce::SimulationState::Running:
+                    SaveContext();
                     RunSceneSystemInitialize();
                     break;
                 default:
@@ -34,6 +37,7 @@ namespace gce
                     break;
                 case gce::SimulationState::Running:
                     RunSceneSystemShutdown();
+                    RestoreContext();
                     break;
                 default:
                     break;
@@ -119,5 +123,15 @@ namespace gce
             auto& sceneSystem = m_SystemService.GetSceneSystem(*systemName);
             sceneSystem.Shutdown();
         }
+    }
+
+    void SimulationControllerSystem::SaveContext()
+    {
+        m_PreSimulationCamera = m_CameraService.GetActiveCamera();
+    }
+
+    void SimulationControllerSystem::RestoreContext()
+    {
+        m_CameraService.SetActiveCamera(m_PreSimulationCamera);
     }
 }  // namespace gce

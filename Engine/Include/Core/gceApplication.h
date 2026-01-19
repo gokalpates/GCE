@@ -14,7 +14,7 @@ namespace gce
             Application(Services& services);
             virtual ~Application() = default;
 
-            void AddSystem(std::unique_ptr<ISystem> system);
+            void AddSystem(std::unique_ptr<ISystem> system, SimulationState executionStates);
             void SetRenderer(std::unique_ptr<IRenderer> renderer);
             void Run();
 

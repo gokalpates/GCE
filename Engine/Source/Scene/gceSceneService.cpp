@@ -205,6 +205,6 @@ namespace gce
         m_ActiveSceneID = *m_PendingSceneID;
         m_PendingSceneID.reset();
 
-        m_LoggerService.Info("Scene switched to {}", m_ActiveSceneID);
+        m_LoggerService.Info("Scene switched to {}.", m_ActiveSceneID);
     }
 }  // namespace gce

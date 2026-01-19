@@ -22,9 +22,15 @@ namespace gce
             void RunSceneSystemUpdate();
             void RunSceneSystemShutdown();
 
+            void SaveContext();
+            void RestoreContext();
+
             SimulationStateService& m_SimulationStateService;
             SceneService& m_SceneService;
             AssetImporterService& m_AssetImporterService;
             SystemService& m_SystemService;
+            CameraService& m_CameraService;
+
+            ICamera* m_PreSimulationCamera;
     };
 }  // namespace gce

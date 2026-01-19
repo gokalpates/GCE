@@ -38,6 +38,7 @@ add_library (Engine
  "Include/Core/gceBuildType.h"
  "Include/Core/gceEventService.h"
  "Include/Core/gcePixelFormat.h"
+ "Include/Core/gceSystemEntry.h"
 
  "Source/Core/gceServices.cpp" 
  "Source/Core/gceLoggerService.cpp"
@@ -150,6 +151,7 @@ add_library (Engine
  "Include/System/Common/gceDefaultResourceLoaderSystem.h"
  "Include/System/Common/gceSimulationControllerSystem.h"
  "Include/System/Common/gceViewRelativeTransformSystem.h"
+ "Include/System/Common/gceSimulationExitSystem.h"
  "Include/System/Editor/gceEditorMousePicking.h"
  "Include/System/Editor/gceEditorHierarchyPanel.h"
  "Include/System/Editor/gceEditorDemoWindow.h"
@@ -165,6 +167,7 @@ add_library (Engine
  "Source/System/Common/gceDefaultResourceLoaderSystem.cpp"
  "Source/System/Common/gceSimulationControllerSystem.cpp"
  "Source/System/Common/gceViewRelativeTransformSystem.cpp"
+ "Source/System/Common/gceSimulationExitSystem.cpp"
  "Source/System/Editor/gceEditorMousePicking.cpp"
  "Source/System/Editor/gceEditorHierarchyPanel.cpp"
  "Source/System/Editor/gceEditorDemoWindow.cpp"

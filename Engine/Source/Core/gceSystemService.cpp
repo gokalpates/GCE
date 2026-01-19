@@ -4,28 +4,34 @@
 
 namespace gce
 {
-    SystemService::SystemService(LoggerService& loggerService) : m_LoggerService(loggerService)
+    SystemService::SystemService(LoggerService& loggerService, SimulationStateService& simulationStateService)
+        : m_LoggerService(loggerService), m_SimulationStateService(simulationStateService)
     {
     }
 
-    void SystemService::AddApplicationSystem(std::unique_ptr<ISystem> system)
+    void SystemService::AddApplicationSystem(std::unique_ptr<ISystem> system, SimulationState executionStates)
     {
-        m_ApplicationSystems.emplace_back(std::move(system));
+        m_ApplicationSystems.emplace_back(std::move(system), executionStates);
     }
 
     void SystemService::InitializeApplicationSystems()
     {
-        for (auto& system : m_ApplicationSystems)
+        for (auto& systemEntry : m_ApplicationSystems)
         {
-            system->Initialize();
+            systemEntry.m_System->Initialize();
         }
     }
 
     void SystemService::UpdateApplicationSystems()
     {
-        for (auto& system : m_ApplicationSystems)
+        auto currentState = m_SimulationStateService.GetCurrentState();
+
+        for (auto& systemEntry : m_ApplicationSystems)
         {
-            system->Update();
+            if (currentState & systemEntry.m_ExecutionStates)
+            {
+                systemEntry.m_System->Update();
+            }
         }
     }
 
@@ -33,11 +39,11 @@ namespace gce
     {
         for (auto iterator = m_ApplicationSystems.rbegin(); iterator != m_ApplicationSystems.rend(); ++iterator)
         {
-            iterator->get()->Shutdown();
+            iterator->m_System->Shutdown();
         }
     }
 
-    void SystemService::AddSceneSystem(const std::string name, std::unique_ptr<ISystem> system)
+    void SystemService::AddSceneSystem(const std::string& name, std::unique_ptr<ISystem> system)
     {
         if (name.empty())
         {
@@ -51,10 +57,10 @@ namespace gce
             return;
         }
 
-        m_SceneSystems.emplace(name, std::move(system));
+        m_SceneSystems.try_emplace(name, std::move(system), SimulationState::Running);
     }
 
-    bool SystemService::HasSceneSystem(const std::string& name)
+    bool SystemService::HasSceneSystem(const std::string& name) const
     {
         return m_SceneSystems.find(name) != m_SceneSystems.end();
     }
@@ -63,14 +69,14 @@ namespace gce
     {
         if (!HasSceneSystem(name))
         {
-            m_LoggerService.Error("System service already does not have scene system named: {}.", name);
+            m_LoggerService.Error("System service does not have scene system named: {}.", name);
             GCE_THROW_EXCEPTION;
         }
 
-        return *m_SceneSystems[name];
+        return *m_SceneSystems.at(name).m_System;
     }
 
-    void SystemService::GetSceneSystemNames(std::vector<std::string>& names)
+    void SystemService::GetSceneSystemNames(std::vector<std::string>& names) const
     {
         names.clear();
         names.reserve(m_SceneSystems.size());

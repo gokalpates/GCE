@@ -13,7 +13,8 @@ namespace sandbox
             {
                 SetRenderer(std::make_unique<gce::DefaultRenderer>(services));
 
-                AddSystem(std::make_unique<MainSystem>(services));
+                constexpr auto runInBoth = gce::SimulationState::Idle | gce::SimulationState::Running;
+                AddSystem(std::make_unique<MainSystem>(services), runInBoth);
             }
 
             ~Sandbox() override
