@@ -31,22 +31,26 @@ namespace gce
           m_IsRunning(true),
           m_Renderer(std::make_unique<NullRenderer>())
     {
-        AddSystem(std::make_unique<DefaultResourceLoaderSystem>(services));
-        AddSystem(std::make_unique<SimulationControllerSystem>(services));
+        constexpr auto runInIdle = SimulationState::Idle;
+        constexpr auto runInRunning = SimulationState::Running;
+        constexpr auto runInBoth = SimulationState::Idle | SimulationState::Running;
 
-        AddSystem(std::make_unique<EditorDockSpace>(services));
-        AddSystem(std::make_unique<EditorMainMenuBar>(services));
-        AddSystem(std::make_unique<EditorCameraSystem>(services));
-        AddSystem(std::make_unique<EditorHierarchyPanel>(services));
-        AddSystem(std::make_unique<EditorComponentInspectorPanel>(services));
-        AddSystem(std::make_unique<EditorMousePicking>(services));
-        AddSystem(std::make_unique<EditorGizmo>(services));
-        AddSystem(std::make_unique<EditorStatisticsPanel>(services));
-        // AddSystem(std::make_unique<EditorStateInspectorPanel>(services));
-        // AddSystem(std::make_unique<EditorDemoWindow>());
+        AddSystem(std::make_unique<DefaultResourceLoaderSystem>(services), runInBoth);
+        AddSystem(std::make_unique<SimulationControllerSystem>(services), runInBoth);
 
-        AddSystem(std::make_unique<TransformSystem>(services));
-        AddSystem(std::make_unique<ViewRelativeTransformSystem>(services));
+        AddSystem(std::make_unique<EditorDockSpace>(services), runInIdle);
+        AddSystem(std::make_unique<EditorMainMenuBar>(services), runInIdle);
+        AddSystem(std::make_unique<EditorCameraSystem>(services), runInIdle);
+        AddSystem(std::make_unique<EditorHierarchyPanel>(services), runInIdle);
+        AddSystem(std::make_unique<EditorComponentInspectorPanel>(services), runInIdle);
+        AddSystem(std::make_unique<EditorMousePicking>(services), runInIdle);
+        AddSystem(std::make_unique<EditorGizmo>(services), runInIdle);
+        AddSystem(std::make_unique<EditorStatisticsPanel>(services), runInIdle);
+        // AddSystem(std::make_unique<EditorStateInspectorPanel>(services), runInIdle);
+        // AddSystem(std::make_unique<EditorDemoWindow>(), runInIdle);
+
+        AddSystem(std::make_unique<TransformSystem>(services), runInBoth);
+        AddSystem(std::make_unique<ViewRelativeTransformSystem>(services), runInBoth);
 
         m_EventService.AddEventListener(
             [this](const SDL_Event* event)
@@ -63,9 +67,9 @@ namespace gce
             });
     }
 
-    void Application::AddSystem(std::unique_ptr<ISystem> system)
+    void Application::AddSystem(std::unique_ptr<ISystem> system, SimulationState executionStates)
     {
-        m_SystemService.AddApplicationSystem(std::move(system));
+        m_SystemService.AddApplicationSystem(std::move(system), executionStates);
     }
 
     void Application::SetRenderer(std::unique_ptr<IRenderer> renderer)

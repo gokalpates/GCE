@@ -9,7 +9,12 @@ namespace gce
 {
     struct SystemEntry
     {
-            gce::SimulationState m_ExecutionStates;
+            SystemEntry(std::unique_ptr<ISystem> system, SimulationState executionStates)
+                : m_System(std::move(system)), m_ExecutionStates(executionStates)
+            {
+            }
+
             std::unique_ptr<ISystem> m_System;
+            gce::SimulationState m_ExecutionStates;
     };
 }  // namespace gce
