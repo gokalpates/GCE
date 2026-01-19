@@ -27,7 +27,7 @@ namespace gce
             void DrawProjectDirectoryTextBox();
             void DrawSceneSelectionComboBox();
             void DrawSceneSystemComboBox();
-            void DrawSimulationStateButtons();
+            void DrawStartSimulationButton();
             void DrawBuildTypeInformationText();
 
             DialogService& m_DialogService;
