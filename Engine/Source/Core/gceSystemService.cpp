@@ -54,7 +54,7 @@ namespace gce
         m_SceneSystems.emplace(name, std::move(system));
     }
 
-    bool SystemService::HasSceneSystem(const std::string& name)
+    bool SystemService::HasSceneSystem(const std::string& name) const
     {
         return m_SceneSystems.find(name) != m_SceneSystems.end();
     }
@@ -67,10 +67,10 @@ namespace gce
             GCE_THROW_EXCEPTION;
         }
 
-        return *m_SceneSystems[name];
+        return *m_SceneSystems.at(name);
     }
 
-    void SystemService::GetSceneSystemNames(std::vector<std::string>& names)
+    void SystemService::GetSceneSystemNames(std::vector<std::string>& names) const
     {
         names.clear();
         names.reserve(m_SceneSystems.size());

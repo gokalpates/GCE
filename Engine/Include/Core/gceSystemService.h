@@ -21,9 +21,9 @@ namespace gce
             void ShutdownApplicationSystems();
 
             void AddSceneSystem(const std::string& name, std::unique_ptr<ISystem> system);
-            bool HasSceneSystem(const std::string& name);
+            bool HasSceneSystem(const std::string& name) const;
             ISystem& GetSceneSystem(const std::string& name);
-            void GetSceneSystemNames(std::vector<std::string>& names);
+            void GetSceneSystemNames(std::vector<std::string>& names) const;
 
         private:
             LoggerService& m_LoggerService;
