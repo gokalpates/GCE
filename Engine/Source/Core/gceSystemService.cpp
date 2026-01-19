@@ -4,7 +4,8 @@
 
 namespace gce
 {
-    SystemService::SystemService(LoggerService& loggerService) : m_LoggerService(loggerService)
+    SystemService::SystemService(LoggerService& loggerService, SimulationStateService& simulationStateService)
+        : m_LoggerService(loggerService), m_SimulationStateService(simulationStateService)
     {
     }
 
@@ -23,9 +24,14 @@ namespace gce
 
     void SystemService::UpdateApplicationSystems()
     {
+        auto currentState = m_SimulationStateService.GetCurrentState();
+
         for (auto& systemEntry : m_ApplicationSystems)
         {
-            systemEntry.m_System->Update();
+            if (currentState & systemEntry.m_ExecutionStates)
+            {
+                systemEntry.m_System->Update();
+            }
         }
     }
 

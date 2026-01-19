@@ -48,8 +48,8 @@ namespace gce
             DebugDrawService& GetDebugDrawService();
             AssetImporterService& GetAssetImporterService();
             DialogService& GetDialogService();
-            SystemService& GetSystemService();
             SimulationStateService& GetSimulationStateService();
+            SystemService& GetSystemService();
 
         private:
             ServiceConfiguration m_Configuration;
@@ -70,7 +70,7 @@ namespace gce
             DebugDrawService m_DebugDrawService;
             AssetImporterService m_AssetImporterService;
             DialogService m_DialogService;
-            SystemService m_SystemService;
             SimulationStateService m_SimulationStateService;
+            SystemService m_SystemService;
     };
 }  // namespace gce

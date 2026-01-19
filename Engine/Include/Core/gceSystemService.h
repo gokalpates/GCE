@@ -6,6 +6,7 @@
 
 #include "Core/gceISystem.h"
 #include "Core/gceLoggerService.h"
+#include "Core/gceSimulationStateService.h"
 #include "Core/gceSystemEntry.h"
 
 namespace gce
@@ -13,7 +14,7 @@ namespace gce
     class SystemService
     {
         public:
-            SystemService(LoggerService& loggerService);
+            SystemService(LoggerService& loggerService, SimulationStateService& simulationStateService);
 
             void AddApplicationSystem(std::unique_ptr<ISystem> system, SimulationState executionStates);
             void InitializeApplicationSystems();
@@ -27,6 +28,7 @@ namespace gce
 
         private:
             LoggerService& m_LoggerService;
+            SimulationStateService& m_SimulationStateService;
 
             std::vector<SystemEntry> m_ApplicationSystems;
             std::unordered_map<std::string, SystemEntry> m_SceneSystems;
