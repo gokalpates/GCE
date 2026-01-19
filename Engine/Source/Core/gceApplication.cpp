@@ -15,6 +15,7 @@
 #include "System/Common/gceDefaultResourceLoaderSystem.h"
 #include "System/Common/gceSimulationControllerSystem.h"
 #include "System/Common/gceViewRelativeTransformSystem.h"
+#include "System/Common/gceSimulationExitSystem.h"
 
 namespace gce
 {
@@ -46,11 +47,10 @@ namespace gce
         AddSystem(std::make_unique<EditorMousePicking>(services), runInIdle);
         AddSystem(std::make_unique<EditorGizmo>(services), runInIdle);
         AddSystem(std::make_unique<EditorStatisticsPanel>(services), runInIdle);
-        // AddSystem(std::make_unique<EditorStateInspectorPanel>(services), runInIdle);
-        // AddSystem(std::make_unique<EditorDemoWindow>(), runInIdle);
 
         AddSystem(std::make_unique<TransformSystem>(services), runInBoth);
         AddSystem(std::make_unique<ViewRelativeTransformSystem>(services), runInBoth);
+        AddSystem(std::make_unique<SimulationExitSystem>(services), runInRunning);
 
         m_EventService.AddEventListener(
             [this](const SDL_Event* event)
