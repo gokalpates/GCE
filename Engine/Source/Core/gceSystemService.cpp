@@ -37,7 +37,7 @@ namespace gce
         }
     }
 
-    void SystemService::AddSceneSystem(const std::string name, std::unique_ptr<ISystem> system)
+    void SystemService::AddSceneSystem(const std::string& name, std::unique_ptr<ISystem> system)
     {
         if (name.empty())
         {
@@ -63,7 +63,7 @@ namespace gce
     {
         if (!HasSceneSystem(name))
         {
-            m_LoggerService.Error("System service already does not have scene system named: {}.", name);
+            m_LoggerService.Error("System service does not have scene system named: {}.", name);
             GCE_THROW_EXCEPTION;
         }
 

@@ -20,7 +20,7 @@ namespace gce
             void UpdateApplicationSystems();
             void ShutdownApplicationSystems();
 
-            void AddSceneSystem(const std::string name, std::unique_ptr<ISystem> system);
+            void AddSceneSystem(const std::string& name, std::unique_ptr<ISystem> system);
             bool HasSceneSystem(const std::string& name);
             ISystem& GetSceneSystem(const std::string& name);
             void GetSceneSystemNames(std::vector<std::string>& names);
