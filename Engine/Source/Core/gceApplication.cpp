@@ -49,7 +49,7 @@ namespace gce
 
     void Application::Run()
     {
-        RegisterAllSystems();
+        RegisterSystems();
 
         m_Renderer->Initialize();
         m_ShaderService.EndCompilingSession();
@@ -96,7 +96,7 @@ namespace gce
         m_Renderer = std::move(renderer);
     }
 
-    void Application::RegisterAllSystems()
+    void Application::RegisterSystems()
     {
         constexpr auto runInIdle = SimulationState::Idle;
         constexpr auto runInRunning = SimulationState::Running;

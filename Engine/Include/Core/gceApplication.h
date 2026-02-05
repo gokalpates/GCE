@@ -22,7 +22,7 @@ namespace gce
             void SetRenderer(std::unique_ptr<IRenderer> renderer);
 
         private:
-            void RegisterAllSystems();
+            void RegisterSystems();
 
             Services& m_Services;
 
