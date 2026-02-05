@@ -32,26 +32,6 @@ namespace gce
           m_IsRunning(true),
           m_Renderer(std::make_unique<NullRenderer>())
     {
-        constexpr auto runInIdle = SimulationState::Idle;
-        constexpr auto runInRunning = SimulationState::Running;
-        constexpr auto runInBoth = SimulationState::Idle | SimulationState::Running;
-
-        AddSystem(std::make_unique<DefaultResourceLoaderSystem>(services), runInBoth);
-        AddSystem(std::make_unique<SimulationControllerSystem>(services), runInBoth);
-
-        AddSystem(std::make_unique<EditorDockSpace>(services), runInIdle);
-        AddSystem(std::make_unique<EditorMainMenuBar>(services), runInIdle);
-        AddSystem(std::make_unique<EditorCameraSystem>(services), runInIdle);
-        AddSystem(std::make_unique<EditorHierarchyPanel>(services), runInIdle);
-        AddSystem(std::make_unique<EditorComponentInspectorPanel>(services), runInIdle);
-        AddSystem(std::make_unique<EditorMousePicking>(services), runInIdle);
-        AddSystem(std::make_unique<EditorGizmo>(services), runInIdle);
-        AddSystem(std::make_unique<EditorStatisticsPanel>(services), runInIdle);
-
-        AddSystem(std::make_unique<TransformSystem>(services), runInBoth);
-        AddSystem(std::make_unique<ViewRelativeTransformSystem>(services), runInBoth);
-        AddSystem(std::make_unique<SimulationExitSystem>(services), runInRunning);
-
         m_EventService.AddEventListener(
             [this](const SDL_Event* event)
             {
@@ -67,18 +47,10 @@ namespace gce
             });
     }
 
-    void Application::AddSystem(std::unique_ptr<ISystem> system, SimulationState executionStates)
-    {
-        m_SystemService.AddApplicationSystem(std::move(system), executionStates);
-    }
-
-    void Application::SetRenderer(std::unique_ptr<IRenderer> renderer)
-    {
-        m_Renderer = std::move(renderer);
-    }
-
     void Application::Run()
     {
+        RegisterAllSystems();
+
         m_Renderer->Initialize();
         m_ShaderService.EndCompilingSession();
 
@@ -107,5 +79,45 @@ namespace gce
         m_SystemService.ShutdownApplicationSystems();
 
         m_Renderer->Shutdown();
+    }
+
+    void Application::RegisterClientSystems(Services& services)
+    {
+        // Client application will register its systems.
+    }
+
+    void Application::AddSystem(std::unique_ptr<ISystem> system, SimulationState executionStates)
+    {
+        m_SystemService.AddApplicationSystem(std::move(system), executionStates);
+    }
+
+    void Application::SetRenderer(std::unique_ptr<IRenderer> renderer)
+    {
+        m_Renderer = std::move(renderer);
+    }
+
+    void Application::RegisterAllSystems()
+    {
+        constexpr auto runInIdle = SimulationState::Idle;
+        constexpr auto runInRunning = SimulationState::Running;
+        constexpr auto runInBoth = SimulationState::Idle | SimulationState::Running;
+
+        AddSystem(std::make_unique<DefaultResourceLoaderSystem>(m_Services), runInBoth);
+        AddSystem(std::make_unique<SimulationControllerSystem>(m_Services), runInBoth);
+
+        AddSystem(std::make_unique<EditorDockSpace>(m_Services), runInIdle);
+        AddSystem(std::make_unique<EditorMainMenuBar>(m_Services), runInIdle);
+        AddSystem(std::make_unique<EditorCameraSystem>(m_Services), runInIdle);
+        AddSystem(std::make_unique<EditorHierarchyPanel>(m_Services), runInIdle);
+        AddSystem(std::make_unique<EditorComponentInspectorPanel>(m_Services), runInIdle);
+        AddSystem(std::make_unique<EditorMousePicking>(m_Services), runInIdle);
+        AddSystem(std::make_unique<EditorGizmo>(m_Services), runInIdle);
+        AddSystem(std::make_unique<EditorStatisticsPanel>(m_Services), runInIdle);
+
+        RegisterClientSystems(m_Services);
+
+        AddSystem(std::make_unique<TransformSystem>(m_Services), runInBoth);
+        AddSystem(std::make_unique<ViewRelativeTransformSystem>(m_Services), runInBoth);
+        AddSystem(std::make_unique<SimulationExitSystem>(m_Services), runInRunning);
     }
 }  // namespace gce

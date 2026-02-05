@@ -12,13 +12,17 @@ namespace sandbox
             Sandbox(gce::Services& services) : gce::Application(services)
             {
                 SetRenderer(std::make_unique<gce::DefaultRenderer>(services));
-
-                constexpr auto runInBoth = gce::SimulationState::Idle | gce::SimulationState::Running;
-                AddSystem(std::make_unique<MainSystem>(services), runInBoth);
             }
 
             ~Sandbox() override
             {
+            }
+
+        protected:
+            void RegisterClientSystems(gce::Services& services) override
+            {
+                constexpr auto runInBoth = gce::SimulationState::Idle | gce::SimulationState::Running;
+                AddSystem(std::make_unique<MainSystem>(services), runInBoth);
             }
     };
 }  // namespace sandbox

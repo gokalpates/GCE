@@ -14,11 +14,16 @@ namespace gce
             Application(Services& services);
             virtual ~Application() = default;
 
-            void AddSystem(std::unique_ptr<ISystem> system, SimulationState executionStates);
-            void SetRenderer(std::unique_ptr<IRenderer> renderer);
             void Run();
 
+        protected:
+            virtual void RegisterClientSystems(Services& services);
+            void AddSystem(std::unique_ptr<ISystem> system, SimulationState executionStates);
+            void SetRenderer(std::unique_ptr<IRenderer> renderer);
+
         private:
+            void RegisterAllSystems();
+
             Services& m_Services;
 
             StateService& m_StateService;
