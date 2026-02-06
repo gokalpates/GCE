@@ -37,6 +37,7 @@ namespace gce
             Resource<GpuImage>& CreateGpuImage(const std::string& name,
                                                const Resource<CpuImage>& cpuImage,
                                                bool generateMipmaps = false);
+            Resource<GpuBuffer>& CreateGpuBuffer(const std::string& name, const Resource<GpuBuffer>& gpuBuffer);
             Resource<GpuMesh>& CreateGpuMesh(const std::string& name, const Resource<CpuMesh>& cpuMesh);
             Resource<Material>& CreateMaterial(const std::string& name);
             Resource<Material>& CreateMaterial(const std::string& name, const Resource<Material>& material);
@@ -48,6 +49,7 @@ namespace gce
             bool HasCpuImage(const std::string& name);
             bool HasCpuMesh(const std::string& name);
             bool HasGpuImage(const std::string& name);
+            bool HasGpuBuffer(const std::string& name);
             bool HasGpuMesh(const std::string& name);
             bool HasMaterial(const std::string& name);
 
@@ -58,6 +60,7 @@ namespace gce
             Resource<CpuImage>& GetCpuImage(const std::string& name);
             Resource<CpuMesh>& GetCpuMesh(const std::string& name);
             Resource<GpuImage>& GetGpuImage(const std::string& name);
+            Resource<GpuBuffer>& GetGpuBuffer(const std::string& name);
             Resource<GpuMesh>& GetGpuMesh(const std::string& name);
             Resource<Material>& GetMaterial(const std::string& name);
             void GetGpuImageNames(std::vector<std::string>& names);
@@ -76,6 +79,8 @@ namespace gce
             void DestroyCpuMeshes();
             bool DestroyGpuImage(const std::string& name);
             void DestroyGpuImages();
+            bool DestroyGpuBuffer(const std::string& name);
+            void DestroyGpuBuffers();
             bool DestroyGpuMesh(const std::string& name);
             void DestroyGpuMeshes();
             bool DestroyMaterial(const std::string& name);
@@ -92,6 +97,7 @@ namespace gce
             std::unordered_map<std::string, Resource<CpuImage>> m_CpuImages;
             std::unordered_map<std::string, Resource<CpuMesh>> m_CpuMeshes;
             std::unordered_map<std::string, Resource<GpuImage>> m_GpuImages;
+            std::unordered_map<std::string, Resource<GpuBuffer>> m_GpuBuffers;
             std::unordered_map<std::string, Resource<GpuMesh>> m_GpuMeshes;
             std::unordered_map<std::string, Resource<Material>> m_Materials;
     };

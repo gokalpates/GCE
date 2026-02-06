@@ -20,6 +20,7 @@ namespace gce
         DestroyCpuImages();
         DestroyCpuMeshes();
         DestroyGpuImages();
+        DestroyGpuBuffers();
         DestroyGpuMeshes();
         DestroyMaterials();
     }
@@ -167,6 +168,18 @@ namespace gce
         return m_GpuImages[name];
     }
 
+    Resource<GpuBuffer>& ResourceManagerService::CreateGpuBuffer(const std::string& name, const Resource<GpuBuffer>& gpuBuffer)
+    {
+        if (HasGpuBuffer(name))
+        {
+            m_LoggerService.Warning("Gpu buffer with name '{}' already exist.", name);
+            return m_GpuBuffers[name];
+        }
+
+        m_GpuBuffers[name] = gpuBuffer;
+        return m_GpuBuffers[name];
+    }
+
     Resource<GpuMesh>& ResourceManagerService::CreateGpuMesh(const std::string& name, const Resource<CpuMesh>& cpuMesh)
     {
         if (HasGpuMesh(name))
@@ -245,6 +258,11 @@ namespace gce
         return m_GpuImages.find(name) != m_GpuImages.end();
     }
 
+    bool ResourceManagerService::HasGpuBuffer(const std::string& name)
+    {
+        return m_GpuBuffers.find(name) != m_GpuBuffers.end();
+    }
+
     bool ResourceManagerService::HasGpuMesh(const std::string& name)
     {
         return m_GpuMeshes.find(name) != m_GpuMeshes.end();
@@ -313,6 +331,16 @@ namespace gce
             GCE_THROW_EXCEPTION;
         }
         return m_GpuImages[name];
+    }
+
+    Resource<GpuBuffer>& ResourceManagerService::GetGpuBuffer(const std::string& name)
+    {
+        if (!HasGpuBuffer(name))
+        {
+            m_LoggerService.Error("Gpu buffer '{}' not found.", name);
+            GCE_THROW_EXCEPTION;
+        }
+        return m_GpuBuffers[name];
     }
 
     Resource<GpuMesh>& ResourceManagerService::GetGpuMesh(const std::string& name)
@@ -468,6 +496,31 @@ namespace gce
         }
 
         m_GpuImages.clear();
+    }
+
+    bool ResourceManagerService::DestroyGpuBuffer(const std::string& name)
+    {
+        if (HasGpuBuffer(name))
+        {
+            Resource<GpuBuffer>& gpuBuffer = GetGpuBuffer(name);
+            m_GraphicsService.QueueBufferDeletion(*gpuBuffer);
+
+            m_GpuBuffers.erase(name);
+            return true;
+        }
+
+        m_LoggerService.Warning("Gpu buffer '{}' not found for deletion.", name);
+        return false;
+    }
+
+    void ResourceManagerService::DestroyGpuBuffers()
+    {
+        for (auto& gpuBuffer : m_GpuBuffers)
+        {
+            m_GraphicsService.QueueBufferDeletion(*gpuBuffer.second);
+        }
+
+        m_GpuBuffers.clear();
     }
 
     bool ResourceManagerService::DestroyGpuMesh(const std::string& name)
