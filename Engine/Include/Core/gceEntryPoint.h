@@ -23,8 +23,10 @@ int main(int argc, char** argv)
     gce::Services services(configuration);
     services.Initialize();
 
-    std::unique_ptr<gce::Application> application = CreateClientApplication(services);
-    application->Run();
+    {
+        std::unique_ptr<gce::Application> application = CreateClientApplication(services);
+        application->Run();
+    }
 
     services.Shutdown();
 
