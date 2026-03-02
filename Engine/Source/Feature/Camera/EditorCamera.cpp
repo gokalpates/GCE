@@ -174,8 +174,12 @@ namespace gce
         }
         else
         {
-            m_Projection = glm::perspective(
-                glm::radians(m_Fov), static_cast<double>(windowSize.x) / static_cast<double>(windowSize.y), m_Near, m_Far);
+            m_Projection = glm::infinitePerspectiveRH_ZO(
+                glm::radians(m_Fov), static_cast<double>(windowSize.x) / static_cast<double>(windowSize.y), m_Near);
+
+            // Fix reverse-Z mapping
+            m_Projection[2][2] = 0.0;
+            m_Projection[3][2] = m_Near;
         }
     }
 }  // namespace gce

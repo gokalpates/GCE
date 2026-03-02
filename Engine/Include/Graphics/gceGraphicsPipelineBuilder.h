@@ -27,6 +27,7 @@ namespace gce
             GraphicsPipelineBuilder& SetDepthStencilState(bool depthTestEnabled,
                                                           bool depthWriteEnabled,
                                                           bool stencilTestEnabled);
+            GraphicsPipelineBuilder& SetDepthCompareOperation(const VkCompareOp& depthCompareOperation);
             GraphicsPipelineBuilder& SetColorBlendAttachment(const VkPipelineColorBlendAttachmentState& attachment);
             GraphicsPipelineBuilder& SetColorBlendAttachments(
                 const std::vector<VkPipelineColorBlendAttachmentState>& attachments);

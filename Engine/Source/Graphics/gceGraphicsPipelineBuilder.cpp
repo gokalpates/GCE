@@ -110,6 +110,13 @@ namespace gce
         return *this;
     }
 
+    GraphicsPipelineBuilder& GraphicsPipelineBuilder::SetDepthCompareOperation(const VkCompareOp& depthCompareOperation)
+    {
+        m_DepthStencilState.depthCompareOp = depthCompareOperation;
+
+        return *this;
+    }
+
     GraphicsPipelineBuilder& GraphicsPipelineBuilder::SetColorBlendAttachment(
         const VkPipelineColorBlendAttachmentState& attachment)
     {
@@ -230,7 +237,7 @@ namespace gce
         m_DepthStencilState.flags = 0u;
         m_DepthStencilState.depthTestEnable = VK_TRUE;
         m_DepthStencilState.depthWriteEnable = VK_TRUE;
-        m_DepthStencilState.depthCompareOp = VK_COMPARE_OP_LESS;
+        m_DepthStencilState.depthCompareOp = VK_COMPARE_OP_GREATER;
         m_DepthStencilState.depthBoundsTestEnable = VK_FALSE;
         m_DepthStencilState.minDepthBounds = 0.f;
         m_DepthStencilState.maxDepthBounds = 1.f;

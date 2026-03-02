@@ -359,7 +359,7 @@ namespace gce
         depthAttachment.resolveImageView = nullptr;
         depthAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
         depthAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
-        depthAttachment.clearValue.depthStencil = {1.f, 0u};
+        depthAttachment.clearValue.depthStencil = {0.f, 0u};
 
         VkRenderingInfo renderingInfo = {};
         renderingInfo.sType = VK_STRUCTURE_TYPE_RENDERING_INFO;
@@ -447,7 +447,7 @@ namespace gce
         depthAttachment.resolveImageView = nullptr;
         depthAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
         depthAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
-        depthAttachment.clearValue.depthStencil = {1.f, 0u};
+        depthAttachment.clearValue.depthStencil = {0.f, 0u};
 
         VkRenderingInfo renderingInfo = {};
         renderingInfo.sType = VK_STRUCTURE_TYPE_RENDERING_INFO;
