@@ -9,7 +9,6 @@ namespace gce
           m_Sensitivity(0.1),
           m_CameraSpeed(1.0),
           m_Near(0.1),
-          m_Far(100.0),
           m_CameraPosition(0.0, 0.0, 0.0),
           m_CameraFront(0.0, 0.0, -1.0),
           m_WorldUp(0.0, 1.0, 0.0),
@@ -69,12 +68,11 @@ namespace gce
 
     void EditorCamera::SetCameraFar(double farPlaneInMeters)
     {
-        m_Far = farPlaneInMeters;
     }
 
     double EditorCamera::GetCameraFar() const
     {
-        return m_Far;
+        return std::numeric_limits<double>::infinity();
     }
 
     const glm::dmat4& EditorCamera::GetViewMatrix() const
@@ -174,8 +172,11 @@ namespace gce
         }
         else
         {
-            m_Projection = glm::perspective(
-                glm::radians(m_Fov), static_cast<double>(windowSize.x) / static_cast<double>(windowSize.y), m_Near, m_Far);
+            m_Projection = glm::infinitePerspective(
+                glm::radians(m_Fov), static_cast<double>(windowSize.x) / static_cast<double>(windowSize.y), m_Near);
+
+            m_Projection[2][2] = 0.0;
+            m_Projection[3][2] = m_Near;
         }
     }
 }  // namespace gce
