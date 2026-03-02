@@ -45,7 +45,6 @@ namespace gce
             double m_Sensitivity;
             double m_CameraSpeed;
             double m_Near;
-            double m_Far;
 
             glm::dvec3 m_CameraPosition;
             glm::dvec3 m_CameraFront;
