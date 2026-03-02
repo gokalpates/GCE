@@ -64,7 +64,6 @@ namespace gce
             auto cameraSensitivity = m_EditorCamera.GetCameraSensitivity();
             auto cameraSpeed = m_EditorCamera.GetCameraSpeed();
             auto cameraNear = m_EditorCamera.GetCameraNear();
-            auto cameraFar = m_EditorCamera.GetCameraFar();
 
             ImGui::InputScalarN("Position", ImGuiDataType_Double, &cameraPosition[0], 3);
             ImGui::InputScalarN("Front", ImGuiDataType_Double, &cameraFront[0], 3);
@@ -72,7 +71,6 @@ namespace gce
             ImGui::InputDouble("Sensitivity", &cameraSensitivity);
             ImGui::InputDouble("Speed (meters per second)", &cameraSpeed, 1.0, 10.0);
             ImGui::InputDouble("Near (meters)", &cameraNear);
-            ImGui::InputDouble("Far (meters)", &cameraFar);
 
             m_EditorCamera.SetCameraPosition(cameraPosition);
             m_EditorCamera.SetCameraDirection(cameraFront);
@@ -80,7 +78,6 @@ namespace gce
             m_EditorCamera.SetCameraSensitivity(cameraSensitivity);
             m_EditorCamera.SetCameraSpeed(cameraSpeed);
             m_EditorCamera.SetCameraNear(cameraNear);
-            m_EditorCamera.SetCameraFar(cameraFar);
         }
         ImGui::End();
     }
