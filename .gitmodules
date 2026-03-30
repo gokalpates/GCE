@@ -1,6 +1,3 @@
-[submodule "Engine/ThirdParty/vma"]
-	path = Engine/ThirdParty/vma
-	url = https://github.com/gokalpates/vma-cmake.git
 [submodule "Engine/ThirdParty/assimp"]
 	path = Engine/ThirdParty/assimp
 	url = https://github.com/assimp/assimp.git
