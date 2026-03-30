@@ -234,8 +234,8 @@ target_link_libraries(Engine PUBLIC vma-static-wrapper)
 add_subdirectory("ThirdParty/glslang")
 target_link_libraries(Engine PUBLIC glslang::glslang glslang::SPIRV)
 
-#add_subdirectory("ThirdParty/stb")
-#target_link_libraries(Engine PUBLIC stb-static-wrapper)
+add_subdirectory("ThirdParty/stb")
+target_link_libraries(Engine PUBLIC stb)
 
 add_subdirectory("ThirdParty/imgui")
 target_link_libraries(Engine PUBLIC imgui)

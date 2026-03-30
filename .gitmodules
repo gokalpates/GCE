@@ -37,3 +37,6 @@
 [submodule "Engine/ThirdParty/im3d"]
 	path = Engine/ThirdParty/im3d
 	url = https://github.com/gokalpates/im3d.git
+[submodule "Engine/ThirdParty/stb"]
+	path = Engine/ThirdParty/stb
+	url = https://github.com/gokalpates/stb.git
