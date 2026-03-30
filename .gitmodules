@@ -13,9 +13,6 @@
 [submodule "Engine/ThirdParty/glslang"]
 	path = Engine/ThirdParty/glslang
 	url = https://github.com/KhronosGroup/glslang.git
-[submodule "Engine/ThirdParty/im3d"]
-	path = Engine/ThirdParty/im3d
-	url = https://github.com/gokalpates/im3d-cmake.git
 [submodule "Engine/ThirdParty/spdlog"]
 	path = Engine/ThirdParty/spdlog
 	url = https://github.com/gabime/spdlog.git
