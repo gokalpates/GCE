@@ -243,8 +243,8 @@ target_link_libraries(Engine PUBLIC imgui)
 add_subdirectory("ThirdParty/entt")
 target_link_libraries(Engine PUBLIC EnTT::EnTT)
 
-#add_subdirectory("ThirdParty/im3d")
-#target_link_libraries(Engine PUBLIC im3d-static-wrapper)
+add_subdirectory("ThirdParty/im3d")
+target_link_libraries(Engine PUBLIC im3d)
 
 add_subdirectory("ThirdParty/assimp")
 target_link_libraries(Engine PUBLIC assimp::assimp)
