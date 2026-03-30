@@ -42,24 +42,24 @@ namespace gce
         imguiInitInfo.Queue = m_GraphicsService.GetGraphicsQueue();
         imguiInitInfo.PipelineCache = nullptr;
         imguiInitInfo.DescriptorPool = m_ImguiDescriptorPool;
-        imguiInitInfo.RenderPass = nullptr;
-        imguiInitInfo.Subpass = 0u;
+        imguiInitInfo.PipelineInfoMain.RenderPass = nullptr;
+        imguiInitInfo.PipelineInfoMain.Subpass = 0u;
+        imguiInitInfo.PipelineInfoMain.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
         imguiInitInfo.MinImageCount = 2u;
         imguiInitInfo.ImageCount = m_GraphicsService.GetSwapchainImageCount();
-        imguiInitInfo.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
         imguiInitInfo.Allocator = nullptr;
         imguiInitInfo.CheckVkResultFn = nullptr;
         imguiInitInfo.UseDynamicRendering = true;
 
         VkFormat renderingFormat = m_GraphicsService.GetSwapchainFormat();
 
-        imguiInitInfo.PipelineRenderingCreateInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO;
-        imguiInitInfo.PipelineRenderingCreateInfo.colorAttachmentCount = 1u;
-        imguiInitInfo.PipelineRenderingCreateInfo.pColorAttachmentFormats = &renderingFormat;
-        imguiInitInfo.PipelineRenderingCreateInfo.depthAttachmentFormat = VK_FORMAT_UNDEFINED;
-        imguiInitInfo.PipelineRenderingCreateInfo.stencilAttachmentFormat = VK_FORMAT_UNDEFINED;
-        imguiInitInfo.PipelineRenderingCreateInfo.viewMask = 0u;
-        imguiInitInfo.PipelineRenderingCreateInfo.pNext = nullptr;
+        imguiInitInfo.PipelineInfoMain.PipelineRenderingCreateInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO;
+        imguiInitInfo.PipelineInfoMain.PipelineRenderingCreateInfo.colorAttachmentCount = 1u;
+        imguiInitInfo.PipelineInfoMain.PipelineRenderingCreateInfo.pColorAttachmentFormats = &renderingFormat;
+        imguiInitInfo.PipelineInfoMain.PipelineRenderingCreateInfo.depthAttachmentFormat = VK_FORMAT_UNDEFINED;
+        imguiInitInfo.PipelineInfoMain.PipelineRenderingCreateInfo.stencilAttachmentFormat = VK_FORMAT_UNDEFINED;
+        imguiInitInfo.PipelineInfoMain.PipelineRenderingCreateInfo.viewMask = 0u;
+        imguiInitInfo.PipelineInfoMain.PipelineRenderingCreateInfo.pNext = nullptr;
 
         ImGui_ImplVulkan_Init(&imguiInitInfo);
 
