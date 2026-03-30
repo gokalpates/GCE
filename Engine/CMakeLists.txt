@@ -228,8 +228,8 @@ target_link_libraries(Engine PUBLIC glm::glm)
 add_subdirectory("ThirdParty/volk")
 target_link_libraries(Engine PUBLIC volk::volk)
 
-#add_subdirectory("ThirdParty/vma")
-#target_link_libraries(Engine PUBLIC vma-static-wrapper)
+add_subdirectory("ThirdParty/vma-wrapper")
+target_link_libraries(Engine PUBLIC vma-wrapper)
 
 add_subdirectory("ThirdParty/glslang")
 target_link_libraries(Engine PUBLIC glslang::glslang glslang::SPIRV)

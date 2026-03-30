@@ -2,7 +2,7 @@
 
 #include <volk.h>
 #include <glm/glm.hpp>
-#include <vma.h>
+#include <vk_mem_alloc.h>
 
 #include "Core/gceLoggerService.h"
 #include "Core/gceEventService.h"

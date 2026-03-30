@@ -37,3 +37,6 @@
 [submodule "Engine/ThirdParty/stb"]
 	path = Engine/ThirdParty/stb
 	url = https://github.com/gokalpates/stb.git
+[submodule "Engine/ThirdParty/vma-wrapper"]
+	path = Engine/ThirdParty/vma-wrapper
+	url = https://github.com/gokalpates/vma-wrapper.git
