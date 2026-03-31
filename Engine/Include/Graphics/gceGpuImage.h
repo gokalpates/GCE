@@ -2,7 +2,7 @@
 
 #include <volk.h>
 #include <glm/vec2.hpp>
-#include <vma.h>
+#include <vk_mem_alloc.h>
 
 #include "Graphics/gceBindlessHandle.h"
 

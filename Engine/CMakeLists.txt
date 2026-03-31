@@ -228,23 +228,23 @@ target_link_libraries(Engine PUBLIC glm::glm)
 add_subdirectory("ThirdParty/volk")
 target_link_libraries(Engine PUBLIC volk::volk)
 
-add_subdirectory("ThirdParty/vma")
-target_link_libraries(Engine PUBLIC vma-static-wrapper)
+add_subdirectory("ThirdParty/vma-wrapper")
+target_link_libraries(Engine PUBLIC vma-wrapper)
 
 add_subdirectory("ThirdParty/glslang")
 target_link_libraries(Engine PUBLIC glslang::glslang glslang::SPIRV)
 
 add_subdirectory("ThirdParty/stb")
-target_link_libraries(Engine PUBLIC stb-static-wrapper)
+target_link_libraries(Engine PUBLIC stb)
 
 add_subdirectory("ThirdParty/imgui")
-target_link_libraries(Engine PUBLIC imgui-static-wrapper)
+target_link_libraries(Engine PUBLIC imgui)
 
 add_subdirectory("ThirdParty/entt")
 target_link_libraries(Engine PUBLIC EnTT::EnTT)
 
 add_subdirectory("ThirdParty/im3d")
-target_link_libraries(Engine PUBLIC im3d-static-wrapper)
+target_link_libraries(Engine PUBLIC im3d)
 
 add_subdirectory("ThirdParty/assimp")
 target_link_libraries(Engine PUBLIC assimp::assimp)
