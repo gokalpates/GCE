@@ -38,4 +38,5 @@ namespace gce
     };
 }  // namespace gce
 
-std::unique_ptr<gce::Application> CreateClientApplication(gce::Services& services);
+extern void ConfigureCoreServices(gce::ServiceConfiguration& configuration);
+extern std::unique_ptr<gce::Application> CreateClientApplication(gce::Services& services);

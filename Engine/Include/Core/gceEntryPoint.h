@@ -7,12 +7,11 @@
 
 int main(int argc, char** argv)
 {
-    auto defaultProjectDirectory = std::filesystem::weakly_canonical(std::filesystem::current_path() / "../../../../Sandbox");
-
     gce::ServiceConfiguration configuration;
     configuration.m_ArgumentCount = argc;
     configuration.m_ArgumentValues = argv;
-    configuration.m_ProjectDirectory = defaultProjectDirectory;
+
+    ConfigureCoreServices(configuration);
 
     gce::CommandLineArgumentParser cliArgumentParser;
     if (auto error = cliArgumentParser.Parse(configuration))

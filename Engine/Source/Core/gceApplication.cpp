@@ -9,7 +9,6 @@
 #include "System/Editor/gceEditorMainMenuBar.h"
 #include "System/Editor/gceEditorDockSpace.h"
 #include "System/Editor/gceEditorMousePicking.h"
-#include "System/Editor/gceEditorStateInspectorPanel.h"
 #include "System/Common/gceTransformSystem.h"
 #include "System/Common/gceDefaultResourceLoaderSystem.h"
 #include "System/Common/gceSimulationControllerSystem.h"

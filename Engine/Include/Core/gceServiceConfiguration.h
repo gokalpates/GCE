@@ -9,6 +9,7 @@ namespace gce
     {
             ServiceConfiguration();
 
+            bool m_CoreServiceCommandLineParsing;
             int m_ArgumentCount;
             const char* const* m_ArgumentValues;
 

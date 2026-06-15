@@ -10,6 +10,11 @@ namespace gce
 
     std::optional<int> CommandLineArgumentParser::Parse(ServiceConfiguration& configuration) const
     {
+        if (!configuration.m_CoreServiceCommandLineParsing)
+        {
+            return std::nullopt;
+        }
+
         CLI::App application;
 
         application.add_option("--title", configuration.m_WindowTitle, "Sets window title");
