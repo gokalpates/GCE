@@ -1,6 +1,18 @@
 #include <Core/gceEntryPoint.h>
 
-#include <Rendering/gceDefaultRenderer.h>
+#include <System/Editor/gceEditorHierarchyPanel.h>
+#include <System/Editor/gceEditorComponentInspectorPanel.h>
+#include <System/Editor/gceEditorCameraSystem.h>
+#include <System/Editor/gceEditorStatisticsPanel.h>
+#include <System/Editor/gceEditorGizmo.h>
+#include <System/Editor/gceEditorMainMenuBar.h>
+#include <System/Editor/gceEditorDockSpace.h>
+#include <System/Editor/gceEditorMousePicking.h>
+#include <System/Common/gceTransformSystem.h>
+#include <System/Common/gceDefaultResourceLoaderSystem.h>
+#include <System/Common/gceSimulationControllerSystem.h>
+#include <System/Common/gceViewRelativeTransformSystem.h>
+#include <System/Common/gceSimulationExitSystem.h>
 
 #include "System/MainSystem.h"
 
@@ -9,23 +21,50 @@ namespace sandbox
     class Sandbox : public gce::Application
     {
         public:
-            Sandbox(gce::Services& services) : gce::Application(services)
+            Sandbox(gce::Services& services) : gce::Application(services), m_Services(services)
             {
-                SetRenderer(std::make_unique<gce::DefaultRenderer>(services));
             }
 
             ~Sandbox() override
             {
             }
 
-        protected:
-            void RegisterClientSystems(gce::Services& services) override
+            void ComposeApplication() override
             {
+                constexpr auto runInIdle = gce::SimulationState::Idle;
+                constexpr auto runInRunning = gce::SimulationState::Running;
                 constexpr auto runInBoth = gce::SimulationState::Idle | gce::SimulationState::Running;
-                AddSystem(std::make_unique<MainSystem>(services), runInBoth);
+
+                AddSystem(std::make_unique<gce::DefaultResourceLoaderSystem>(m_Services), runInBoth);
+                AddSystem(std::make_unique<gce::SimulationControllerSystem>(m_Services), runInBoth);
+
+                AddSystem(std::make_unique<gce::EditorDockSpace>(m_Services), runInIdle);
+                AddSystem(std::make_unique<gce::EditorMainMenuBar>(m_Services), runInIdle);
+                AddSystem(std::make_unique<gce::EditorCameraSystem>(m_Services), runInIdle);
+                AddSystem(std::make_unique<gce::EditorHierarchyPanel>(m_Services), runInIdle);
+                AddSystem(std::make_unique<gce::EditorComponentInspectorPanel>(m_Services), runInIdle);
+                AddSystem(std::make_unique<gce::EditorMousePicking>(m_Services), runInIdle);
+                AddSystem(std::make_unique<gce::EditorGizmo>(m_Services), runInIdle);
+                AddSystem(std::make_unique<gce::EditorStatisticsPanel>(m_Services), runInIdle);
+
+                AddSystem(std::make_unique<MainSystem>(m_Services), runInBoth);
+
+                AddSystem(std::make_unique<gce::TransformSystem>(m_Services), runInBoth);
+                AddSystem(std::make_unique<gce::ViewRelativeTransformSystem>(m_Services), runInBoth);
+                AddSystem(std::make_unique<gce::SimulationExitSystem>(m_Services), runInRunning);
             }
+
+        private:
+            gce::Services& m_Services;
     };
 }  // namespace sandbox
+
+void ConfigureCoreServices(gce::ServiceConfiguration& configuration)
+{
+    configuration.m_WindowTitle = "Sandbox";
+    configuration.m_ProjectDirectory =
+        std::filesystem::weakly_canonical(std::filesystem::current_path() / "../../../../Sandbox");
+}
 
 std::unique_ptr<gce::Application> CreateClientApplication(gce::Services& services)
 {
