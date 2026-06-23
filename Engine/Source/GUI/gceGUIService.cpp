@@ -6,12 +6,16 @@
 #include <imgui_impl_sdl3.h>
 #include <imgui_impl_vulkan.h>
 
-#include "GUI/gceGUIUtilities.h"
+#include "Core/gceException.h"
 
 namespace gce
 {
-    GUIService::GUIService(EventService& eventService, WindowService& windowService, GraphicsService& graphicsService)
-        : m_EventService(eventService),
+    GUIService::GUIService(LoggerService& loggerService,
+                           EventService& eventService,
+                           WindowService& windowService,
+                           GraphicsService& graphicsService)
+        : m_LoggerService(loggerService),
+          m_EventService(eventService),
           m_WindowService(windowService),
           m_GraphicsService(graphicsService),
           m_ImguiDescriptorPool(VK_NULL_HANDLE)
@@ -20,6 +24,15 @@ namespace gce
 
     void GUIService::Initialize()
     {
+        VkFormat renderingFormat = VK_FORMAT_R8G8B8A8_UNORM;
+
+        if (!m_GraphicsService.IsFormatSupported(renderingFormat, VK_IMAGE_TILING_OPTIMAL,
+                                                 VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BIT))
+        {
+            m_LoggerService.Error("Selected GPU does not support required color attachment format.");
+            GCE_THROW_EXCEPTION;
+        }
+
         CreateImguiDescriptorPool();
 
         IMGUI_CHECKVERSION();
@@ -50,9 +63,6 @@ namespace gce
         imguiInitInfo.Allocator = nullptr;
         imguiInitInfo.CheckVkResultFn = nullptr;
         imguiInitInfo.UseDynamicRendering = true;
-
-        VkFormat renderingFormat = m_GraphicsService.GetSwapchainFormat();
-
         imguiInitInfo.PipelineInfoMain.PipelineRenderingCreateInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO;
         imguiInitInfo.PipelineInfoMain.PipelineRenderingCreateInfo.colorAttachmentCount = 1u;
         imguiInitInfo.PipelineInfoMain.PipelineRenderingCreateInfo.pColorAttachmentFormats = &renderingFormat;
