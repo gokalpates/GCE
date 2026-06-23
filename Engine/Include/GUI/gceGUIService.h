@@ -1,6 +1,8 @@
 #pragma once
 
+#include "Core/gceLoggerService.h"
 #include "Core/gceEventService.h"
+#include "Core/gceWindowService.h"
 #include "Graphics/gceGraphicsService.h"
 
 namespace gce
@@ -8,7 +10,10 @@ namespace gce
     class GUIService
     {
         public:
-            GUIService(EventService& eventService, WindowService& windowService, GraphicsService& graphicsService);
+            GUIService(LoggerService& loggerService,
+                       EventService& eventService,
+                       WindowService& windowService,
+                       GraphicsService& graphicsService);
 
             void Initialize();
             void Shutdown();
@@ -30,6 +35,7 @@ namespace gce
             void DestroyImguiDescriptorPool();
             void PerformLayoutSwitch();
 
+            LoggerService& m_LoggerService;
             EventService& m_EventService;
             WindowService& m_WindowService;
             GraphicsService& m_GraphicsService;

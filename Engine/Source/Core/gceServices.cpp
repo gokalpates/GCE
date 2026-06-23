@@ -11,7 +11,7 @@ namespace gce
           m_GraphicsService(m_LoggerService, m_EventService, m_WindowService),
           m_ShaderService(m_LoggerService),
           m_ResourceManagerService(m_LoggerService, m_GraphicsService, m_PathService),
-          m_GUIService(m_EventService, m_WindowService, m_GraphicsService),
+          m_GUIService(m_LoggerService, m_EventService, m_WindowService, m_GraphicsService),
           m_SceneService(m_PathService, m_LoggerService),
           m_DebugDrawService(m_GraphicsService,
                              m_ShaderService,

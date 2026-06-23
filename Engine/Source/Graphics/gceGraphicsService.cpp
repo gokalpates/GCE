@@ -811,6 +811,30 @@ namespace gce
         return sampledImage;
     }
 
+    void GraphicsService::BlitGpuImageToGpuImage(const VkCommandBuffer& commandBuffer,
+                                                 const GpuImage& srcGpuImage,
+                                                 const GpuImage& dstGpuImage) const
+    {
+        VkImageBlit region{};
+        region.srcSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+        region.srcSubresource.mipLevel = 0;
+        region.srcSubresource.baseArrayLayer = 0;
+        region.srcSubresource.layerCount = 1;
+        region.srcOffsets[0] = {0, 0, 0};
+        region.srcOffsets[1] = {static_cast<int32_t>(srcGpuImage.m_ImageSize.x),
+                                static_cast<int32_t>(srcGpuImage.m_ImageSize.y), 1};
+        region.dstSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+        region.dstSubresource.mipLevel = 0;
+        region.dstSubresource.baseArrayLayer = 0;
+        region.dstSubresource.layerCount = 1;
+        region.dstOffsets[0] = {0, 0, 0};
+        region.dstOffsets[1] = {static_cast<int32_t>(dstGpuImage.m_ImageSize.x),
+                                static_cast<int32_t>(dstGpuImage.m_ImageSize.y), 1};
+
+        vkCmdBlitImage(commandBuffer, srcGpuImage.m_Image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, dstGpuImage.m_Image,
+                       VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1u, &region, VK_FILTER_LINEAR);
+    }
+
     void GraphicsService::CopyGpuImageToGpuImage(const VkCommandBuffer& commandBuffer,
                                                  const GpuImage& srcGpuImage,
                                                  const GpuImage& dstGpuImage) const
@@ -1569,6 +1593,8 @@ namespace gce
             m_SwapchainGpuImages[i].m_FullImageView =
                 CreateImageView(m_SwapchainGpuImages[i].m_Image, m_SwapchainSurfaceFormat.format, 1u, VK_IMAGE_ASPECT_COLOR_BIT,
                                 imageViewDebugName.c_str());
+
+            m_SwapchainGpuImages[i].m_ImageSize = glm::uvec2(m_SwapchainExtent.width, m_SwapchainExtent.height);
         }
     }
 
@@ -2093,6 +2119,15 @@ namespace gce
     VkSurfaceFormatKHR GraphicsService::ChooseSwapchainSurfaceFormat(
         const std::vector<VkSurfaceFormatKHR>& availableSurfaceFormats) const
     {
+        for (const auto& availableFormat : availableSurfaceFormats)
+        {
+            if (availableFormat.format == VK_FORMAT_B8G8R8A8_UNORM &&
+                availableFormat.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR)
+            {
+                return availableFormat;
+            }
+        }
+
         for (const auto& availableFormat : availableSurfaceFormats)
         {
             if (availableFormat.format == VK_FORMAT_R8G8B8A8_UNORM &&
