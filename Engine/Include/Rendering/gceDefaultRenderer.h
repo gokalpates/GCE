@@ -41,8 +41,8 @@ namespace gce
             void BeginForwardPass();
             void EndForwardPass();
 
-            void BarrierBeforeSwapchainCopyPass();
-            void BarrierAfterSwapchainCopyPass();
+            void BarrierBeforeSwapchainBlitPass();
+            void BarrierAfterSwapchainBlitPass();
 
             GraphicsService& m_GraphicsService;
             LoggerService& m_LoggerService;

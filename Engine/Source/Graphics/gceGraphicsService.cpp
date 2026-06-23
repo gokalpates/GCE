@@ -1593,6 +1593,8 @@ namespace gce
             m_SwapchainGpuImages[i].m_FullImageView =
                 CreateImageView(m_SwapchainGpuImages[i].m_Image, m_SwapchainSurfaceFormat.format, 1u, VK_IMAGE_ASPECT_COLOR_BIT,
                                 imageViewDebugName.c_str());
+
+            m_SwapchainGpuImages[i].m_ImageSize = glm::uvec2(m_SwapchainExtent.width, m_SwapchainExtent.height);
         }
     }
 

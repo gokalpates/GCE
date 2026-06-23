@@ -300,16 +300,16 @@ namespace gce
             m_GraphicsService.EndCommandLabel(commandBuffer);
         }
 
-        // Swapchain copy pass.
+        // Swapchain blit pass.
         {
-            m_GraphicsService.BeginCommandLabel(commandBuffer, "Swapchain Copy Pass", glm::vec4(0.f, 0.f, 0.7f, 1.f));
+            m_GraphicsService.BeginCommandLabel(commandBuffer, "Swapchain Blit Pass", glm::vec4(0.f, 0.f, 0.7f, 1.f));
 
-            BarrierBeforeSwapchainCopyPass();
+            BarrierBeforeSwapchainBlitPass();
 
-            m_GraphicsService.CopyGpuImageToGpuImage(commandBuffer, m_ForwardPassColorAttachments[m_CurrentFrame],
+            m_GraphicsService.BlitGpuImageToGpuImage(commandBuffer, m_ForwardPassColorAttachments[m_CurrentFrame],
                                                      m_GraphicsService.GetSwapchainGpuImage(m_AcquiredImage));
 
-            BarrierAfterSwapchainCopyPass();
+            BarrierAfterSwapchainBlitPass();
 
             m_GraphicsService.EndCommandLabel(commandBuffer);
         }
@@ -485,7 +485,7 @@ namespace gce
         vkCmdEndRendering(m_MainCommandBuffers[m_CurrentFrame]);
     }
 
-    void DefaultRenderer::BarrierBeforeSwapchainCopyPass()
+    void DefaultRenderer::BarrierBeforeSwapchainBlitPass()
     {
         m_GraphicsService.InsertImageMemoryBarrier(
             m_MainCommandBuffers[m_CurrentFrame], m_ForwardPassColorAttachments[m_CurrentFrame].m_Image,
@@ -499,7 +499,7 @@ namespace gce
             VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 0u, VK_ACCESS_TRANSFER_WRITE_BIT);
     }
 
-    void DefaultRenderer::BarrierAfterSwapchainCopyPass()
+    void DefaultRenderer::BarrierAfterSwapchainBlitPass()
     {
         m_GraphicsService.InsertImageMemoryBarrier(
             m_MainCommandBuffers[m_CurrentFrame], m_GraphicsService.GetSwapchainGpuImage(m_AcquiredImage).m_Image,
