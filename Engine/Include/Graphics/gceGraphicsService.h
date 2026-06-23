@@ -148,6 +148,10 @@ namespace gce
                                            const std::string& imageViewDebugName = "ImageView_Unnamed",
                                            const std::string& stagingBufferDebugName = "StagingBuffer_Unnamed") const;
 
+            void BlitGpuImageToGpuImage(const VkCommandBuffer& commandBuffer,
+                                        const GpuImage& srcGpuImage,
+                                        const GpuImage& dstGpuImage) const;
+
             void CopyGpuImageToGpuImage(const VkCommandBuffer& commandBuffer,
                                         const GpuImage& srcGpuImage,
                                         const GpuImage& dstGpuImage) const;
