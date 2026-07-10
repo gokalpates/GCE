@@ -1,5 +1,6 @@
 # Default ignores.
 /.vs/
+/.vscode/
 /Output/
 /Sandbox/ClientAsset/
 CMakeUserPresets.json

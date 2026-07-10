@@ -2,6 +2,7 @@
 
 #include <queue>
 #include <optional>
+#include <cstdint>
 
 namespace gce
 {

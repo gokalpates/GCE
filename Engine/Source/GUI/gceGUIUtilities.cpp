@@ -1,5 +1,7 @@
 #include "GUI/gceGUIUtilities.h"
 
+#include <cstdint>
+
 namespace gce
 {
     namespace gui

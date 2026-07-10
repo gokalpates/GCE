@@ -41,14 +41,14 @@
 
         {
             "name": "linux-base",
-            "description": "Linux base settings using Ninja and GCC",
+            "description": "Linux base settings using Unix Makefiles and Clang",
             "hidden": true,
-            "generator": "Ninja",
+            "generator": "Unix Makefiles",
             "binaryDir": "${sourceDir}/Output/Build/${presetName}",
             "installDir": "${sourceDir}/Output/Install/${presetName}",
             "cacheVariables": {
-                "CMAKE_C_COMPILER": "gcc",
-                "CMAKE_CXX_COMPILER": "g++"
+                "CMAKE_C_COMPILER": "clang",
+                "CMAKE_CXX_COMPILER": "clang++"
             },
             "condition": {
                 "type": "equals",

@@ -1,7 +1,7 @@
 #include "Graphics/gceShaderService.h"
 
 #include <glslang/Public/ShaderLang.h>
-#include <spirv/GlslangToSpv.h>
+#include <SPIRV/GlslangToSpv.h>
 #include <spirv-tools/libspirv.hpp>
 #include <spirv-tools/optimizer.hpp>
 
