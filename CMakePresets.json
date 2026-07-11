@@ -41,14 +41,14 @@
 
         {
             "name": "linux-base",
-            "description": "Linux base settings using Unix Makefiles and Clang",
+            "description": "Linux base settings using Unix Makefiles and GCC",
             "hidden": true,
             "generator": "Unix Makefiles",
             "binaryDir": "${sourceDir}/Output/Build/${presetName}",
             "installDir": "${sourceDir}/Output/Install/${presetName}",
             "cacheVariables": {
-                "CMAKE_C_COMPILER": "clang",
-                "CMAKE_CXX_COMPILER": "clang++"
+                "CMAKE_C_COMPILER": "gcc",
+                "CMAKE_CXX_COMPILER": "g++"
             },
             "condition": {
                 "type": "equals",
