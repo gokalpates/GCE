@@ -12,6 +12,7 @@ namespace gce
         std::vector<spdlog::sink_ptr> sinks{consoleSink, fileSink};
 
         m_Logger = std::make_shared<spdlog::logger>("Logger", sinks.begin(), sinks.end());
+        m_Logger->flush_on(spdlog::level::trace);
     }
 
     void LoggerService::SetLevel(spdlog::level::level_enum level)
