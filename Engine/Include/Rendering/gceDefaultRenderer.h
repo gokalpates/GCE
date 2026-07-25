@@ -56,9 +56,9 @@ namespace gce
             VkQueue m_PresentationQueue;
 
             uint64_t m_MaxWaitTime;
-            uint32_t m_AcquiredImage;
+            uint32_t m_AcquiredImageIndex;
             const uint32_t m_FramesInFlightCount;
-            uint32_t m_CurrentFrame;
+            uint32_t m_CurrentFrameIndex;
 
             std::vector<VkCommandBuffer> m_MainCommandBuffers;
             std::vector<VkFence> m_IsFrameDoneFences;
