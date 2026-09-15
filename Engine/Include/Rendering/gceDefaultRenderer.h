@@ -49,12 +49,14 @@ namespace gce
             GUIService& m_GUIService;
             DebugDrawService& m_DebugDrawService;
             StateService& m_StateService;
+            EventService& m_EventService;
 
             VkDevice m_Device;
             VkSwapchainKHR m_Swapchain;
             VkQueue m_GraphicsQueue;
             VkQueue m_PresentationQueue;
 
+            bool m_FramebufferResized;
             uint64_t m_MaxWaitTime;
             uint32_t m_AcquiredImageIndex;
             const uint32_t m_FramesInFlightCount;
