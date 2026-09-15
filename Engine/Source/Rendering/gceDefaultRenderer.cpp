@@ -10,10 +10,12 @@ namespace gce
           m_GUIService(services.GetGUIService()),
           m_DebugDrawService(services.GetDebugDrawService()),
           m_StateService(services.GetStateService()),
+          m_EventService(services.GetEventService()),
           m_Device(m_GraphicsService.GetLogicalDevice()),
           m_Swapchain(m_GraphicsService.GetSwapchain()),
           m_GraphicsQueue(m_GraphicsService.GetGraphicsQueue()),
           m_PresentationQueue(m_GraphicsService.GetPresentationQueue()),
+          m_FramebufferResized(false),
           m_MaxWaitTime(std::numeric_limits<uint64_t>::max()),
           m_AcquiredImageIndex(std::numeric_limits<uint32_t>::max()),
           m_FramesInFlightCount(3u),
@@ -27,6 +29,18 @@ namespace gce
           m_UnlitColoredPipeline(services)
 
     {
+        m_EventService.AddEventListener(
+            [this](const SDL_Event* event)
+            {
+                switch (event->type)
+                {
+                    case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
+                        m_FramebufferResized = true;
+                        break;
+                    default:
+                        break;
+                }
+            });
     }
 
     void DefaultRenderer::Initialize()
@@ -46,6 +60,12 @@ namespace gce
     void DefaultRenderer::Render()
     {
         vkWaitForFences(m_Device, 1u, &m_IsFrameDoneFences[m_CurrentFrameIndex], VK_TRUE, m_MaxWaitTime);
+
+        if (m_FramebufferResized)
+        {
+            RecreateSwapchain();
+            return;
+        }
 
         VkResult result =
             vkAcquireNextImageKHR(m_Device, m_Swapchain, m_MaxWaitTime, m_IsImageAcquiredSemaphores[m_CurrentFrameIndex],
@@ -91,7 +111,7 @@ namespace gce
         result = vkQueuePresentKHR(m_PresentationQueue, &presentInfo);
         m_GraphicsService.EndQueueLabel(m_PresentationQueue);
 
-        if (result == VK_ERROR_OUT_OF_DATE_KHR || result == VK_SUBOPTIMAL_KHR)
+        if (m_FramebufferResized || result == VK_ERROR_OUT_OF_DATE_KHR || result == VK_SUBOPTIMAL_KHR)
         {
             RecreateSwapchain();
         }
@@ -236,6 +256,7 @@ namespace gce
         auto onCreateResources = [this]() { CreateForwardPassAttachments(); };
 
         m_Swapchain = m_GraphicsService.RecreateSwapchain(onDestroyResources, onCreateResources);
+        m_FramebufferResized = false;
     }
 
     void DefaultRenderer::RecordCommandBuffer()
