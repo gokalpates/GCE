@@ -1,22 +1,41 @@
 #include "Core/gceLoggerService.h"
 
-#include <spdlog/sinks/stdout_color_sinks.h>
-#include <spdlog/sinks/basic_file_sink.h>
+#include <iostream>
+
+#include "Core/gceException.h"
 
 namespace gce
 {
+    namespace
+    {
+        void SDLCALL CustomLogOutput(void* userdata, int category, SDL_LogPriority priority, const char* message)
+        {
+            std::cout << message << "\n";
+
+            auto* fileStream = static_cast<std::ofstream*>(userdata);
+            if (fileStream && fileStream->is_open())
+            {
+                *fileStream << message << std::endl;
+                fileStream->flush();
+            }
+        }
+    }  // namespace
+
     void LoggerService::Initialize()
     {
-        auto consoleSink = std::make_shared<spdlog::sinks::stdout_color_sink_mt>();
-        auto fileSink = std::make_shared<spdlog::sinks::basic_file_sink_mt>("Log.txt", true);
-        std::vector<spdlog::sink_ptr> sinks{consoleSink, fileSink};
+        m_FileStream.open("Log.txt", std::ios::out | std::ios::trunc);
 
-        m_Logger = std::make_shared<spdlog::logger>("Logger", sinks.begin(), sinks.end());
-        m_Logger->flush_on(spdlog::level::trace);
+        if (!m_FileStream.is_open())
+        {
+            GCE_THROW_EXCEPTION;
+        }
+
+        SDL_SetLogOutputFunction(CustomLogOutput, &m_FileStream);
+        SDL_SetLogPriority(SDL_LOG_CATEGORY_APPLICATION, SDL_LOG_PRIORITY_INVALID);
     }
 
-    void LoggerService::SetLevel(spdlog::level::level_enum level)
+    void LoggerService::SetLevel(SDL_LogPriority level)
     {
-        m_Logger->set_level(level);
+        SDL_SetLogPriority(SDL_LOG_CATEGORY_APPLICATION, level);
     }
 }  // namespace gce

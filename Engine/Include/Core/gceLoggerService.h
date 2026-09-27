@@ -1,10 +1,10 @@
 #pragma once
 
+#include <fstream>
 #include <string>
 #include <format>
-#include <memory>
 
-#include <spdlog/spdlog.h>
+#include <SDL3/SDL_log.h>
 
 namespace gce
 {
@@ -13,27 +13,34 @@ namespace gce
         public:
             void Initialize();
 
-            void SetLevel(spdlog::level::level_enum level);
+            void SetLevel(SDL_LogPriority level);
 
             template <typename... Args>
-            void Error(spdlog::format_string_t<Args...> format, Args&&... args) const
+            void Info(std::format_string<Args...> format, Args&&... args) const
             {
-                m_Logger->error(format, std::forward<Args>(args)...);
+                Log(SDL_LOG_PRIORITY_INFO, format, std::forward<Args>(args)...);
             }
 
             template <typename... Args>
-            void Warning(spdlog::format_string_t<Args...> format, Args&&... args) const
+            void Warning(std::format_string<Args...> format, Args&&... args) const
             {
-                m_Logger->warn(format, std::forward<Args>(args)...);
+                Log(SDL_LOG_PRIORITY_WARN, format, std::forward<Args>(args)...);
             }
 
             template <typename... Args>
-            void Info(spdlog::format_string_t<Args...> format, Args&&... args) const
+            void Error(std::format_string<Args...> format, Args&&... args) const
             {
-                m_Logger->info(format, std::forward<Args>(args)...);
+                Log(SDL_LOG_PRIORITY_ERROR, format, std::forward<Args>(args)...);
             }
 
         private:
-            std::shared_ptr<spdlog::logger> m_Logger;
+            template <typename... Args>
+            void Log(SDL_LogPriority priority, std::format_string<Args...> format, Args&&... args) const
+            {
+                std::string message = std::format(format, std::forward<Args>(args)...);
+                SDL_LogMessage(SDL_LOG_CATEGORY_APPLICATION, priority, "%s", message.c_str());
+            }
+
+            std::ofstream m_FileStream;
     };
 }  // namespace gce
