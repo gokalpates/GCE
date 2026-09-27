@@ -1,5 +1,7 @@
 #include "System/Editor/gceEditorMainMenuBar.h"
 
+#include <format>
+
 #include <imgui.h>
 
 #include "GUI/gceGUIUtilities.h"
@@ -17,7 +19,7 @@ namespace gce
           m_SystemService(services.GetSystemService()),
           m_SimulationStateService(services.GetSimulationStateService()),
           m_CreatedSceneIndex(0u),
-          m_BuildTypeInformationText(fmt::format("{}", BuildType::IsDebug ? "Debug" : "Release"))
+          m_BuildTypeInformationText(std::format("{}", BuildType::IsDebug ? "Debug" : "Release"))
     {
     }
 

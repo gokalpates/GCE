@@ -1,5 +1,7 @@
 #pragma once
 
+#include <vector>
+
 #include "Core/gceLoggerService.h"
 #include "Graphics/gceShaderCompileOptions.h"
 
