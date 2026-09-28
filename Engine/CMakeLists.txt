@@ -195,22 +195,15 @@ endif()
 target_include_directories (Engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Include)
 
 # Build type detection
-target_compile_definitions(Engine PUBLIC 
-
-GCE_BUILD_TYPE_DEBUG=0
-GCE_BUILD_TYPE_RELEASE=0
-GCE_BUILD_TYPE_UNKNOWN=0
-
-)
-
-if (CMAKE_BUILD_TYPE STREQUAL "Debug")
-	target_compile_definitions (Engine PUBLIC GCE_BUILD_TYPE_DEBUG=1)
-elseif (CMAKE_BUILD_TYPE STREQUAL "Release")
-	target_compile_definitions (Engine PUBLIC GCE_BUILD_TYPE_RELEASE=1)
-else ()
-	target_compile_definitions (Engine PUBLIC GCE_BUILD_TYPE_UNKNOWN=1)
+if (NOT CMAKE_BUILD_TYPE STREQUAL "Debug" AND NOT CMAKE_BUILD_TYPE STREQUAL "Release")
 	message (FATAL_ERROR "GCE: Build type unknown.")
 endif ()
+
+target_compile_definitions(Engine PUBLIC
+	GCE_BUILD_TYPE_DEBUG=$<IF:$<CONFIG:Debug>,1,0>
+	GCE_BUILD_TYPE_RELEASE=$<IF:$<CONFIG:Release>,1,0>
+	GCE_BUILD_TYPE_UNKNOWN=0
+)
 
 # Third party options
 target_compile_definitions(Engine PUBLIC GLM_FORCE_RADIANS GLM_DEPTH_ZERO_TO_ONE)
