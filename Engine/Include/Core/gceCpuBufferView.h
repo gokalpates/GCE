@@ -26,7 +26,7 @@ namespace gce
             {
             }
 
-            const void* const GetData() const
+            const void* GetData() const
             {
                 return m_Data;
             }

@@ -83,7 +83,7 @@ namespace gce
             flags |= ImGuiTreeNodeFlags_Selected;
         }
 
-        ImGui::PushID((void*)(uintptr_t)entity);
+        ImGui::PushID(static_cast<int>(entt::to_integral(entity)));
 
         const auto& identifierComponent = registry.get<IdentifierComponent>(entity);
         bool nodeOpen = ImGui::TreeNodeEx(identifierComponent.m_Name.c_str(), flags);

@@ -185,11 +185,45 @@ add_library (Engine
 target_compile_features(Engine PUBLIC cxx_std_20)
 
 # Warning levels
-if(MSVC)
-  target_compile_options(Engine PUBLIC /W3 /WX)
-else()
-  # target_compile_options(Engine PUBLIC -Wall -Wextra -Wpedantic)
-endif()
+# Strict warnings, treated as errors, for first-party targets only. Applied PRIVATE so they never leak into
+# third-party targets or into consumers of Engine; clients call this on their own targets to opt in.
+# Pass --compile-no-warning-as-error to cmake to temporarily downgrade errors back to warnings.
+function(gce_enable_strict_warnings target)
+	if (MSVC)
+		target_compile_options(${target} PRIVATE /W4 /permissive-)
+	else ()
+		target_compile_options(${target} PRIVATE
+			-Wall
+			-Wextra
+			-Wpedantic
+			-Wshadow
+			-Wconversion
+			-Wsign-conversion
+			-Wdouble-promotion
+			-Wold-style-cast
+			-Wcast-align
+			-Wcast-qual
+			-Wnon-virtual-dtor
+			-Woverloaded-virtual
+			-Wnull-dereference
+			-Wformat=2
+			-Wimplicit-fallthrough
+			-Wmisleading-indentation
+			-Wundef
+		)
+		if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+			target_compile_options(${target} PRIVATE
+				-Wduplicated-cond
+				-Wduplicated-branches
+				-Wlogical-op
+				-Wuseless-cast
+			)
+		endif ()
+	endif ()
+	set_target_properties(${target} PROPERTIES COMPILE_WARNING_AS_ERROR ON)
+endfunction()
+
+gce_enable_strict_warnings(Engine)
 
 # Include directories
 target_include_directories (Engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Include)
@@ -209,38 +243,38 @@ target_compile_definitions(Engine PUBLIC
 target_compile_definitions(Engine PUBLIC GLM_FORCE_RADIANS GLM_DEPTH_ZERO_TO_ONE)
 
 # Third party
-add_subdirectory("ThirdParty/sdl")
+add_subdirectory("ThirdParty/sdl" SYSTEM)
 target_link_libraries(Engine PUBLIC SDL3::SDL3)
 
-add_subdirectory("ThirdParty/glm")
+add_subdirectory("ThirdParty/glm" SYSTEM)
 target_link_libraries(Engine PUBLIC glm::glm)
 
-add_subdirectory("ThirdParty/volk")
+add_subdirectory("ThirdParty/volk" SYSTEM)
 target_link_libraries(Engine PUBLIC volk::volk)
 
-add_subdirectory("ThirdParty/vma-wrapper")
+add_subdirectory("ThirdParty/vma-wrapper" SYSTEM)
 target_link_libraries(Engine PUBLIC vma-wrapper)
 
-add_subdirectory("ThirdParty/glslang")
+add_subdirectory("ThirdParty/glslang" SYSTEM)
 target_link_libraries(Engine PUBLIC glslang::glslang glslang::SPIRV)
 
-add_subdirectory("ThirdParty/stb")
+add_subdirectory("ThirdParty/stb" SYSTEM)
 target_link_libraries(Engine PUBLIC stb)
 
-add_subdirectory("ThirdParty/imgui")
+add_subdirectory("ThirdParty/imgui" SYSTEM)
 target_link_libraries(Engine PUBLIC imgui)
 
-add_subdirectory("ThirdParty/entt")
+add_subdirectory("ThirdParty/entt" SYSTEM)
 target_link_libraries(Engine PUBLIC EnTT::EnTT)
 
-add_subdirectory("ThirdParty/im3d")
+add_subdirectory("ThirdParty/im3d" SYSTEM)
 target_link_libraries(Engine PUBLIC im3d)
 
-add_subdirectory("ThirdParty/assimp")
+add_subdirectory("ThirdParty/assimp" SYSTEM)
 target_link_libraries(Engine PUBLIC assimp::assimp)
 
-add_subdirectory("ThirdParty/nlohmann")
+add_subdirectory("ThirdParty/nlohmann" SYSTEM)
 target_link_libraries(Engine PUBLIC nlohmann_json)
 
-add_subdirectory("ThirdParty/cli11")
+add_subdirectory("ThirdParty/cli11" SYSTEM)
 target_link_libraries(Engine PUBLIC CLI11::CLI11)

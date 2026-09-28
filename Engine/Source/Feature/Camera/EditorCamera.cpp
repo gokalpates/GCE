@@ -66,7 +66,7 @@ namespace gce
         return m_Near;
     }
 
-    void EditorCamera::SetCameraFar(double farPlaneInMeters)
+    void EditorCamera::SetCameraFar(double /*farPlaneInMeters*/)
     {
     }
 
@@ -134,7 +134,7 @@ namespace gce
 
     void EditorCamera::HandleMouseInputs(InputService& inputService)
     {
-        glm::vec2 mouseDelta = inputService.GetMouseDelta();
+        glm::dvec2 mouseDelta = inputService.GetMouseDelta();
 
         constexpr double deadZone = 0.001;
         if (glm::abs(mouseDelta.x) < deadZone && glm::abs(mouseDelta.y) < deadZone)

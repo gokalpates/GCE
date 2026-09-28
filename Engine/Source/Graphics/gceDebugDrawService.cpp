@@ -710,6 +710,9 @@ namespace gce
                     copyDatas.push_back(copyData);
                     m_TriangleDrawDatas.push_back(drawData);
                     break;
+
+                case Im3d::DrawPrimitive_Count:
+                    break;
             }
 
             totalVertexCount += vertexCount;

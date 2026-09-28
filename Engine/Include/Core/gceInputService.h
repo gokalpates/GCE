@@ -12,7 +12,7 @@ namespace gce
             InputService(WindowService& windowService);
 
             void Initialize();
-            
+
             bool IsKeyPressed(int scanCode) const;
             bool IsKeyReleased(int scanCode) const;
             glm::vec2 GetMousePosition() const;

@@ -43,8 +43,8 @@ namespace gce
 
             transformComponent.m_LocalTransform = translation * rotation * scale;
 
-            activeScene.DFSTraverse(entity,
-                                    [&](entt::entity entity) { registry.emplace_or_replace<GlobalTransformDirtyTag>(entity); });
+            activeScene.DFSTraverse(entity, [&](entt::entity entityToBeTagged)
+                                    { registry.emplace_or_replace<GlobalTransformDirtyTag>(entityToBeTagged); });
         }
 
         registry.clear<LocalTransformDirtyTag>();

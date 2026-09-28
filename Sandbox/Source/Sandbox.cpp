@@ -38,7 +38,7 @@ namespace sandbox
                 AddSystem(std::make_unique<gce::DefaultResourceLoaderSystem>(m_Services), runInBoth);
                 AddSystem(std::make_unique<gce::SimulationControllerSystem>(m_Services), runInBoth);
 
-                AddSystem(std::make_unique<gce::EditorDockSpace>(m_Services), runInIdle);
+                AddSystem(std::make_unique<gce::EditorDockSpace>(), runInIdle);
                 AddSystem(std::make_unique<gce::EditorMainMenuBar>(m_Services), runInIdle);
                 AddSystem(std::make_unique<gce::EditorCameraSystem>(m_Services), runInIdle);
                 AddSystem(std::make_unique<gce::EditorHierarchyPanel>(m_Services), runInIdle);

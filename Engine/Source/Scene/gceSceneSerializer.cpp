@@ -84,7 +84,7 @@ namespace gce
     void SceneSerializer::RegisterEngineComponentSerializers()
     {
         m_ComponentSerializers["IdentifierComponent"] = {
-            [](const entt::registry& registry, entt::entity entity) -> bool { return true; },
+            [](const entt::registry& /*registry*/, entt::entity /*entity*/) -> bool { return true; },
 
             [](const entt::registry& registry, entt::entity entity, nlohmann::json& json)
             {
@@ -93,7 +93,7 @@ namespace gce
                 json["Name"] = identifierComponent.m_Name;
             },
 
-            [](const nlohmann::json& json) -> bool { return true; },
+            [](const nlohmann::json& /*json*/) -> bool { return true; },
 
             [](entt::registry& registry, entt::entity entity, const nlohmann::json& json)
             {
@@ -103,7 +103,7 @@ namespace gce
             }};
 
         m_ComponentSerializers["HierarchyComponent"] = {
-            [](const entt::registry& registry, entt::entity entity) -> bool { return true; },
+            [](const entt::registry& /*registry*/, entt::entity /*entity*/) -> bool { return true; },
 
             [](const entt::registry& registry, entt::entity entity, nlohmann::json& json)
             {
@@ -113,7 +113,7 @@ namespace gce
                 json["DepthLevel"] = hierarchyComponent.m_DepthLevel;
             },
 
-            [](const nlohmann::json& json) -> bool { return true; },
+            [](const nlohmann::json& /*json*/) -> bool { return true; },
 
             [](entt::registry& registry, entt::entity entity, const nlohmann::json& json)
             {
@@ -124,7 +124,7 @@ namespace gce
             }};
 
         m_ComponentSerializers["TransformComponent"] = {
-            [](const entt::registry& registry, entt::entity entity) -> bool { return true; },
+            [](const entt::registry& /*registry*/, entt::entity /*entity*/) -> bool { return true; },
 
             [](const entt::registry& registry, entt::entity entity, nlohmann::json& json)
             {
@@ -140,7 +140,7 @@ namespace gce
                                       transformComponent.m_LocalScale.z};
             },
 
-            [](const nlohmann::json& json) -> bool { return true; },
+            [](const nlohmann::json& /*json*/) -> bool { return true; },
 
             [](entt::registry& registry, entt::entity entity, const nlohmann::json& json)
             {

@@ -238,7 +238,8 @@ namespace gce
         auto mousePosition = m_InputService.GetMousePosition();
         auto* activeCamera = m_CameraService.GetActiveCamera();
 
-        glm::dvec2 center(mousePosition.x, swapchainExtent.height - mousePosition.y);
+        glm::dvec2 center(mousePosition.x,
+                          static_cast<double>(swapchainExtent.height) - static_cast<double>(mousePosition.y));
         glm::dvec2 delta(1.0, 1.0);
         glm::dvec4 viewport(0.0, 0.0, swapchainExtent.width, swapchainExtent.height);
 

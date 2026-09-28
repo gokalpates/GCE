@@ -4,10 +4,6 @@
 
 namespace gce
 {
-    EditorDockSpace::EditorDockSpace(Services& services)
-    {
-    }
-
     void EditorDockSpace::Initialize()
     {
     }

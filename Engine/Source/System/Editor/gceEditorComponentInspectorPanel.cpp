@@ -77,39 +77,6 @@ namespace gce
             return isMeshChanged;
         }
 
-        bool RenderImageSelectionContextMenu(ResourceManagerService& resourceManagerService, ResourceReference& image)
-        {
-            bool isImageChanged = false;
-
-            if (ImGui::BeginPopup("ImageSelectionPopup"))
-            {
-                std::vector<std::string> imageNames;
-                resourceManagerService.GetGpuImageNames(imageNames);
-
-                if (imageNames.empty())
-                {
-                    ImGui::Text("No images available.");
-                }
-                else
-                {
-                    for (const auto& imageName : imageNames)
-                    {
-                        if (ImGui::Selectable(imageName.c_str()))
-                        {
-                            image.m_Name = imageName;
-                            image.m_Source = resourceManagerService.GetGpuImage(imageName).GetSource();
-
-                            isImageChanged = true;
-                        }
-                    }
-                }
-
-                ImGui::EndPopup();
-            }
-
-            return isImageChanged;
-        }
-
         bool RenderMaterialSelectionContextMenu(ResourceManagerService& resourceManagerService, ResourceReference& material)
         {
             bool isMaterialChanged = false;

@@ -199,7 +199,7 @@ namespace gce
         shader.setEnvTarget(glslang::EShTargetSpv, glslang::EShTargetSpv_1_6);
         shader.setDebugInfo(shaderDebugCompilation);
 
-        EShMessages messages = static_cast<EShMessages>(EShMsgDefault);
+        EShMessages messages = EShMsgDefault;
         glslang::SpvOptions options;
         if (shaderDebugCompilation)
         {

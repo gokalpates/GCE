@@ -15,7 +15,7 @@ namespace gce
                     if (data->EventFlag == ImGuiInputTextFlags_CallbackResize)
                     {
                         auto* string = static_cast<std::string*>(data->UserData);
-                        string->resize(data->BufTextLen);
+                        string->resize(static_cast<size_t>(data->BufTextLen));
                         data->Buf = string->data();
                     }
                     return 0;

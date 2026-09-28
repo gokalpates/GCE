@@ -28,8 +28,8 @@ namespace gce
           m_PresentationQueueIndex(0u),
           m_GraphicsQueue(VK_NULL_HANDLE),
           m_PresentationQueue(VK_NULL_HANDLE),
-          m_DeviceFeatures({}),
           m_DeviceProperties({}),
+          m_DeviceFeatures({}),
           m_SwapchainExtent({}),
           m_SwapchainSurfaceFormat({}),
           m_Swapchain(VK_NULL_HANDLE),
@@ -1111,7 +1111,7 @@ namespace gce
 
         VkFenceCreateInfo fenceCreateInfo = {};
         fenceCreateInfo.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
-        fenceCreateInfo.flags = signaled ? VK_FENCE_CREATE_SIGNALED_BIT : 0u;
+        fenceCreateInfo.flags = signaled ? VK_FENCE_CREATE_SIGNALED_BIT : 0;
         fenceCreateInfo.pNext = nullptr;
 
         if (vkCreateFence(m_LogicalDevice, &fenceCreateInfo, nullptr, &fence) != VK_SUCCESS)
@@ -2058,7 +2058,7 @@ namespace gce
 
         for (uint32_t i = 0; i < static_cast<uint32_t>(availableQueueFamilies.size()); i++)
         {
-            if (availableQueueFamilies[i].queueFamilyProperties.queueFlags & requestedQueueFamily)
+            if (availableQueueFamilies[i].queueFamilyProperties.queueFlags & static_cast<VkQueueFlags>(requestedQueueFamily))
             {
                 return i;
             }

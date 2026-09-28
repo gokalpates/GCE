@@ -221,7 +221,7 @@ namespace gce
     {
         std::vector<entt::entity> entitiesToDestroy;
 
-        DFSTraverse(entity, [&](entt::entity entity) { entitiesToDestroy.push_back(entity); });
+        DFSTraverse(entity, [&](entt::entity entityToDestroy) { entitiesToDestroy.push_back(entityToDestroy); });
 
         for (auto it = entitiesToDestroy.rbegin(); it != entitiesToDestroy.rend(); ++it)
         {

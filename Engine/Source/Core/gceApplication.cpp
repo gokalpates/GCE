@@ -88,7 +88,7 @@ namespace gce
         AddSystem(std::make_unique<DefaultResourceLoaderSystem>(m_Services), runInBoth);
         AddSystem(std::make_unique<SimulationControllerSystem>(m_Services), runInBoth);
 
-        AddSystem(std::make_unique<EditorDockSpace>(m_Services), runInIdle);
+        AddSystem(std::make_unique<EditorDockSpace>(), runInIdle);
         AddSystem(std::make_unique<EditorMainMenuBar>(m_Services), runInIdle);
         AddSystem(std::make_unique<EditorCameraSystem>(m_Services), runInIdle);
         AddSystem(std::make_unique<EditorHierarchyPanel>(m_Services), runInIdle);
