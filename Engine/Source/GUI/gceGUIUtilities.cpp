@@ -1,7 +1,5 @@
 #include "GUI/gceGUIUtilities.h"
 
-#include <cstdint>
-
 namespace gce
 {
     namespace gui
@@ -21,15 +19,9 @@ namespace gce
                     return 0;
                 };
 
-                const uint32_t reserveAmountInBytes = 32u;
-                if (text.capacity() == 0u)
-                {
-                    text.reserve(reserveAmountInBytes);
-                }
-
-                return ImGui::InputText(label, text.data(), text.capacity(), flags | ImGuiInputTextFlags_CallbackResize,
+                return ImGui::InputText(label, text.data(), text.capacity() + 1, flags | ImGuiInputTextFlags_CallbackResize,
                                         callback, &text);
             }
         }  // namespace utils
-    }      // namespace gui
+    }  // namespace gui
 }  // namespace gce
