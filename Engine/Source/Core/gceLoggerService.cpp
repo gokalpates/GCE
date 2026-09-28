@@ -8,9 +8,25 @@ namespace gce
 {
     namespace
     {
+        const char* GetPriorityPrefix(SDL_LogPriority priority)
+        {
+            switch (priority)
+            {
+                case SDL_LOG_PRIORITY_INFO:
+                    return "[Info] ";
+                case SDL_LOG_PRIORITY_WARN:
+                    return "[Warning] ";
+                case SDL_LOG_PRIORITY_ERROR:
+                    return "[Error] ";
+                default:
+                    return "";
+            }
+        }
+
         void SDLCALL CustomLogOutput(void* userdata, int category, SDL_LogPriority priority, const char* message)
         {
-            std::cout << message << "\n";
+            std::ostream& consoleStream = priority >= SDL_LOG_PRIORITY_WARN ? std::cerr : std::cout;
+            consoleStream << GetPriorityPrefix(priority) << message << "\n";
 
             auto* fileStream = static_cast<std::ofstream*>(userdata);
             if (fileStream && fileStream->is_open())

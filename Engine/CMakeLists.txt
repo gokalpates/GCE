@@ -216,9 +216,6 @@ endif ()
 target_compile_definitions(Engine PUBLIC GLM_FORCE_RADIANS GLM_DEPTH_ZERO_TO_ONE)
 
 # Third party
-add_subdirectory("ThirdParty/spdlog")
-target_link_libraries(Engine PUBLIC spdlog::spdlog)
-
 add_subdirectory("ThirdParty/sdl")
 target_link_libraries(Engine PUBLIC SDL3::SDL3)
 
