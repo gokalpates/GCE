@@ -21,6 +21,11 @@ namespace gce
             void UpdateApplicationSystems();
             void ShutdownApplicationSystems();
 
+            void SetRenderSystem(std::unique_ptr<ISystem> system);
+            void InitializeRenderSystem();
+            void UpdateRenderSystem();
+            void ShutdownRenderSystem();
+
             void AddSceneSystem(const std::string& name, std::unique_ptr<ISystem> system);
             bool HasSceneSystem(const std::string& name) const;
             ISystem& GetSceneSystem(const std::string& name);
@@ -31,6 +36,7 @@ namespace gce
             SimulationStateService& m_SimulationStateService;
 
             std::vector<SystemEntry> m_ApplicationSystems;
+            std::unique_ptr<ISystem> m_RenderSystem;
             std::unordered_map<std::string, SystemEntry> m_SceneSystems;
     };
 }  // namespace gce

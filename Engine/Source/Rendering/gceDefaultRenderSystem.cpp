@@ -1,10 +1,10 @@
-#include "Rendering/gceDefaultRenderer.h"
+#include "Rendering/gceDefaultRenderSystem.h"
 
 #include "Core/gceException.h"
 
 namespace gce
 {
-    DefaultRenderer::DefaultRenderer(Services& services)
+    DefaultRenderSystem::DefaultRenderSystem(Services& services)
         : m_GraphicsService(services.GetGraphicsService()),
           m_LoggerService(services.GetLoggerService()),
           m_GUIService(services.GetGUIService()),
@@ -43,7 +43,7 @@ namespace gce
             });
     }
 
-    void DefaultRenderer::Initialize()
+    void DefaultRenderSystem::Initialize()
     {
         m_GraphicsService.SetDeletionDelayAmountInFrames(2u * m_FramesInFlightCount);
 
@@ -57,7 +57,7 @@ namespace gce
         m_DebugDrawService.Initialize(VK_FORMAT_R8G8B8A8_UNORM, VK_FORMAT_D32_SFLOAT, m_FramesInFlightCount);
     }
 
-    void DefaultRenderer::Render()
+    void DefaultRenderSystem::Update()
     {
         vkWaitForFences(m_Device, 1u, &m_IsFrameDoneFences[m_CurrentFrameIndex], VK_TRUE, m_MaxWaitTime);
 
@@ -120,7 +120,7 @@ namespace gce
         m_CurrentFrameIndex = (m_CurrentFrameIndex + 1u) % m_FramesInFlightCount;
     }
 
-    void DefaultRenderer::Shutdown()
+    void DefaultRenderSystem::Shutdown()
     {
         vkDeviceWaitIdle(m_Device);
 
@@ -135,7 +135,7 @@ namespace gce
         DestroyRenderingPrimitives();
     }
 
-    void DefaultRenderer::CreateRenderingPrimitives()
+    void DefaultRenderSystem::CreateRenderingPrimitives()
     {
         m_MainCommandBuffers.resize(m_FramesInFlightCount);
         m_IsFrameDoneFences.resize(m_FramesInFlightCount);
@@ -160,7 +160,7 @@ namespace gce
         }
     }
 
-    void DefaultRenderer::DestroyRenderingPrimitives()
+    void DefaultRenderSystem::DestroyRenderingPrimitives()
     {
         auto swapchainImageCount = m_GraphicsService.GetSwapchainImageCount();
 
@@ -183,7 +183,7 @@ namespace gce
         m_MainCommandBuffers.clear();
     }
 
-    void DefaultRenderer::CreateForwardPassAttachments()
+    void DefaultRenderSystem::CreateForwardPassAttachments()
     {
         if (!m_GraphicsService.IsFormatSupported(VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_TILING_OPTIMAL,
                                                  VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BIT))
@@ -212,13 +212,13 @@ namespace gce
                                               "Image_ForwardPassDepthAttachment", "ImageView_ForwardPassDepthAttachment");
     }
 
-    void DefaultRenderer::DestroyForwardPassAttachments()
+    void DefaultRenderSystem::DestroyForwardPassAttachments()
     {
         m_GraphicsService.QueueNImageDeletion(m_ForwardPassDepthAttachments);
         m_GraphicsService.QueueNImageDeletion(m_ForwardPassColorAttachments);
     }
 
-    void DefaultRenderer::CreateMousePickingPassAttachments()
+    void DefaultRenderSystem::CreateMousePickingPassAttachments()
     {
         if (!m_GraphicsService.IsFormatSupported(VK_FORMAT_R32_UINT, VK_IMAGE_TILING_OPTIMAL,
                                                  VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BIT))
@@ -244,13 +244,13 @@ namespace gce
             VK_IMAGE_ASPECT_DEPTH_BIT, "Image_MousePickingPassDepthAttachment", "ImageView_MousePickingPassDepthAttachment");
     }
 
-    void DefaultRenderer::DestroyMousePickingPassAttachments()
+    void DefaultRenderSystem::DestroyMousePickingPassAttachments()
     {
         m_GraphicsService.QueueNImageDeletion(m_MousePickingPassDepthAttachments);
         m_GraphicsService.QueueNImageDeletion(m_MousePickingPassIDAttachments);
     }
 
-    void DefaultRenderer::RecreateSwapchain()
+    void DefaultRenderSystem::RecreateSwapchain()
     {
         auto onDestroyResources = [this]() { DestroyForwardPassAttachments(); };
         auto onCreateResources = [this]() { CreateForwardPassAttachments(); };
@@ -259,7 +259,7 @@ namespace gce
         m_FramebufferResized = false;
     }
 
-    void DefaultRenderer::RecordCommandBuffer()
+    void DefaultRenderSystem::RecordCommandBuffer()
     {
         auto& commandBuffer = m_MainCommandBuffers[m_CurrentFrameIndex];
         auto extent = m_GraphicsService.GetSwapchainExtent();
@@ -354,7 +354,7 @@ namespace gce
         vkEndCommandBuffer(commandBuffer);
     }
 
-    void DefaultRenderer::BarrierBeforeMousePickingDrawPass()
+    void DefaultRenderSystem::BarrierBeforeMousePickingDrawPass()
     {
         auto& commandBuffer = m_MainCommandBuffers[m_CurrentFrameIndex];
 
@@ -370,7 +370,7 @@ namespace gce
             VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT);
     }
 
-    void DefaultRenderer::BeginMousePickingDrawPass()
+    void DefaultRenderSystem::BeginMousePickingDrawPass()
     {
         auto& commandBuffer = m_MainCommandBuffers[m_CurrentFrameIndex];
 
@@ -429,12 +429,12 @@ namespace gce
         vkCmdSetScissorWithCount(commandBuffer, 1u, &scissor);
     }
 
-    void DefaultRenderer::EndMousePickingDrawPass()
+    void DefaultRenderSystem::EndMousePickingDrawPass()
     {
         vkCmdEndRendering(m_MainCommandBuffers[m_CurrentFrameIndex]);
     }
 
-    void DefaultRenderer::BarrierBeforeMousePickingReadbackCopyPass()
+    void DefaultRenderSystem::BarrierBeforeMousePickingReadbackCopyPass()
     {
         m_GraphicsService.InsertImageMemoryBarrier(
             m_MainCommandBuffers[m_CurrentFrameIndex], m_MousePickingPassIDAttachments[m_CurrentFrameIndex].m_Image,
@@ -443,7 +443,7 @@ namespace gce
             VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT, VK_ACCESS_TRANSFER_READ_BIT);
     }
 
-    void DefaultRenderer::BarrierBeforeForwardPass()
+    void DefaultRenderSystem::BarrierBeforeForwardPass()
     {
         m_GraphicsService.InsertImageMemoryBarrier(
             m_MainCommandBuffers[m_CurrentFrameIndex], m_ForwardPassColorAttachments[m_CurrentFrameIndex].m_Image,
@@ -457,7 +457,7 @@ namespace gce
             VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT);
     }
 
-    void DefaultRenderer::BeginForwardPass()
+    void DefaultRenderSystem::BeginForwardPass()
     {
         auto& commandBuffer = m_MainCommandBuffers[m_CurrentFrameIndex];
         auto extent = m_GraphicsService.GetSwapchainExtent();
@@ -517,12 +517,12 @@ namespace gce
         vkCmdSetScissorWithCount(commandBuffer, 1u, &scissor);
     }
 
-    void DefaultRenderer::EndForwardPass()
+    void DefaultRenderSystem::EndForwardPass()
     {
         vkCmdEndRendering(m_MainCommandBuffers[m_CurrentFrameIndex]);
     }
 
-    void DefaultRenderer::BarrierBeforeSwapchainBlitPass()
+    void DefaultRenderSystem::BarrierBeforeSwapchainBlitPass()
     {
         m_GraphicsService.InsertImageMemoryBarrier(
             m_MainCommandBuffers[m_CurrentFrameIndex], m_ForwardPassColorAttachments[m_CurrentFrameIndex].m_Image,
@@ -536,7 +536,7 @@ namespace gce
             VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 0u, VK_ACCESS_TRANSFER_WRITE_BIT);
     }
 
-    void DefaultRenderer::BarrierAfterSwapchainBlitPass()
+    void DefaultRenderSystem::BarrierAfterSwapchainBlitPass()
     {
         m_GraphicsService.InsertImageMemoryBarrier(
             m_MainCommandBuffers[m_CurrentFrameIndex], m_GraphicsService.GetSwapchainGpuImage(m_AcquiredImageIndex).m_Image,

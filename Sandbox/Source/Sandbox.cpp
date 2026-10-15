@@ -13,6 +13,7 @@
 #include <System/Common/gceSimulationControllerSystem.h>
 #include <System/Common/gceViewRelativeTransformSystem.h>
 #include <System/Common/gceSimulationExitSystem.h>
+#include <Rendering/gceDefaultRenderSystem.h>
 
 #include "System/MainSystem.h"
 
@@ -52,6 +53,8 @@ namespace sandbox
                 AddApplicationSystem(std::make_unique<gce::TransformSystem>(m_Services), runInBoth);
                 AddApplicationSystem(std::make_unique<gce::ViewRelativeTransformSystem>(m_Services), runInBoth);
                 AddApplicationSystem(std::make_unique<gce::SimulationExitSystem>(m_Services), runInRunning);
+
+                SetRenderSystem(std::make_unique<gce::DefaultRenderSystem>(m_Services));
             }
 
         private:

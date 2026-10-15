@@ -107,17 +107,14 @@ add_library (Engine
  "Source/GUI/gceGUIUtilities.cpp"
 
  # Renderer
- "Include/Rendering/gceIRenderer.h"
- "Include/Rendering/gceNullRenderer.h"
- "Include/Rendering/gceDefaultRenderer.h"
+ "Include/Rendering/gceDefaultRenderSystem.h"
  "Include/Rendering/gceShadingModel.h"
  "Include/Rendering/gceRenderingUtilities.h"
  "Include/Rendering/Pipeline/gceUnlitTexturedPipeline.h"
  "Include/Rendering/Pipeline/gceUnlitColoredPipeline.h"
  "Include/Rendering/Pipeline/gceMousePickingPipeline.h"
 
- "Source/Rendering/gceNullRenderer.cpp"
- "Source/Rendering/gceDefaultRenderer.cpp"
+ "Source/Rendering/gceDefaultRenderSystem.cpp"
  "Source/Rendering/Pipeline/gceUnlitTexturedPipeline.cpp"
  "Source/Rendering/Pipeline/gceUnlitColoredPipeline.cpp"
  "Source/Rendering/Pipeline/gceMousePickingPipeline.cpp"
