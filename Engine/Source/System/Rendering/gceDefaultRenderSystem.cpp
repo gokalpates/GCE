@@ -1,4 +1,4 @@
-#include "Rendering/gceDefaultRenderSystem.h"
+#include "System/Rendering/gceDefaultRenderSystem.h"
 
 #include "Core/gceException.h"
 

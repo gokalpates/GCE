@@ -107,14 +107,12 @@ add_library (Engine
  "Source/GUI/gceGUIUtilities.cpp"
 
  # Renderer
- "Include/Rendering/gceDefaultRenderSystem.h"
  "Include/Rendering/gceShadingModel.h"
  "Include/Rendering/gceRenderingUtilities.h"
  "Include/Rendering/Pipeline/gceUnlitTexturedPipeline.h"
  "Include/Rendering/Pipeline/gceUnlitColoredPipeline.h"
  "Include/Rendering/Pipeline/gceMousePickingPipeline.h"
 
- "Source/Rendering/gceDefaultRenderSystem.cpp"
  "Source/Rendering/Pipeline/gceUnlitTexturedPipeline.cpp"
  "Source/Rendering/Pipeline/gceUnlitColoredPipeline.cpp"
  "Source/Rendering/Pipeline/gceMousePickingPipeline.cpp"
@@ -159,6 +157,7 @@ add_library (Engine
  "Include/System/Editor/gceEditorMainMenuBar.h"
  "Include/System/Editor/gceEditorDockSpace.h"
  "Include/System/Editor/gceEditorStateInspectorPanel.h"
+ "Include/System/Rendering/gceDefaultRenderSystem.h"
 
  "Source/System/Common/gceTransformSystem.cpp"
  "Source/System/Common/gceDefaultResourceLoaderSystem.cpp"
@@ -175,6 +174,7 @@ add_library (Engine
  "Source/System/Editor/gceEditorMainMenuBar.cpp"
  "Source/System/Editor/gceEditorDockSpace.cpp"
  "Source/System/Editor/gceEditorStateInspectorPanel.cpp"
+ "Source/System/Rendering/gceDefaultRenderSystem.cpp"
 
 )
 

@@ -1,6 +1,6 @@
 #include "Core/gceApplication.h"
 
-#include "Rendering/gceDefaultRenderSystem.h"
+#include "System/Rendering/gceDefaultRenderSystem.h"
 #include "System/Editor/gceEditorHierarchyPanel.h"
 #include "System/Editor/gceEditorComponentInspectorPanel.h"
 #include "System/Editor/gceEditorCameraSystem.h"

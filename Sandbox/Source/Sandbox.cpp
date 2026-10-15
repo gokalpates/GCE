@@ -13,7 +13,7 @@
 #include <System/Common/gceSimulationControllerSystem.h>
 #include <System/Common/gceViewRelativeTransformSystem.h>
 #include <System/Common/gceSimulationExitSystem.h>
-#include <Rendering/gceDefaultRenderSystem.h>
+#include <System/Rendering/gceDefaultRenderSystem.h>
 
 #include "System/MainSystem.h"
 
