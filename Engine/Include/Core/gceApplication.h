@@ -18,7 +18,7 @@ namespace gce
 
         protected:
             virtual void ComposeApplication();
-            void AddSystem(std::unique_ptr<ISystem> system, SimulationState executionStates);
+            void AddApplicationSystem(std::unique_ptr<ISystem> system, SimulationState executionStates);
             void SetRenderer(std::unique_ptr<IRenderer> renderer);
 
         private:

@@ -54,7 +54,7 @@ Needs a GPU/driver supporting Vulkan 1.3 with dynamic rendering and descriptor i
 
 `ServiceConfiguration::m_CoreServiceCommandLineParsing` (default `false`) opts into `CommandLineArgumentParser` overriding title/width/height/path from `--title`/`--width`/`--height`/`--path` via CLI11 — off by default, so a client must flip it on to get CLI overrides.
 
-`Application::ComposeApplication()` is the override point where systems get registered via `AddSystem(system, executionStates)` (see `Sandbox/Source/Sandbox.cpp` — a client's override re-declares every engine system it wants, it isn't additive to a base-class default set). `Application::Run()` drives the frame loop:
+`Application::ComposeApplication()` is the override point where systems get registered via `AddApplicationSystem(system, executionStates)` (see `Sandbox/Source/Sandbox.cpp` — a client's override re-declares every engine system it wants, it isn't additive to a base-class default set). `Application::Run()` drives the frame loop:
 
 ```
 StateService::Commit() → EventService::PollEvents() → GUIService::BeginFrame() → DebugDrawService::BeginFrame()
@@ -136,4 +136,4 @@ Shaders are GLSL, compiled to SPIR-V at engine startup (not offline) via glslang
 - Style is enforced via `.clang-format` (Google base, 4-space indent, 128 col limit, Allman braces, access modifiers indented) — run `clang-format` before committing rather than hand-matching style.
 - Errors use `GCE_THROW_EXCEPTION` (`Core/gceException.h`), which throws `gce::Exception` carrying file/line only (no message) — the actual diagnostic goes through `LoggerService.Error(...)` immediately before the throw.
 - `GraphicsService`'s debug object naming and command/queue labels (`SetDebugObjectName`, `Begin/InsertCommandLabel`, `Begin/InsertQueueLabel`) are compiled to no-ops in Release builds (`#if GCE_BUILD_TYPE_DEBUG`) — don't rely on them for anything but RenderDoc/Nsight-style debugging.
-- Systems implement `ISystem` (`Initialize`/`Update`/`Shutdown`) and are added via `Application::AddSystem` → `SystemService::AddApplicationSystem` with an explicit `SimulationState` mask; scene-scoped gameplay systems go through `SystemService::AddSceneSystem` instead (see "SimulationState" above).
+- Systems implement `ISystem` (`Initialize`/`Update`/`Shutdown`) and are added via `Application::AddApplicationSystem` → `SystemService::AddApplicationSystem` with an explicit `SimulationState` mask; scene-scoped gameplay systems go through `SystemService::AddSceneSystem` instead (see "SimulationState" above).

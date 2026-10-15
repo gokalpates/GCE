@@ -85,24 +85,24 @@ namespace gce
         constexpr auto runInRunning = SimulationState::Running;
         constexpr auto runInBoth = SimulationState::Idle | SimulationState::Running;
 
-        AddSystem(std::make_unique<DefaultResourceLoaderSystem>(m_Services), runInBoth);
-        AddSystem(std::make_unique<SimulationControllerSystem>(m_Services), runInBoth);
+        AddApplicationSystem(std::make_unique<DefaultResourceLoaderSystem>(m_Services), runInBoth);
+        AddApplicationSystem(std::make_unique<SimulationControllerSystem>(m_Services), runInBoth);
 
-        AddSystem(std::make_unique<EditorDockSpace>(), runInIdle);
-        AddSystem(std::make_unique<EditorMainMenuBar>(m_Services), runInIdle);
-        AddSystem(std::make_unique<EditorCameraSystem>(m_Services), runInIdle);
-        AddSystem(std::make_unique<EditorHierarchyPanel>(m_Services), runInIdle);
-        AddSystem(std::make_unique<EditorComponentInspectorPanel>(m_Services), runInIdle);
-        AddSystem(std::make_unique<EditorMousePicking>(m_Services), runInIdle);
-        AddSystem(std::make_unique<EditorGizmo>(m_Services), runInIdle);
-        AddSystem(std::make_unique<EditorStatisticsPanel>(m_Services), runInIdle);
+        AddApplicationSystem(std::make_unique<EditorDockSpace>(), runInIdle);
+        AddApplicationSystem(std::make_unique<EditorMainMenuBar>(m_Services), runInIdle);
+        AddApplicationSystem(std::make_unique<EditorCameraSystem>(m_Services), runInIdle);
+        AddApplicationSystem(std::make_unique<EditorHierarchyPanel>(m_Services), runInIdle);
+        AddApplicationSystem(std::make_unique<EditorComponentInspectorPanel>(m_Services), runInIdle);
+        AddApplicationSystem(std::make_unique<EditorMousePicking>(m_Services), runInIdle);
+        AddApplicationSystem(std::make_unique<EditorGizmo>(m_Services), runInIdle);
+        AddApplicationSystem(std::make_unique<EditorStatisticsPanel>(m_Services), runInIdle);
 
-        AddSystem(std::make_unique<TransformSystem>(m_Services), runInBoth);
-        AddSystem(std::make_unique<ViewRelativeTransformSystem>(m_Services), runInBoth);
-        AddSystem(std::make_unique<SimulationExitSystem>(m_Services), runInRunning);
+        AddApplicationSystem(std::make_unique<TransformSystem>(m_Services), runInBoth);
+        AddApplicationSystem(std::make_unique<ViewRelativeTransformSystem>(m_Services), runInBoth);
+        AddApplicationSystem(std::make_unique<SimulationExitSystem>(m_Services), runInRunning);
     }
 
-    void Application::AddSystem(std::unique_ptr<ISystem> system, SimulationState executionStates)
+    void Application::AddApplicationSystem(std::unique_ptr<ISystem> system, SimulationState executionStates)
     {
         m_SystemService.AddApplicationSystem(std::move(system), executionStates);
     }
