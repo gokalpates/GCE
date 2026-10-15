@@ -4,7 +4,6 @@
 
 #include "Core/gceServices.h"
 #include "Core/gceISystem.h"
-#include "Rendering/gceIRenderer.h"
 
 namespace gce
 {
@@ -18,8 +17,8 @@ namespace gce
 
         protected:
             virtual void ComposeApplication();
-            void AddSystem(std::unique_ptr<ISystem> system, SimulationState executionStates);
-            void SetRenderer(std::unique_ptr<IRenderer> renderer);
+            void AddApplicationSystem(std::unique_ptr<ISystem> system, SimulationState executionStates);
+            void SetRenderSystem(std::unique_ptr<ISystem> system);
 
         private:
             Services& m_Services;
@@ -34,7 +33,6 @@ namespace gce
             SimulationStateService& m_SimulationStateService;
 
             bool m_IsRunning;
-            std::unique_ptr<IRenderer> m_Renderer;
     };
 }  // namespace gce
 

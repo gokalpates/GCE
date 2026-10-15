@@ -1,21 +1,21 @@
 #pragma once
 
 #include "Core/gceServices.h"
-#include "Rendering/gceIRenderer.h"
+#include "Core/gceISystem.h"
 #include "Rendering/Pipeline/gceUnlitTexturedPipeline.h"
 #include "Rendering/Pipeline/gceUnlitColoredPipeline.h"
 #include "Rendering/Pipeline/gceMousePickingPipeline.h"
 
 namespace gce
 {
-    class DefaultRenderer : public IRenderer
+    class DefaultRenderSystem : public ISystem
     {
         public:
-            DefaultRenderer(Services& services);
-            ~DefaultRenderer() override = default;
+            DefaultRenderSystem(Services& services);
+            ~DefaultRenderSystem() override = default;
 
             void Initialize() override;
-            void Render() override;
+            void Update() override;
             void Shutdown() override;
 
         private:

@@ -5,7 +5,7 @@
 namespace gce
 {
     SystemService::SystemService(LoggerService& loggerService, SimulationStateService& simulationStateService)
-        : m_LoggerService(loggerService), m_SimulationStateService(simulationStateService)
+        : m_LoggerService(loggerService), m_SimulationStateService(simulationStateService), m_RenderSystem(nullptr)
     {
     }
 
@@ -40,6 +40,35 @@ namespace gce
         for (auto iterator = m_ApplicationSystems.rbegin(); iterator != m_ApplicationSystems.rend(); ++iterator)
         {
             iterator->m_System->Shutdown();
+        }
+    }
+
+    void SystemService::SetRenderSystem(std::unique_ptr<ISystem> system)
+    {
+        m_RenderSystem = std::move(system);
+    }
+
+    void SystemService::InitializeRenderSystem()
+    {
+        if (m_RenderSystem)
+        {
+            m_RenderSystem->Initialize();
+        }
+    }
+
+    void SystemService::UpdateRenderSystem()
+    {
+        if (m_RenderSystem)
+        {
+            m_RenderSystem->Update();
+        }
+    }
+
+    void SystemService::ShutdownRenderSystem()
+    {
+        if (m_RenderSystem)
+        {
+            m_RenderSystem->Shutdown();
         }
     }
 
