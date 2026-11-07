@@ -4,6 +4,7 @@
 #include <memory>
 #include <optional>
 #include <vector>
+#include <functional>
 
 #include "Core/gceResource.h"
 #include "Core/gcePathService.h"
@@ -23,6 +24,9 @@ namespace gce
 
             bool ShouldSceneChange();
             void PerformSceneSwitch();
+
+            void AddSceneSwitchHooks(std::function<void(const std::string&)> onSceneEnter,
+                                     std::function<void(const std::string&)> onSceneExit);
 
             void SetSceneSerializer(const SceneSerializer& serializer);
             Resource<Scene>& LoadScene(const std::filesystem::path& path);
@@ -50,5 +54,7 @@ namespace gce
             std::optional<std::string> m_PendingSceneID;
 
             std::unordered_map<std::string, Resource<Scene>> m_Scenes;
+            std::vector<std::function<void(const std::string&)>> m_OnSceneEnters;
+            std::vector<std::function<void(const std::string&)>> m_OnSceneExits;
     };
 }  // namespace gce

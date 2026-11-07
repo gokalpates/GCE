@@ -20,6 +20,8 @@ namespace gce
 
     void SceneService::Shutdown()
     {
+        m_OnSceneExits.clear();
+        m_OnSceneEnters.clear();
         m_Scenes.clear();
     }
 
@@ -202,9 +204,33 @@ namespace gce
 
     void SceneService::PerformSceneSwitch()
     {
+        for (const auto& onSceneExit : m_OnSceneExits)
+        {
+            onSceneExit(m_ActiveSceneID);
+        }
+
         m_ActiveSceneID = *m_PendingSceneID;
         m_PendingSceneID.reset();
 
         m_LoggerService.Info("Scene switched to {}.", m_ActiveSceneID);
+
+        for (const auto& onSceneEnter : m_OnSceneEnters)
+        {
+            onSceneEnter(m_ActiveSceneID);
+        }
+    }
+
+    void SceneService::AddSceneSwitchHooks(std::function<void(const std::string&)> onSceneEnter,
+                                           std::function<void(const std::string&)> onSceneExit)
+    {
+        if (onSceneEnter)
+        {
+            m_OnSceneEnters.push_back(std::move(onSceneEnter));
+        }
+
+        if (onSceneExit)
+        {
+            m_OnSceneExits.push_back(std::move(onSceneExit));
+        }
     }
 }  // namespace gce
