@@ -207,6 +207,15 @@ namespace gce
         m_LoggerService.Info("Scene {} scheduled for switch.", id);
     }
 
+    void SceneService::CancelSceneSwitch()
+    {
+        if (m_PendingSceneID)
+        {
+            m_LoggerService.Info("Scene switch to {} cancelled.", *m_PendingSceneID);
+            m_PendingSceneID.reset();
+        }
+    }
+
     void SceneService::PerformSceneSwitch()
     {
         for (const auto& onSceneExit : m_OnSceneExits)

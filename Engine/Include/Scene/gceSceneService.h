@@ -44,6 +44,7 @@ namespace gce
             const std::string& GetActiveSceneID() const;
 
             void ScheduleSceneSwitch(const std::string& id);
+            void CancelSceneSwitch();
 
         private:
             PathService& m_PathService;
