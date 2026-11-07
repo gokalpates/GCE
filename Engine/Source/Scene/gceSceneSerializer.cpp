@@ -20,7 +20,7 @@ namespace gce
         }
     }
 
-    void SceneSerializer::Serialize(const Scene& scene, TextFile& outputJson)
+    void SceneSerializer::Serialize(const Scene& scene, TextFile& outputJson) const
     {
         const auto& registry = scene.GetRegistry();
 
@@ -55,11 +55,13 @@ namespace gce
         outputJson.GetText() = mainJson.dump(4);
     }
 
-    void SceneSerializer::Deserialize(Scene& scene, const TextFile& inputJson)
+    void SceneSerializer::Deserialize(Scene& scene, const TextFile& inputJson) const
     {
         auto& registry = scene.GetRegistry();
 
         nlohmann::json mainJson = nlohmann::json::parse(inputJson.GetText());
+
+        scene.Clear();
         scene.SetSceneName(mainJson["SceneName"]);
 
         if (mainJson.contains("SceneSystem"))
@@ -148,15 +150,15 @@ namespace gce
 
                 const auto& localPositionJson = transformComponentJson["LocalPosition"];
                 auto position = glm::dvec3(localPositionJson[0].get<double>(), localPositionJson[1].get<double>(),
-                                          localPositionJson[2].get<double>());
+                                           localPositionJson[2].get<double>());
 
                 const auto& localRotationJson = transformComponentJson["LocalRotation"];
                 auto rotation = glm::dvec3(localRotationJson[0].get<double>(), localRotationJson[1].get<double>(),
-                                          localRotationJson[2].get<double>());
+                                           localRotationJson[2].get<double>());
 
                 const auto& localScaleJson = transformComponentJson["LocalScale"];
                 auto scale = glm::dvec3(localScaleJson[0].get<double>(), localScaleJson[1].get<double>(),
-                                       localScaleJson[2].get<double>());
+                                        localScaleJson[2].get<double>());
 
                 registry.emplace<TransformComponent>(entity, position, rotation, scale);
             }};

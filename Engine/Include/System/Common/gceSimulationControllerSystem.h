@@ -1,7 +1,11 @@
 #pragma once
 
+#include <string>
+#include <unordered_map>
+
 #include <Core/gceISystem.h>
 #include <Core/gceServices.h>
+#include <Core/gceTextFile.h>
 
 namespace gce
 {
@@ -32,5 +36,7 @@ namespace gce
             CameraService& m_CameraService;
 
             ICamera* m_PreSimulationCamera;
+            std::string m_PreSimulationSceneID;
+            std::unordered_map<std::string, gce::TextFile> m_PreSimulationSceneSnapshots;
     };
 }  // namespace gce

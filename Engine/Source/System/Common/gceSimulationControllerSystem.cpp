@@ -44,7 +44,7 @@ namespace gce
             }
         };
 
-        m_SimulationStateService.BindHooks(onStateEnter, onStateExit);
+        m_SimulationStateService.SetStateSwitchHooks(onStateEnter, onStateExit);
     }
 
     void SimulationControllerSystem::Update()
@@ -128,10 +128,50 @@ namespace gce
     void SimulationControllerSystem::SaveContext()
     {
         m_PreSimulationCamera = m_CameraService.GetActiveCamera();
+
+        std::vector<std::string> sceneIDs;
+        m_SceneService.GetSceneIDs(sceneIDs);
+
+        const auto& sceneSerializer = m_SceneService.GetSceneSerializer();
+        for (const auto& sceneID : sceneIDs)
+        {
+            auto& scene = m_SceneService.GetScene(sceneID);
+            sceneSerializer.Serialize(scene.Get(), m_PreSimulationSceneSnapshots[sceneID]);
+        }
+
+        m_PreSimulationSceneID = m_SceneService.GetActiveSceneID();
     }
 
     void SimulationControllerSystem::RestoreContext()
     {
+        m_SceneService.CancelSceneSwitch();
+
+        if (m_SceneService.GetActiveSceneID() != m_PreSimulationSceneID)
+        {
+            m_SceneService.ScheduleSceneSwitch(m_PreSimulationSceneID);
+            m_SceneService.PerformSceneSwitch();
+        }
+
+        std::vector<std::string> sceneIDs;
+        m_SceneService.GetSceneIDs(sceneIDs);
+
+        const auto& sceneSerializer = m_SceneService.GetSceneSerializer();
+        for (const auto& sceneID : sceneIDs)
+        {
+            if (m_PreSimulationSceneSnapshots.contains(sceneID))
+            {
+                auto& scene = m_SceneService.GetScene(sceneID);
+                sceneSerializer.Deserialize(scene.Get(), m_PreSimulationSceneSnapshots[sceneID]);
+            }
+            else
+            {
+                m_SceneService.DestroyScene(sceneID);
+            }
+        }
+
+        m_AssetImporterService.LoadSceneResources();
+        m_PreSimulationSceneSnapshots.clear();
+
         m_CameraService.SetActiveCamera(m_PreSimulationCamera);
     }
 }  // namespace gce

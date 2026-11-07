@@ -17,7 +17,8 @@ namespace gce
             SimulationState GetCurrentState() const;
             bool ScheduleStateSwitch(SimulationState state);
 
-            void BindHooks(std::function<void(SimulationState)> onStateEnter, std::function<void(SimulationState)> onStateExit);
+            void SetStateSwitchHooks(std::function<void(SimulationState)> onStateEnter,
+                                     std::function<void(SimulationState)> onStateExit);
 
         private:
             bool IsTransitionValid(SimulationState from, SimulationState to) const;
