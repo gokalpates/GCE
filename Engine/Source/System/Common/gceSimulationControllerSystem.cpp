@@ -128,10 +128,24 @@ namespace gce
     void SimulationControllerSystem::SaveContext()
     {
         m_PreSimulationCamera = m_CameraService.GetActiveCamera();
+
+        m_PreSimulationSceneID = m_SceneService.GetActiveSceneID();
+
+        std::vector<std::string> sceneIDs;
+        m_SceneService.GetSceneIDs(sceneIDs);
+
+        for (const auto& sceneID : sceneIDs)
+        {
+        }
     }
 
     void SimulationControllerSystem::RestoreContext()
     {
+        if (m_SceneService.GetActiveSceneID() != m_PreSimulationSceneID)
+        {
+            m_SceneService.ScheduleSceneSwitch(m_PreSimulationSceneID);
+        }
+
         m_CameraService.SetActiveCamera(m_PreSimulationCamera);
     }
 }  // namespace gce
