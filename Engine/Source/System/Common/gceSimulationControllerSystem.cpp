@@ -44,7 +44,7 @@ namespace gce
             }
         };
 
-        m_SimulationStateService.BindHooks(onStateEnter, onStateExit);
+        m_SimulationStateService.SetStateSwitchHooks(onStateEnter, onStateExit);
     }
 
     void SimulationControllerSystem::Update()

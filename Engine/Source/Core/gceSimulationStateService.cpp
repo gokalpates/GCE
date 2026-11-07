@@ -43,8 +43,8 @@ namespace gce
         return true;
     }
 
-    void SimulationStateService::BindHooks(std::function<void(SimulationState)> onStateEnter,
-                                           std::function<void(SimulationState)> onStateExit)
+    void SimulationStateService::SetStateSwitchHooks(std::function<void(SimulationState)> onStateEnter,
+                                                     std::function<void(SimulationState)> onStateExit)
     {
         m_OnStateEnter = std::move(onStateEnter);
         m_OnStateExit = std::move(onStateExit);
