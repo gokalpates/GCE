@@ -29,11 +29,11 @@ namespace gce
     {
         if (!m_PathService.IsInsideProjectDirectory(path))
         {
-            m_LoggerService.Error("Text file '{}' is not under project directory.", path.string());
+            m_LoggerService.Error("Text file '{}' is not under project directory.", path.generic_string());
             GCE_THROW_EXCEPTION;
         }
 
-        const auto key = m_PathService.GetPathRelativeToProjectDirectory(path).value().string();
+        const auto key = m_PathService.GetPathRelativeToProjectDirectory(path).value().generic_string();
 
         if (HasTextFile(key))
         {
@@ -58,11 +58,11 @@ namespace gce
     {
         if (!m_PathService.IsInsideProjectDirectory(path))
         {
-            m_LoggerService.Error("Binary file '{}' is not under project directory.", path.string());
+            m_LoggerService.Error("Binary file '{}' is not under project directory.", path.generic_string());
             GCE_THROW_EXCEPTION;
         }
 
-        const auto key = m_PathService.GetPathRelativeToProjectDirectory(path).value().string();
+        const auto key = m_PathService.GetPathRelativeToProjectDirectory(path).value().generic_string();
 
         if (HasBinaryFile(key))
         {
@@ -89,11 +89,11 @@ namespace gce
     {
         if (!m_PathService.IsInsideProjectDirectory(path))
         {
-            m_LoggerService.Error("Cpu image '{}' is not under project directory.", path.string());
+            m_LoggerService.Error("Cpu image '{}' is not under project directory.", path.generic_string());
             GCE_THROW_EXCEPTION;
         }
 
-        const auto key = m_PathService.GetPathRelativeToProjectDirectory(path).value().string();
+        const auto key = m_PathService.GetPathRelativeToProjectDirectory(path).value().generic_string();
 
         if (HasCpuImage(key))
         {
@@ -230,17 +230,17 @@ namespace gce
 
     bool ResourceManagerService::HasTextFile(const std::filesystem::path& path)
     {
-        return m_TextFiles.find(path.string()) != m_TextFiles.end();
+        return m_TextFiles.find(path.generic_string()) != m_TextFiles.end();
     }
 
     bool ResourceManagerService::HasBinaryFile(const std::filesystem::path& path)
     {
-        return m_BinaryFiles.find(path.string()) != m_BinaryFiles.end();
+        return m_BinaryFiles.find(path.generic_string()) != m_BinaryFiles.end();
     }
 
     bool ResourceManagerService::HasCpuImage(const std::filesystem::path& path)
     {
-        return m_CpuImages.find(path.string()) != m_CpuImages.end();
+        return m_CpuImages.find(path.generic_string()) != m_CpuImages.end();
     }
 
     bool ResourceManagerService::HasCpuImage(const std::string& name)
@@ -277,30 +277,30 @@ namespace gce
     {
         if (!HasTextFile(path))
         {
-            m_LoggerService.Error("Could not find text file: {}", path.string());
+            m_LoggerService.Error("Could not find text file: {}", path.generic_string());
             GCE_THROW_EXCEPTION;
         }
-        return m_TextFiles[path.string()];
+        return m_TextFiles[path.generic_string()];
     }
 
     Resource<BinaryFile>& ResourceManagerService::GetBinaryFile(const std::filesystem::path& path)
     {
         if (!HasBinaryFile(path))
         {
-            m_LoggerService.Error("Could not find binary file: {}", path.string());
+            m_LoggerService.Error("Could not find binary file: {}", path.generic_string());
             GCE_THROW_EXCEPTION;
         }
-        return m_BinaryFiles[path.string()];
+        return m_BinaryFiles[path.generic_string()];
     }
 
     Resource<CpuImage>& ResourceManagerService::GetCpuImage(const std::filesystem::path& path)
     {
         if (!HasCpuImage(path))
         {
-            m_LoggerService.Error("Could not find cpu image: {}", path.string());
+            m_LoggerService.Error("Could not find cpu image: {}", path.generic_string());
             GCE_THROW_EXCEPTION;
         }
-        return m_CpuImages[path.string()];
+        return m_CpuImages[path.generic_string()];
     }
 
     Resource<CpuImage>& ResourceManagerService::GetCpuImage(const std::string& name)
@@ -397,11 +397,11 @@ namespace gce
     {
         if (HasTextFile(path))
         {
-            m_TextFiles.erase(path.string());
+            m_TextFiles.erase(path.generic_string());
             return true;
         }
 
-        m_LoggerService.Warning("Text file '{}' not found for deletion.", path.string());
+        m_LoggerService.Warning("Text file '{}' not found for deletion.", path.generic_string());
         return false;
     }
 
@@ -414,11 +414,11 @@ namespace gce
     {
         if (HasBinaryFile(path))
         {
-            m_BinaryFiles.erase(path.string());
+            m_BinaryFiles.erase(path.generic_string());
             return true;
         }
 
-        m_LoggerService.Warning("Binary file '{}' not found for deletion.", path.string());
+        m_LoggerService.Warning("Binary file '{}' not found for deletion.", path.generic_string());
         return false;
     }
 
@@ -431,11 +431,11 @@ namespace gce
     {
         if (HasCpuImage(path))
         {
-            m_CpuImages.erase(path.string());
+            m_CpuImages.erase(path.generic_string());
             return true;
         }
 
-        m_LoggerService.Warning("Cpu image '{}' not found for deletion.", path.string());
+        m_LoggerService.Warning("Cpu image '{}' not found for deletion.", path.generic_string());
         return false;
     }
 

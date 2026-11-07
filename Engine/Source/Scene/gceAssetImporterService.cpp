@@ -71,10 +71,10 @@ namespace gce
                                           aiProcess_ImproveCacheLocality;
 
         Assimp::Importer importer;
-        const aiScene* scene = importer.ReadFile(path.string(), loadingFlags);
+        const aiScene* scene = importer.ReadFile(path.generic_string(), loadingFlags);
         if ((scene == nullptr) || (scene->mRootNode == nullptr) || (scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE))
         {
-            m_LoggerService.Error("Model file {} could not be loaded. Error was: {}.", path.string(),
+            m_LoggerService.Error("Model file {} could not be loaded. Error was: {}.", path.generic_string(),
                                   importer.GetErrorString());
             return entt::null;
         }
@@ -172,8 +172,8 @@ namespace gce
                                                                   const aiMesh* mesh,
                                                                   uint32_t meshIndex)
     {
-        return m_PathService.GetPathRelativeToProjectDirectory(path).value().string() + "::" + mesh->mName.C_Str() + "_" +
-               std::to_string(meshIndex);
+        return m_PathService.GetPathRelativeToProjectDirectory(path).value().generic_string() + "::" + mesh->mName.C_Str() +
+               "_" + std::to_string(meshIndex);
     }
 
     void AssetImporterService::LoadMaterials(const std::filesystem::path& path, const aiScene* scene)
@@ -201,7 +201,7 @@ namespace gce
                 m_TexturePaths.emplace(texturePath);
 
                 material->SetTexture(MaterialKeys::BaseColorMap,
-                                     m_PathService.GetPathRelativeToProjectDirectory(texturePath).value().string());
+                                     m_PathService.GetPathRelativeToProjectDirectory(texturePath).value().generic_string());
             }
 
             aiColor4D baseColor;
@@ -225,8 +225,8 @@ namespace gce
                                                                       const aiMaterial* material,
                                                                       uint32_t materialIndex)
     {
-        return m_PathService.GetPathRelativeToProjectDirectory(path).value().string() + "::" + material->GetName().C_Str() +
-               "_" + std::to_string(materialIndex);
+        return m_PathService.GetPathRelativeToProjectDirectory(path).value().generic_string() +
+               "::" + material->GetName().C_Str() + "_" + std::to_string(materialIndex);
     }
 
     ShadingModel AssetImporterService::InferShadingModelForMaterial(const Material& material)
@@ -247,7 +247,7 @@ namespace gce
         for (auto& texturePath : m_TexturePaths)
         {
             auto relativePath = m_PathService.GetPathRelativeToProjectDirectory(texturePath);
-            auto relativePathString = relativePath.value().string();
+            auto relativePathString = relativePath.value().generic_string();
 
             if (m_ResourceManagerService.HasGpuImage(relativePathString))
             {
@@ -275,7 +275,7 @@ namespace gce
         std::string entityName = node->mName.C_Str();
         if (parent == entt::null)
         {
-            entityName = path.filename().replace_extension().string();
+            entityName = path.filename().replace_extension().generic_string();
         }
 
         entt::entity entity = activeScene.CreateEntity(entityName);

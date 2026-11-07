@@ -1,6 +1,7 @@
 #include "Core/gceDialogService.h"
 
 #include <atomic>
+#include <filesystem>
 #include <sstream>
 
 #include <SDL3/SDL_dialog.h>
@@ -74,9 +75,12 @@ namespace gce
                 sdlFilters.push_back({filters[i].c_str(), patterns.back().c_str()});
             }
 
+            // Engine paths are generic ('/'), but the Windows shell rejects '/' in the dialog's initial folder.
+            const std::string nativeInitialPath = std::filesystem::path(initialPath).make_preferred().string();
+
             SDL_PropertiesID properties = SDL_CreateProperties();
             SDL_SetStringProperty(properties, SDL_PROP_FILE_DIALOG_TITLE_STRING, title.c_str());
-            SDL_SetStringProperty(properties, SDL_PROP_FILE_DIALOG_LOCATION_STRING, initialPath.c_str());
+            SDL_SetStringProperty(properties, SDL_PROP_FILE_DIALOG_LOCATION_STRING, nativeInitialPath.c_str());
             if (!sdlFilters.empty())
             {
                 SDL_SetPointerProperty(properties, SDL_PROP_FILE_DIALOG_FILTERS_POINTER, sdlFilters.data());

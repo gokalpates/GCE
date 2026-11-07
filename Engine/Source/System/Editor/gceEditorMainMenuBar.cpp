@@ -110,7 +110,7 @@ namespace gce
 
     void EditorMainMenuBar::OpenScene()
     {
-        auto projectDirectory = m_PathService.GetProjectDirectory().string();
+        auto projectDirectory = m_PathService.GetProjectDirectory().generic_string();
 
         auto openFile = m_DialogService.OpenFile("Open scene", projectDirectory, {"Scene Files (.scene)", "*.scene"});
         if (!openFile)
@@ -127,7 +127,7 @@ namespace gce
 
         m_SceneService.LoadScene(loadingPath);
 
-        auto id = m_PathService.GetPathRelativeToProjectDirectory(loadingPath).value().string();
+        auto id = m_PathService.GetPathRelativeToProjectDirectory(loadingPath).value().generic_string();
 
         m_SceneService.ScheduleSceneSwitch(id);
     }
@@ -149,7 +149,7 @@ namespace gce
 
     void EditorMainMenuBar::SaveAsScene()
     {
-        auto projectDirectory = m_PathService.GetProjectDirectory().string();
+        auto projectDirectory = m_PathService.GetProjectDirectory().generic_string();
 
         auto saveFile = m_DialogService.SaveFile("Save scene", projectDirectory);
         if (!saveFile)
@@ -169,7 +169,7 @@ namespace gce
 
     void EditorMainMenuBar::ImportModel()
     {
-        auto projectDirectory = m_PathService.GetProjectDirectory().string();
+        auto projectDirectory = m_PathService.GetProjectDirectory().generic_string();
 
         auto openFile = m_DialogService.OpenFile("Import model", projectDirectory, {"Model Files (.gltf)", "*.gltf"});
         if (!openFile)
@@ -194,7 +194,7 @@ namespace gce
 
     void EditorMainMenuBar::LoadLayout()
     {
-        auto projectDirectory = m_PathService.GetProjectDirectory().string();
+        auto projectDirectory = m_PathService.GetProjectDirectory().generic_string();
 
         auto openFile = m_DialogService.OpenFile("Load Layout", projectDirectory, {"Layout Files (.layout)", "*.layout"});
         if (!openFile)
@@ -221,7 +221,7 @@ namespace gce
 
     void EditorMainMenuBar::SaveLayout()
     {
-        auto projectDirectory = m_PathService.GetProjectDirectory().string();
+        auto projectDirectory = m_PathService.GetProjectDirectory().generic_string();
 
         auto saveFile = m_DialogService.SaveFile("Save Layout", projectDirectory);
         if (!saveFile)
@@ -248,7 +248,7 @@ namespace gce
 
     void EditorMainMenuBar::DrawProjectDirectoryTextBox()
     {
-        auto projectDirectory = m_PathService.GetProjectDirectory().string();
+        auto projectDirectory = m_PathService.GetProjectDirectory().generic_string();
         auto textSize = ImGui::CalcTextSize(projectDirectory.c_str()).x + 10.f;
 
         ImGui::PushID("ProjectDirectory");

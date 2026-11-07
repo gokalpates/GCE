@@ -37,11 +37,11 @@ namespace gce
     {
         if (!m_PathService.IsInsideProjectDirectory(path))
         {
-            m_LoggerService.Error("Scene {} is not under project directory.", path.string());
+            m_LoggerService.Error("Scene {} is not under project directory.", path.generic_string());
             GCE_THROW_EXCEPTION;
         }
 
-        const auto id = m_PathService.GetPathRelativeToProjectDirectory(path).value().string();
+        const auto id = m_PathService.GetPathRelativeToProjectDirectory(path).value().generic_string();
 
         if (HasScene(id))
         {
@@ -52,7 +52,7 @@ namespace gce
         TextFile sceneFile;
         if (!sceneFile.LoadFromDisk(path))
         {
-            m_LoggerService.Error("Scene {} could not loaded from file.", path.string());
+            m_LoggerService.Error("Scene {} could not loaded from file.", path.generic_string());
             GCE_THROW_EXCEPTION;
         }
 
@@ -75,7 +75,7 @@ namespace gce
 
         if (!m_PathService.IsInsideProjectDirectory(path))
         {
-            m_LoggerService.Warning("Scene save path {} is not under project directory.", path.string());
+            m_LoggerService.Warning("Scene save path {} is not under project directory.", path.generic_string());
             return false;
         }
 
@@ -86,7 +86,7 @@ namespace gce
 
         if (!sceneFile.WriteToDisk(path))
         {
-            m_LoggerService.Warning("Failed to save scene '{}' to '{}'.", id, path.string());
+            m_LoggerService.Warning("Failed to save scene '{}' to '{}'.", id, path.generic_string());
             return false;
         }
 
@@ -112,7 +112,7 @@ namespace gce
 
     bool SceneService::HasScene(const std::filesystem::path& id)
     {
-        return m_Scenes.find(id.string()) != m_Scenes.end();
+        return m_Scenes.find(id.generic_string()) != m_Scenes.end();
     }
 
     bool SceneService::HasScene(const std::string& id)
