@@ -29,6 +29,7 @@ namespace gce
                                      std::function<void(const std::string&)> onSceneExit);
 
             void SetSceneSerializer(const SceneSerializer& serializer);
+            const SceneSerializer& GetSceneSerializer() const;
             Resource<Scene>& LoadScene(const std::filesystem::path& path);
             bool SaveScene(const std::string& id, const std::filesystem::path& path);
 

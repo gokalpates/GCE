@@ -14,8 +14,8 @@ namespace gce
         public:
             SceneSerializer(const std::unordered_map<std::string, ComponentSerializer>& extraSerializers = {});
 
-            void Serialize(const Scene& scene, TextFile& outputJson);
-            void Deserialize(Scene& scene, const TextFile& inputJson);
+            void Serialize(const Scene& scene, TextFile& outputJson) const;
+            void Deserialize(Scene& scene, const TextFile& inputJson) const;
 
         private:
             void RegisterEngineComponentSerializers();

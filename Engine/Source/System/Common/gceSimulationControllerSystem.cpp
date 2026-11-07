@@ -134,8 +134,11 @@ namespace gce
         std::vector<std::string> sceneIDs;
         m_SceneService.GetSceneIDs(sceneIDs);
 
+        const auto& sceneSerializer = m_SceneService.GetSceneSerializer();
         for (const auto& sceneID : sceneIDs)
         {
+            const auto& scene = m_SceneService.GetScene(sceneID);
+            sceneSerializer.Serialize(scene.Get(), m_PreSimulationSceneSnapshots[sceneID]);
         }
     }
 

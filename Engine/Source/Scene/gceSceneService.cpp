@@ -35,6 +35,11 @@ namespace gce
         m_SceneSerializer = serializer;
     }
 
+    const SceneSerializer& SceneService::GetSceneSerializer() const
+    {
+        return m_SceneSerializer;
+    }
+
     Resource<Scene>& SceneService::LoadScene(const std::filesystem::path& path)
     {
         if (!m_PathService.IsInsideProjectDirectory(path))

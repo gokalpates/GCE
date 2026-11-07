@@ -233,8 +233,10 @@ namespace gce
 
     void Scene::Clear()
     {
+        m_SceneName.clear();
+        m_SystemName.reset();
         m_Registry.clear();
-
         m_IsHierarchyDirty = false;
+        m_ParentToChildMap.clear();
     }
 }  // namespace gce
