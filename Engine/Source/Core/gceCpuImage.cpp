@@ -123,12 +123,12 @@ namespace gce
     {
         Clear();
 
-        if (stbi_is_16_bit(path.string().c_str()))
+        if (stbi_is_16_bit(path.generic_string().c_str()))
         {
             return Load16Bit(path, flipVertically);
         }
 
-        if (stbi_is_hdr(path.string().c_str()))
+        if (stbi_is_hdr(path.generic_string().c_str()))
         {
             return Load32Bit(path, flipVertically);
         }
@@ -197,7 +197,7 @@ namespace gce
 
     bool CpuImage::Load8Bit(const std::filesystem::path& path, bool sRGB, bool flipVertically)
     {
-        const std::string pathString = path.string();
+        const std::string pathString = path.generic_string();
         const char* pathPointer = pathString.c_str();
 
         int actualChannels = 0;
