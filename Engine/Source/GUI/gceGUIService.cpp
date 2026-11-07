@@ -42,7 +42,6 @@ namespace gce
         io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
         io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;
         io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
-        io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
         io.ConfigWindowsMoveFromTitleBarOnly = true;
 
         ImGui_ImplSDL3_InitForVulkan(m_WindowService.GetWindow());
@@ -92,7 +91,15 @@ namespace gce
 
     void GUIService::EndFrame()
     {
-        ImGui::EndFrame();
+        ImGui::Render();
+
+        // Imgui's Vulkan backend is misusing swapchain, So multi-viewport is disabled until fix is applied.
+        auto& io = ImGui::GetIO();
+        if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
+        {
+            ImGui::UpdatePlatformWindows();
+            ImGui::RenderPlatformWindowsDefault();
+        }
     }
 
     void GUIService::Shutdown()
@@ -143,15 +150,7 @@ namespace gce
     {
         m_GraphicsService.BeginCommandLabel(commandBuffer, "GUI Pipeline", glm::vec4(1.f, 1.f, 1.f, 1.f));
 
-        ImGui::Render();
         ImGui_ImplVulkan_RenderDrawData(ImGui::GetDrawData(), commandBuffer);
-
-        auto& io = ImGui::GetIO();
-        if (io.ConfigFlags & ImGuiConfigFlags_ViewportsEnable)
-        {
-            ImGui::UpdatePlatformWindows();
-            ImGui::RenderPlatformWindowsDefault();
-        }
 
         m_GraphicsService.EndCommandLabel(commandBuffer);
     }
