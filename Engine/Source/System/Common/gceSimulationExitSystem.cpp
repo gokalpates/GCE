@@ -17,7 +17,7 @@ namespace gce
 
     void SimulationExitSystem::Update()
     {
-        if (m_InputService.IsKeyPressed(SDL_SCANCODE_CAPSLOCK))
+        if (m_InputService.IsKeyPressed(SDL_SCANCODE_ESCAPE))
         {
             m_SimulationStateService.ScheduleStateSwitch(SimulationState::Idle);
         }
