@@ -25,9 +25,85 @@ namespace gce
         m_Scenes.clear();
     }
 
+    Scene& SceneService::GetActiveScene()
+    {
+        if (m_ActiveSceneID.empty() || !HasScene(m_ActiveSceneID))
+        {
+            m_LoggerService.Error("No active scene found.");
+            GCE_THROW_EXCEPTION;
+        }
+
+        return *m_Scenes[m_ActiveSceneID];
+    }
+
+    const std::string& SceneService::GetActiveSceneID() const
+    {
+        return m_ActiveSceneID;
+    }
+
+    void SceneService::ScheduleSceneSwitch(const std::string& id)
+    {
+        if (!HasScene(id))
+        {
+            m_LoggerService.Warning("Scene cannot switch to {}. Scene does not exist.", id);
+            return;
+        }
+
+        if (m_ActiveSceneID == id)
+        {
+            m_LoggerService.Warning("Cannot switch to current scene.");
+            return;
+        }
+
+        m_PendingSceneID = id;
+
+        m_LoggerService.Info("Scene {} scheduled for switch.", id);
+    }
+
+    void SceneService::CancelSceneSwitch()
+    {
+        if (m_PendingSceneID)
+        {
+            m_LoggerService.Info("Scene switch to {} cancelled.", *m_PendingSceneID);
+            m_PendingSceneID.reset();
+        }
+    }
+
     bool SceneService::ShouldSceneChange()
     {
         return m_PendingSceneID.has_value();
+    }
+
+    void SceneService::PerformSceneSwitch()
+    {
+        for (const auto& onSceneExit : m_OnSceneExits)
+        {
+            onSceneExit(m_ActiveSceneID);
+        }
+
+        m_ActiveSceneID = *m_PendingSceneID;
+        m_PendingSceneID.reset();
+
+        m_LoggerService.Info("Scene switched to {}.", m_ActiveSceneID);
+
+        for (const auto& onSceneEnter : m_OnSceneEnters)
+        {
+            onSceneEnter(m_ActiveSceneID);
+        }
+    }
+
+    void SceneService::AddSceneSwitchHooks(std::function<void(const std::string&)> onSceneEnter,
+                                           std::function<void(const std::string&)> onSceneExit)
+    {
+        if (onSceneEnter)
+        {
+            m_OnSceneEnters.push_back(std::move(onSceneEnter));
+        }
+
+        if (onSceneExit)
+        {
+            m_OnSceneExits.push_back(std::move(onSceneExit));
+        }
     }
 
     void SceneService::SetSceneSerializer(const SceneSerializer& serializer)
@@ -170,81 +246,5 @@ namespace gce
 
         m_Scenes.erase(id);
         return true;
-    }
-
-    Scene& SceneService::GetActiveScene()
-    {
-        if (m_ActiveSceneID.empty() || !HasScene(m_ActiveSceneID))
-        {
-            m_LoggerService.Error("No active scene found.");
-            GCE_THROW_EXCEPTION;
-        }
-
-        return *m_Scenes[m_ActiveSceneID];
-    }
-
-    const std::string& SceneService::GetActiveSceneID() const
-    {
-        return m_ActiveSceneID;
-    }
-
-    void SceneService::ScheduleSceneSwitch(const std::string& id)
-    {
-        if (!HasScene(id))
-        {
-            m_LoggerService.Warning("Scene cannot switch to {}. Scene does not exist.", id);
-            return;
-        }
-
-        if (m_ActiveSceneID == id)
-        {
-            m_LoggerService.Warning("Cannot switch to current scene.");
-            return;
-        }
-
-        m_PendingSceneID = id;
-
-        m_LoggerService.Info("Scene {} scheduled for switch.", id);
-    }
-
-    void SceneService::CancelSceneSwitch()
-    {
-        if (m_PendingSceneID)
-        {
-            m_LoggerService.Info("Scene switch to {} cancelled.", *m_PendingSceneID);
-            m_PendingSceneID.reset();
-        }
-    }
-
-    void SceneService::PerformSceneSwitch()
-    {
-        for (const auto& onSceneExit : m_OnSceneExits)
-        {
-            onSceneExit(m_ActiveSceneID);
-        }
-
-        m_ActiveSceneID = *m_PendingSceneID;
-        m_PendingSceneID.reset();
-
-        m_LoggerService.Info("Scene switched to {}.", m_ActiveSceneID);
-
-        for (const auto& onSceneEnter : m_OnSceneEnters)
-        {
-            onSceneEnter(m_ActiveSceneID);
-        }
-    }
-
-    void SceneService::AddSceneSwitchHooks(std::function<void(const std::string&)> onSceneEnter,
-                                           std::function<void(const std::string&)> onSceneExit)
-    {
-        if (onSceneEnter)
-        {
-            m_OnSceneEnters.push_back(std::move(onSceneEnter));
-        }
-
-        if (onSceneExit)
-        {
-            m_OnSceneExits.push_back(std::move(onSceneExit));
-        }
     }
 }  // namespace gce

@@ -22,6 +22,10 @@ namespace gce
             void Initialize();
             void Shutdown();
 
+            Scene& GetActiveScene();
+            const std::string& GetActiveSceneID() const;
+            void ScheduleSceneSwitch(const std::string& id);
+            void CancelSceneSwitch();
             bool ShouldSceneChange();
             void PerformSceneSwitch();
 
@@ -39,12 +43,6 @@ namespace gce
             Resource<Scene>& GetScene(const std::string& id);
             void GetSceneIDs(std::vector<std::string>& ids);
             bool DestroyScene(const std::string& id);
-
-            Scene& GetActiveScene();
-            const std::string& GetActiveSceneID() const;
-
-            void ScheduleSceneSwitch(const std::string& id);
-            void CancelSceneSwitch();
 
         private:
             PathService& m_PathService;
