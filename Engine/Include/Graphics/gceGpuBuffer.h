@@ -4,6 +4,7 @@
 #include <vk_mem_alloc.h>
 
 #include "Graphics/gceBindlessHandle.h"
+#include "Graphics/gceBindlessBufferType.h"
 
 namespace gce
 {
@@ -16,5 +17,6 @@ namespace gce
             VmaAllocation m_Allocation;
             VmaAllocationInfo m_AllocationInfo;
             BindlessHandle m_Handle;
+            BindlessBufferType m_BindlessType;
     };
 }  // namespace gce

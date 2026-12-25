@@ -336,6 +336,7 @@ namespace gce
         vkUpdateDescriptorSets(m_LogicalDevice, 1u, &write, 0u, nullptr);
 
         gpuBuffer.m_Handle = static_cast<BindlessHandle>(handle);
+        gpuBuffer.m_BindlessType = BindlessBufferType::Storage;
     }
 
     void GraphicsService::UpdateUniformBufferBindlessDescriptorSet(GpuBuffer& gpuBuffer)
@@ -376,6 +377,7 @@ namespace gce
         vkUpdateDescriptorSets(m_LogicalDevice, 1u, &write, 0u, nullptr);
 
         gpuBuffer.m_Handle = static_cast<BindlessHandle>(handle);
+        gpuBuffer.m_BindlessType = BindlessBufferType::Uniform;
     }
 
     void GraphicsService::UpdateImageBindlessDescriptorSet(GpuImage& gpuImage, const VkSampler& sampler)
@@ -2340,11 +2342,28 @@ namespace gce
 
     void GraphicsService::RemoveFromBindlessDescriptorSet(GpuBuffer& gpuBuffer)
     {
-        if (gpuBuffer.m_Handle != BindlessHandle::Invalid)
+        if (gpuBuffer.m_Handle == BindlessHandle::Invalid)
         {
-            m_UniformBufferIndexManager.FreeIndex(static_cast<uint32_t>(gpuBuffer.m_Handle));
-            gpuBuffer.m_Handle = BindlessHandle::Invalid;
+            return;
         }
+
+        const uint32_t index = static_cast<uint32_t>(gpuBuffer.m_Handle);
+
+        switch (gpuBuffer.m_BindlessType)
+        {
+            case BindlessBufferType::Storage:
+                m_StorageBufferIndexManager.FreeIndex(index);
+                break;
+            case BindlessBufferType::Uniform:
+                m_UniformBufferIndexManager.FreeIndex(index);
+                break;
+            case BindlessBufferType::None:
+                m_LoggerService.Error("Gpu buffer has a bindless handle but no bindless buffer type.");
+                GCE_THROW_EXCEPTION;
+        }
+
+        gpuBuffer.m_Handle = BindlessHandle::Invalid;
+        gpuBuffer.m_BindlessType = BindlessBufferType::None;
     }
 
     void GraphicsService::RemoveFromBindlessDescriptorSet(GpuImage& gpuImage)
