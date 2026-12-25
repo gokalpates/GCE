@@ -26,6 +26,7 @@ namespace gce
         gpuBuffer.m_Allocation = nullptr;
         gpuBuffer.m_AllocationInfo = {};
         gpuBuffer.m_Handle = BindlessHandle::Invalid;
+        gpuBuffer.m_BindlessType = BindlessBufferType::None;
     }
 
     void GpuDeletionQueue::QueueNBufferDeletion(NGpuBuffer& nGpuBuffer)

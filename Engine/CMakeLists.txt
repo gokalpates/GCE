@@ -76,6 +76,7 @@ add_library (Engine
  "Include/Graphics/gceGraphicsPipelineBuilder.h"
  "Include/Graphics/gceGpuBuffer.h"
  "Include/Graphics/gceBindlessHandle.h"
+ "Include/Graphics/gceBindlessBufferType.h"
  "Include/Graphics/gceDescriptorIndexManager.h"
  "Include/Graphics/gceNGpuBuffer.h"
  "Include/Graphics/gceNGpuImage.h"
